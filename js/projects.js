@@ -537,6 +537,109 @@ window.PROJECTS = [
     ]
   },
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Op Shop Guide
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "op-shop-guide",
+    tldr: { problem: "Christchurch op shop guides were screenshots of maps, so you still had to search every address yourself.", role: "Solo: research, design and build", did: "Researched 60 shops, then built an interactive map with search, filters, an \"Open today\" button on a free-text hours parser, a blog and a suggest-a-shop form.", result: "60 Christchurch op shops in one place, each one tap from directions, built in plain JavaScript over two days." },
+    short: "A searchable map of 60 Christchurch op shops, with 'Open today'.",
+    types: ["dev", "design"],
+    title: "Christchurch Op Shop Guide",
+    info: "Web app · maps and filtering",
+    summary: "Every Christchurch op shop guide I found was a blog post with a screenshot of a map. I'd find a shop that sounded good, then have to search the address myself. So I built the guide I wanted: search, filter by category or day, tap 'Open today', and go straight to directions.",
+    tags: ["JavaScript", "Leaflet", "OpenStreetMap", "Responsive", "Data research"],
+    cover: "opshop.webp",
+    facts: [
+      ["My role", "Solo: research, design and build"],
+      ["Stack", "Plain HTML, CSS and JavaScript, Leaflet, OpenStreetMap"],
+      ["Data", "60 Christchurch op shops I researched, each with its own source link"],
+      ["Context", "Mission Ready, Mission 2"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/mission-2-op-shop-website"]],
+    sections: [
+      {
+        title: "The problem",
+        html: `
+          <p>When I wanted to go op shopping, I'd end up on Reddit threads and blog posts to find which Christchurch shops were still around and worth visiting. Each post had a screenshot of a map you couldn't actually use. I'd find a shop that sounded good, copy the name, and type it into a map to see where it was and whether it was open. Then do it again for the next one.</p>
+          <p>After seeing the same pattern over and over, I kept thinking how much easier it would be if the map was actually usable.</p>
+          <p class="cs-callout">What if finding an op shop near you, that's open today, took one tap instead of a Reddit thread and ten map searches?</p>
+          ${stats([["60", "op shops researched and mapped"], ["9", "categories to filter by"], ["1 tap", "from a shop to directions"]])}
+          ${fig("opshop.webp", "The guide's home page", "browser")}`
+      },
+      {
+        title: "Why it matters",
+        html: `
+          <p>Op shopping is cheaper, but it's more than price. Every pre-loved item is one less thing heading to landfill, and the money goes straight back into local charities and community groups. It's also where you find things you won't see on a shelf anywhere else.</p>
+          <p>So the guide had to make op shopping the easy choice: quick to search on a phone, honest about opening hours, and clear about what each shop sells.</p>`
+      },
+      {
+        title: "Building the data",
+        html: `
+          <p>There was no list to download, so I built one. I went through charity sites like the Salvation Army, St John, the SPCA and the City Mission, plus shops' own pages and op shop directories, and recorded 60 shops, each with an address, opening hours, what it sells, map coordinates and a link to where I found it. That source link means any shop can be checked or updated later.</p>
+          ${barChart([["Clothing", 56], ["Homewares", 41], ["Charity", 40], ["Miscellaneous", 21], ["Books", 20], ["Vintage", 19], ["Furniture", 16], ["Toys", 12], ["Building", 1]], 60, "How many of the 60 shops sell each category")}
+          <p class="chart-cap">What the 60 shops sell. Most shops fit more than one category, which is why the filters let you pick by what you're after, not by shop type.</p>
+          <p>The data lives in the JavaScript for now, which is the simplest way to get it working with no server. I also saved it as JSON and GeoJSON so it's ready to load with <code>fetch</code> later.</p>`
+      },
+      {
+        title: "Design decisions",
+        html: `
+          ${decision("Phone first", "Most people browse on their phones, often while they're already out, so the layout is built for small screens first, with a hamburger menu for the nav.", "The desktop layout came second, so it's simpler than it could be.")}
+          ${decision("Map and list stay in sync", "Click a marker and its card in the list highlights and scrolls into view. Click a card and the map flies to that shop. You can browse whichever way suits you.", "Two views to keep in step, so every filter change rebuilds both from one function.")}
+          ${decision("Map locked to Christchurch", "The map can't be dragged or zoomed out past the Christchurch region, so nobody ends up lost somewhere over the Pacific.", "If the guide ever grows past Christchurch, the bounds need to change.")}
+          ${decision("Show what's filtering", "Every active filter shows as a chip you can remove, so it's clear at a glance why the list is shorter, without checking each dropdown.", "A bit more UI above the list.")}
+          ${decision("Be honest about hours", "A note under the map says hours are as listed publicly and may not cover holidays or closures, so people check before a long trip.", "It admits the data isn't perfect, but that's better than someone turning up to a closed shop.")}`
+      },
+      {
+        title: "What it does",
+        html: `
+          <ul>
+            <li>An interactive map of op shops across Christchurch, with a popup for each shop.</li>
+            <li>Search by shop name or suburb.</li>
+            <li>Filter by category: clothing, furniture, books, homewares and more.</li>
+            <li>Filter by day, with a one-tap "Open today".</li>
+            <li>A shop list sorted A to Z, each with a Google Maps directions link.</li>
+            <li>A suggest-a-shop form with validation, so people can tell me about shops I've missed.</li>
+          </ul>`
+      },
+      {
+        title: "The tricky bit: opening hours",
+        html: `
+          <p>Shops write their hours however they like. To make "Open today" work, I wrote a parser that turns that free text into the actual days a shop is open, including day ranges, the word "daily", and clauses that say a day is closed. It runs once when the page loads, rather than every time a filter changes.</p>
+          ${hoursChart([
+            ["Mon–Fri 9am–4:30pm; Sat 10am–3pm", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "Ranges and single days"],
+            ["Daily 9am–5pm", ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "\"Daily\" or \"7 days\" means every day"],
+            ["Mon–Fri 9:30am–5pm, Sat 10am–4pm, closed Sun", [], "Before the fix: every day lost", true],
+            ["Mon–Fri 9:30am–5pm, Sat 10am–4pm, closed Sun", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "After the fix"]
+          ])}
+          <p>It had a real bug at first. I only split clauses on semicolons, so when a shop used commas, the "closed Sun" at the end made the parser skip the whole string, valid days and all. Most shops use commas, so a lot of shops were vanishing from "Open today" on days they were open. Splitting on both commas and semicolons fixed it. In the same fix I added "7 days" as another way of saying every day, started the day filter on Monday, and left a comment in the code explaining why.</p>`
+      },
+      {
+        title: "More than a map",
+        html: `
+          <p>A map on its own is a tool. I wanted it to feel like a local guide, so I added two more pages.</p>
+          <ul>
+            <li><b>About:</b> why I built it and why op shopping matters.</li>
+            <li><b>Blog:</b> an Op Shop of the Month feature on Dogwatch Variety Shop in New Brighton, which recently ran free vaccination events for local pets. It also has live second-hand and sustainability headlines, pulled from a Google News feed with no API key.</li>
+          </ul>
+          <p>The suggest-a-shop form checks the required fields and the email format, then shows a thank-you. There's no backend yet, so for now it shows the validation working rather than collecting real submissions.</p>`
+      },
+      {
+        title: "How it came together",
+        html: `
+          <p>I built it over two days in 17 commits. Partway through, I pulled the inline JavaScript out into its own files (<code>map.js</code>, <code>blog.js</code>) to keep each page tidy. I also cut a Tips page that wasn't pulling its weight, and polished the details: hover states, a back-to-top button that no longer covers the footer, and fixing a shop pin that was in the wrong place.</p>
+          <p>It covers everything Mission 2 asked for, including variables, functions, DOM changes, events and loops, all in plain JavaScript with no framework.</p>`
+      },
+      {
+        title: "What's next",
+        html: `<ul>
+            <li>Load the shop data from the JSON file with <code>fetch</code>, so adding a shop doesn't mean touching the code.</li>
+            <li>Connect the suggest-a-shop form to a real inbox.</li>
+            <li>A "near me" button that uses your location to show the closest shops.</li>
+          </ul>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // FixIt
   // details from my commits, our Trello board and the Mission X Figma file
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -873,59 +976,6 @@ window.PROJECTS = [
           ${clip("diego-clip.mp4", "Diego turning on his branch, recorded from the live build", "diego-clip-poster.webp")}
           <p>Everything you see is plain shapes. Two stretched spheres for the body and head. Layered discs for the round owl face. Stacked spheres for eyes, with a tiny bright dot to make them glossy. Lots of small flattened balls wrapped around the body like scales on a pinecone for feathers.</p>
           <p>The trees further away get a lighter, hazier colour so they read as distant. Soft clouds drift, specks float in the air, and Diego gently bobs like he's breathing and blinks every so often, so he feels alive even when nobody's touching the screen.</p>`
-      }
-    ]
-  },
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // Op Shop Guide
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "op-shop-guide",
-    tldr: { problem: "Finding op shops meant Reddit threads and typing every shop into a map, one by one.", role: "Solo: research, design and build", did: "An interactive map with search, category and day filters, and an \"Open today\" button built on a free-text hours parser.", result: "60 Christchurch op shops in one place, each one tap from directions." },
-    short: "A searchable map of 60 Christchurch op shops, with 'Open today'.",
-    types: ["dev", "design"],
-    title: "Christchurch Op Shop Guide",
-    info: "Web app · maps and filtering",
-    summary: "I was finding op shops through Reddit threads and typing each one into a map. So I built the guide I wanted: search, filter by category or day, tap 'Open today', and go straight to directions.",
-    tags: ["JavaScript", "Leaflet", "OpenStreetMap", "Responsive"],
-    cover: "opshop.webp",
-    facts: [
-      ["My role", "Solo: research, design and build"],
-      ["Stack", "Plain HTML, CSS and JavaScript, Leaflet, OpenStreetMap"],
-      ["Data", "60 Christchurch op shops, each with its own source link"],
-      ["Context", "Mission Ready, Mission 2"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/mission-2-op-shop-website"]],
-    sections: [
-      {
-        title: "The problem",
-        html: `
-          <p>When I wanted to go op shopping, I'd end up on Reddit threads to find which Christchurch shops were still around and worth visiting, because that's where the up-to-date lists were. Then I'd copy each shop name and type it into a map, one by one, to see where it was and whether it was open. Not fun.</p>
-          <p>The guides that did exist were usually a screenshot of a map, so you were still searching every address yourself.</p>
-          <p class="cs-callout">What if finding an op shop near you, that's open today, took one tap instead of a Reddit thread and ten map searches?</p>
-          ${fig("opshop.webp", "The guide's home page", "browser")}`
-      },
-      {
-        title: "What it does",
-        html: `
-          <ul>
-            <li>An interactive map of op shops across Christchurch.</li>
-            <li>Search by shop name or suburb.</li>
-            <li>Filter by category: clothing, furniture, books, homewares and more.</li>
-            <li>Filter by day, with a one-tap "Open today".</li>
-            <li>A shop list that stays in sync with the map markers, each with a Google Maps directions link.</li>
-            <li>A responsive layout with a hamburger menu on small screens.</li>
-          </ul>`
-      },
-      {
-        title: "The tricky bit: opening hours",
-        html: `
-          <p>Shops write their hours however they like: "Mon–Fri 9am–4:30pm; Sat 10am–3pm", "Daily 9am–5pm", "closed Sun". To make "Open today" work, I wrote a parser that turns that free text into actual open days, including day ranges and the word "daily".</p>
-          <p>It had a real bug at first. A trailing "closed Sun" dragged a whole comma-joined clause down with it and wiped out the valid days too. Splitting on both commas and semicolons fixed it, and I left a comment in the code explaining why.</p>`
-      },
-      {
-        title: "What's next",
-        html: `<p>The shop data lives in the JavaScript for now, which is the simplest way to get it working. I've also saved it as JSON and GeoJSON so it can move to loading with <code>fetch</code> later.</p>`
       }
     ]
   },
