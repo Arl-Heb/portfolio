@@ -817,12 +817,15 @@
         }
       },
 
+      // the name and its subtitle sit in one group so they can be nudged
+      // back on screen together if the drawing gets cropped (see fitLabels)
       label: function (text, sub, x, y, at) {
-        const t = el("text", { x: x, y: y, class: "ink-label vista-label", "text-anchor": "middle" }, p.g);
+        const tag = el("g", { class: "vista-tag" }, p.g);
+        const t = el("text", { x: x, y: y, class: "ink-label vista-label", "text-anchor": "middle" }, tag);
         t.style.setProperty("--at", at + "s");
         t.textContent = text;
         if (sub) {
-          const s2 = el("text", { x: x, y: y + 16, class: "ink-label vista-sub", "text-anchor": "middle" }, p.g);
+          const s2 = el("text", { x: x, y: y + 16, class: "ink-label vista-sub", "text-anchor": "middle" }, tag);
           s2.style.setProperty("--at", (at + 0.2) + "s");
           s2.textContent = sub;
         }
@@ -1160,7 +1163,46 @@
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
     vistas[type](svg, W, H);
+    svg.dataset.built = "1";
+    fitLabels(svg);
   }
+
+  // the vistas fill their box and crop whatever doesn't fit. on very wide
+  // screens that cuts off the top, which is where the place names are, and
+  // on narrow ones the sides. this works out what's actually showing and
+  // moves the name just inside it
+  function fitLabels(svg) {
+    const box = svg.getBoundingClientRect();
+    if (!box.width || !box.height) return; // its page is hidden, do it when it shows
+    const W = 1600, H = 440, pad = 22;
+    const scale = Math.max(box.width / W, box.height / H);
+    const visW = box.width / scale;
+    const visH = box.height / scale;
+    const left = (W - visW) / 2;     // xMid: cropped evenly both sides
+    const top = H - visH;            // YMax: the bottom always shows
+    svg.querySelectorAll(".vista-tag").forEach(function (tag) {
+      const b = tag.getBBox();
+      let dx = 0, dy = 0;
+      if (b.y < top + pad) dy = top + pad - b.y;
+      if (b.x < left + pad) dx = left + pad - b.x;
+      else if (b.x + b.width > left + visW - pad) dx = left + visW - pad - (b.x + b.width);
+      tag.setAttribute("transform", dx || dy ? "translate(" + dx.toFixed(1) + " " + dy.toFixed(1) + ")" : "");
+    });
+  }
+
+  function fitAllLabels() {
+    document.querySelectorAll('svg[data-vista][data-built="1"]').forEach(fitLabels);
+  }
+
+  let fitQueued = false;
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(() => { fitQueued = false; fitAllLabels(); });
+  }
+  window.addEventListener("resize", queueFit);
+  window.addEventListener("hashchange", () => setTimeout(queueFit, 60)); // pages that were hidden now have a size
+  if (document.fonts) document.fonts.ready.then(queueFit);
 
   // shared glow and blur, in their own svg so hidden pages can use them too
   const shared = el("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute" }, document.body);
@@ -1307,7 +1349,7 @@
         seen.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.3 });
+  }, { threshold: 0.15 });
   document.querySelectorAll("svg[data-vista]").forEach(svg => seen.observe(svg));
 
   // "live" while on screen, so the CSS can pause the dragon and fire when

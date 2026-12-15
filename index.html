@@ -3047,15 +3047,20 @@
       stroke-dasharray: 1 1.02;
       stroke-dashoffset: 1;
       opacity: 0;
-      transition: stroke-dashoffset var(--dur) cubic-bezier(0.45, 0, 0.3, 1) var(--at), opacity 0.01s linear var(--at);
+      transition: stroke-dashoffset calc(var(--dur) * var(--pace)) cubic-bezier(0.45, 0, 0.3, 1) calc(var(--at) * var(--pace)), opacity 0.01s linear calc(var(--at) * var(--pace));
     }
 
     .ink-dots,
     .ink-glow,
     .ink-label {
       opacity: 0;
-      transition: opacity 1.4s ease var(--at);
+      transition: opacity 1.2s ease calc(var(--at) * var(--pace));
     }
+
+    /* how fast the drawings ink in. the hero keeps its pace to match the
+       star warp, the ones further down draw a bit quicker */
+    :root { --pace: 1; }
+    svg[data-vista] { --pace: 0.7; }
 
     .drawn .ink {
       stroke-dashoffset: 0;
@@ -3066,7 +3071,7 @@
     .ink.ink-soft {
       stroke-dasharray: none;
       stroke-dashoffset: 0;
-      transition: opacity 1.2s ease calc(var(--at) + var(--dur) * 0.4);
+      transition: opacity 1.2s ease calc((var(--at) + var(--dur) * 0.4) * var(--pace));
     }
 
     /* seen it already this visit, so it just shows */
@@ -3521,9 +3526,9 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/charts.js?v=24"></script>
-  <script defer src="js/projects.js?v=24"></script>
-  <script defer src="js/ink.js?v=24"></script>
+  <script defer src="js/charts.js?v=25"></script>
+  <script defer src="js/projects.js?v=25"></script>
+  <script defer src="js/ink.js?v=25"></script>
 
   <script>
   // waits for the deferred scripts above before running
