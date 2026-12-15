@@ -1102,11 +1102,17 @@
   const landscape = document.getElementById("landscape");
   if (landscape) {
     drawLandscape(landscape);
-    // phones only fit part of it, show the right side with the dragon
+    // phones only fit part of it, show the right side with the dragon.
+    // bigger screens keep the top (sky, dragon, labels) and lose a bit of
+    // the plains at the bottom, which fades out anyway
+    // tall tablets keep the right side too so the dragon isn't cut off
     const narrow = window.matchMedia("(max-width: 600px)");
-    const fit = () => landscape.setAttribute("preserveAspectRatio", narrow.matches ? "xMaxYMax slice" : "xMidYMax slice");
+    const tall = window.matchMedia("(orientation: portrait)");
+    const fit = () => landscape.setAttribute("preserveAspectRatio",
+      narrow.matches ? "xMaxYMax slice" : tall.matches ? "xMaxYMin slice" : "xMidYMin slice");
     fit();
     narrow.addEventListener("change", fit);
+    tall.addEventListener("change", fit);
   }
 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
