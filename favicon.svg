@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- a little four point star, same teal as the site -->
+  <rect width="32" height="32" rx="7" fill="#151412"/>
+  <path d="M16 5 Q16.9 15.1 27 16 Q16.9 16.9 16 27 Q15.1 16.9 5 16 Q15.1 15.1 16 5 Z" fill="#7fe3d4"/>
+</svg>

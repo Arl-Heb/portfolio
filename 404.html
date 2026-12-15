@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  404 page. GitHub Pages shows this for any address that doesn't exist.
+  Same ink style as the main site, but standalone so it loads instantly.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found · Arleia Hebberd</title>
+  <meta name="theme-color" content="#151412">
+  <link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 32px max(5vw, 16px);
+      background: radial-gradient(ellipse 120% 90% at 50% 40%, #151412 55%, #0c0b0a 100%);
+      color: #efebe2;
+      font-family: Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-align: center;
+    }
+
+    main {
+      width: min(100%, 760px);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-bottom: 8px;
+    }
+
+    /* lines ink in one after another, like the rest of the site */
+    .ink {
+      fill: none;
+      stroke: #ebe6da;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1 1.02;
+      stroke-dashoffset: 1;
+      animation: ink 1.6s cubic-bezier(0.45, 0, 0.3, 1) forwards;
+      animation-delay: var(--at, 0s);
+    }
+
+    .trail {
+      fill: none;
+      stroke: #ffd98a;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 0.01 9;
+      opacity: 0;
+      animation: show 1s ease 1.4s forwards;
+    }
+
+    @keyframes ink { to { stroke-dashoffset: 0; } }
+    @keyframes show { to { opacity: 0.85; } }
+
+    .code {
+      margin: 0;
+      color: #7fe3d4;
+      font-size: 14px;
+      letter-spacing: 0.3em;
+    }
+
+    h1 {
+      margin: 10px 0 12px;
+      font-family: Sora, Inter, sans-serif;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.15;
+    }
+
+    p {
+      max-width: 46ch;
+      margin: 0 auto;
+      color: #a29d92;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 99px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .main { background: #7fe3d4; color: #10100e; }
+    .second { background: rgba(255, 255, 255, 0.08); color: #efebe2; }
+    a:hover { filter: brightness(1.1); }
+    a:focus-visible { outline: 2px solid #7fe3d4; outline-offset: 3px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ink, .trail { animation: none; stroke-dashoffset: 0; opacity: 0.85; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- a little range with a track that stops at a signpost -->
+    <svg viewBox="0 0 760 240" aria-hidden="true">
+      <path class="ink" pathLength="1" stroke-width="1" stroke-opacity=".5" style="--at:.1s" d="M0 168 L70 132 L118 150 L180 96 L236 140 L300 110 L360 146 L420 98 L486 142 L560 104 L630 146 L700 120 L760 140"/>
+      <path class="ink" pathLength="1" stroke-width="1.6" style="--at:.3s" d="M40 200 L130 120 L170 146 L250 60 L300 112 L330 92 L400 168 L460 128 L520 160 L590 86 L650 140 L720 176"/>
+      <path class="ink" pathLength="1" stroke-width=".8" stroke-opacity=".6" style="--at:.8s" d="M250 60 L232 112 M250 60 L262 118 M250 60 L282 96 M590 86 L574 132 M590 86 L604 140 M590 86 L620 116"/>
+      <path class="ink" pathLength="1" stroke-width=".7" stroke-opacity=".45" style="--at:1s" d="M262 80 l-10 18 M270 90 l-10 18 M278 100 l-10 18 M600 104 l-10 18 M608 114 l-10 18 M616 124 l-10 18"/>
+      <path class="ink" pathLength="1" stroke-width="1.2" style="--at:.6s" d="M0 214 Q190 196 380 210 T760 206"/>
+      <path class="trail" d="M60 232 Q170 222 250 226 Q330 230 372 214"/>
+      <!-- the signpost at the end of the track -->
+      <path class="ink" pathLength="1" stroke-width="1.4" style="--at:1.6s" d="M382 216 V172 M382 178 H414 L420 184 L414 190 H382 M382 194 H352 L346 200 L352 206 H382"/>
+      <!-- tiny pines -->
+      <path class="ink" pathLength="1" stroke-width="1" style="--at:1.2s" d="M120 214 v-16 m-6 8 l6 -8 l6 8 M134 214 v-12 m-5 6 l5 -6 l5 6 M640 210 v-16 m-6 8 l6 -8 l6 8 M654 210 v-12 m-5 6 l5 -6 l5 6"/>
+    </svg>
+
+    <p class="code">404</p>
+    <h1>This track doesn't go anywhere</h1>
+    <p>The page you're after isn't here. It may have moved, or there's a typo in the link.</p>
+    <div class="buttons">
+      <a class="main" href="/portfolio/">Back to home</a>
+      <a class="second" href="/portfolio/#projects">See my projects</a>
+    </div>
+  </main>
+</body>
+</html>
