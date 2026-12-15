@@ -1080,7 +1080,8 @@
     p.ink(ripples, { w: 0.5, opacity: 0.45, at: 2.3, dur: 0.6 });
     [[360, 436], [760, 438], [1240, 436]].forEach(([x, y], i) => tussock(p, x, y, p.r(16, 24), 2.4 + i * 0.1));
 
-    k.label("Taranaki Maunga", "", 1250, 300, 2.6);
+    // off to the right in the open sky so it doesn't sit on the slope
+    k.label("Taranaki Maunga", "", 1340, 255, 2.6);
   };
 
   function drawVista(svg) {
