@@ -234,6 +234,15 @@
       display: none;
     }
 
+    /* phones: plain blending instead of multiply. it looks almost the same
+       and is far lighter for a phone to scroll over */
+    @media (max-width: 760px) {
+      .paper-aged {
+        mix-blend-mode: normal;
+        opacity: calc(var(--age) * 0.45);
+      }
+    }
+
     /* ~~~ Navbar ~~~ */
     .navbar {
       position: sticky;
@@ -1450,8 +1459,7 @@
       initial-value: 0deg;
     }
 
-    /* each card is a little piece of space: star dust and a nebula glow inside,
-       a holographic edge that slowly turns, and a light sweep when it's at the front */
+    /* a project card on the spinning ring (the ink look is set further down) */
     .orbit-card {
       position: absolute;
       left: 50%;
@@ -1787,6 +1795,21 @@
     }
 
     @media (max-width: 600px) {
+      /* smaller cards on phones so the ring has room */
+      .orbit-card {
+        width: 118px;
+      }
+
+      /* only the front card shows its title on phones, the side ones are
+         just pictures, so nothing overlaps */
+      .orbit-card .orbit-text {
+        transition: opacity 0.3s ease;
+      }
+
+      .orbit-card:not(.orbit-front) .orbit-text {
+        opacity: 0;
+      }
+
       /* shorter sky on phones so the Projects title is on the first screen */
       .view .sky-band {
         height: 36vh;
@@ -2182,6 +2205,51 @@
       mask: var(--flourish) center / contain no-repeat;
     }
 
+    /* ~~~ Back to top ~~~ */
+    /* small and quiet, bottom right. fades in once you've scrolled a fair way */
+    .to-top {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid color-mix(in srgb, var(--ink-line) 30%, transparent);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--night) 75%, transparent);
+      color: var(--text-soft);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .to-top.show {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    .to-top:hover,
+    .to-top:focus-visible {
+      color: var(--aqua);
+      border-color: var(--aqua);
+    }
+
+    .to-top svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     /* ~~~ Vistas ~~~ */
     /* ink art between sections, no frame. feathers away at the edges */
     .vista {
@@ -2352,6 +2420,10 @@
 </head>
 <body>
   <!-- below is hidden until someone presses Tab, lets keyboard users skip the navbar -->
+  <!-- back to top, only shows once you're well down a long page -->
+  <button class="to-top" type="button" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -2452,7 +2524,7 @@
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
     <!-- below is an ink vista, it fades in between sections. js/ink.js draws it -->
-    <div class="vista" aria-hidden="true"><svg data-vista="coast"></svg></div>
+    <div class="vista" aria-hidden="true"><svg data-vista="takapo"></svg></div>
 
     <section class="section contact" id="say-hello">
       <div class="container">
@@ -2681,8 +2753,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=11"></script>
-  <script src="js/ink.js?v=11"></script>
+  <script src="js/projects.js?v=12"></script>
+  <script src="js/ink.js?v=12"></script>
 
   <script>
   {
@@ -2775,14 +2847,17 @@
 
     // sizes only change on resize, so they're worked out then and not every
     // frame. reading clientWidth each frame was making the browser re-layout
-    let radiusX = 0, radiusZ = 0;
+    let radiusX = 0, radiusZ = 0, phoneRing = false;
     const step = (Math.PI * 2) / orbitCards.length;
 
     function sizeOrbit() {
       const width = orbitEl.clientWidth;
       // the ring scales with the screen, so it fills wide monitors too
-      radiusX = Math.min(960, width * (width < 600 ? 0.3 : 0.38));
-      radiusZ = Math.max(radiusX * 0.52, 140);
+      phoneRing = width < 600;
+      radiusX = Math.min(960, width * (phoneRing ? 0.44 : 0.38));
+      // phones get a deeper ring so the back cards sit further away and
+      // shrink more, instead of bunching up behind the front one
+      radiusZ = phoneRing ? radiusX * 0.9 : Math.max(radiusX * 0.52, 140);
       orbitEl.style.perspective = Math.round(Math.max(1100, width * 0.85)) + "px";
       // the path is a flat ellipse the same size as the ring, laid down in 3D
       orbitPath.style.width = Math.round(radiusX * 2) + "px";
@@ -2799,9 +2874,12 @@
         // cards at the sides turn slightly, like they're travelling round the ring
         card.style.transform = "translate(-50%, -50%) translate3d(" +
           (sin * radiusX).toFixed(1) + "px, " + (cos * -18).toFixed(1) + "px, " + (cos * radiusZ).toFixed(1) + "px) rotateY(" +
-          (sin * -28).toFixed(2) + "deg) scale(" + (0.66 + depth * 0.34).toFixed(4) + ")";
+          (sin * -28).toFixed(2) + "deg) scale(" + ((phoneRing ? 0.5 : 0.66) + depth * (phoneRing ? 0.5 : 0.34)).toFixed(4) + ")";
         // back cards get a dark layer over them instead of a filter, much cheaper
         card.shade.style.opacity = ((1 - depth) * 0.7).toFixed(3);
+        // on phones the ones right at the back fade away so it stays tidy
+        if (phoneRing) card.style.opacity = Math.min(1, Math.max(0, (depth - 0.15) / 0.6)).toFixed(3);
+        else if (card.style.opacity) card.style.opacity = "";
         const front = depth > 0.92;
         if (front !== card.isFront) {
           card.isFront = front;
@@ -2951,6 +3029,29 @@
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // Case Study Pages
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    // ~~~ Back to top ~~~
+    // shows after about a screen and a half, but only on pages long enough to
+    // need it. smooth scroll unless they've asked for less motion
+    const toTop = document.querySelector(".to-top");
+    let toTopQueued = false;
+    function checkToTop() {
+      toTopQueued = false;
+      const longPage = document.documentElement.scrollHeight > window.innerHeight * 3;
+      toTop.classList.toggle("show", longPage && window.scrollY > window.innerHeight * 1.5);
+    }
+    window.addEventListener("scroll", function () {
+      if (toTopQueued) return;
+      toTopQueued = true;
+      requestAnimationFrame(checkToTop);
+    }, { passive: true });
+    window.addEventListener("hashchange", () => setTimeout(checkToTop, 80));
+    toTop.addEventListener("click", function () {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      const main = document.getElementById("main-content");
+      if (main) main.focus({ preventScroll: true });
+    });
 
     // ~~~ Image viewer ~~~
     // click a case study image to see it full size. click or Esc closes it
@@ -3178,7 +3279,7 @@
 
     let lastJourney = -1;
 
-    // tied to the last drawing on the page (coast on home, alps on About) so
+    // tied to the last drawing on the page (Takapō on home, alps on About) so
     // it changes over art not text. eases a bit each frame so it's smooth
     let journeyNow = 0;
     let journeyTarget = 0;
@@ -3186,7 +3287,7 @@
 
     function journeyGoal() {
       let scene = null;
-      if (currentView === "home") scene = homeView.querySelector('svg[data-vista="coast"]');
+      if (currentView === "home") scene = homeView.querySelector('svg[data-vista="takapo"]');
       if (currentView === "about") scene = document.querySelector('#aboutView svg[data-vista="alps"]');
       if (!scene) return 0;
       const box = scene.getBoundingClientRect();
@@ -3213,9 +3314,11 @@
 
     let lastPainted = -1;
     function paintJourney(t) {
-      // only repaint when it's actually changed. each change restyles the
-      // whole page, so skipping the tiny ones keeps scrolling smooth
-      t = Math.round(t * 400) / 400;
+      // only repaint in small steps. each change restyles the whole page
+      // (that was most of the lag on About), and 40 steps across the whole
+      // change is still too fine to see
+      const colourSteps = window.innerWidth < 760 ? 24 : 40; // phones get fewer
+      t = Math.round(t * colourSteps) / colourSteps;
       if (t === lastPainted) return;
       lastPainted = t;
       document.querySelector(".storm").classList.toggle("off", t < 0.01);
@@ -3486,16 +3589,18 @@
       // fits the canvas to the window and places both star groups for the screen size
       let unit = 1; // base star size, worked out from the screen
       let pixelDrop = 0;
+      let isMobile = false; // phone sized, set on resize
       let pxToWorld = 0.1; // how far one pixel of scrolling is in the 3D scene
 
       function resize() {
         const width = window.innerWidth;
         const height = window.innerHeight;
-        const isMobile = width < 760;
+        isMobile = width < 760;
 
-        // capped at 2 (1.5 on phones), higher just eats battery and drops frames.
+        // capped at 2. phones used to be 1.5 but the stars came out fuzzy when
+        // stretched to the screen, so they get 2 and draw less often instead.
         // pixelDrop goes up if the device is struggling (see animate below)
-        renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2) - pixelDrop));
+        renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio, 2) - pixelDrop));
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
@@ -3531,7 +3636,7 @@
 
         projectStars.forEach(function (project) {
           project.star.position.set(pCentreX + project.sky.x * pScale, pCentreY + project.sky.y * pScale, 0);
-          const size = unit * (4.2 - project.sky.mag * 0.5);
+          const size = unit * (4.2 - project.sky.mag * 0.5) * (isMobile ? 0.78 : 1);
           project.star.scale.set(size, size, 1);
           project.star.baseSize = size;
         });
@@ -3716,7 +3821,7 @@
           project.star.material.opacity = fade.projects * twinkle;
           project.star.scale.setScalar(project.star.baseSize * lit);
         });
-        projectHaze.material.opacity = fade.projects * 0.38;
+        projectHaze.material.opacity = fade.projects * (isMobile ? 0.26 : 0.38);
 
         // bring the hero text in once the warp is basically finished
         if (!textShown && (reduceMotion || seconds > 2.4)) {
@@ -3758,8 +3863,13 @@
           }
         }
         lastTime = time;
-        const quietPage = currentView !== "home" && currentView !== "projects" && currentView !== "about" && time - startTime > 6000;
-        if (!quietPage || frameCount % 3 === 0) drawFrame(time);
+        const settled = time - startTime > 6000 && !flight;
+        const quietPage = currentView !== "home" && currentView !== "projects" && currentView !== "about";
+        // phones: every second frame except on Projects, where the stars have
+        // to keep up with Taranaki as you scroll
+        const phoneSkip = isMobile && currentView !== "projects";
+        const skip = !settled ? 1 : quietPage ? 3 : phoneSkip ? 2 : 1;
+        if (frameCount % skip === 0) drawFrame(time);
         if (!reduceMotion) requestAnimationFrame(animate);
       }
 

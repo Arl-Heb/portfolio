@@ -1000,6 +1000,74 @@
     }
   };
 
+  // ~~~ Takapō, for the bottom of the home page ~~~
+  // the lake under the alps with the mountains reflected in it, the little
+  // stone church on the shore and lupins. it's a dark sky reserve too, which
+  // suits the stars
+  vistas.takapo = function (svg, W, H) {
+    const p = pen(el("g", {}, svg), seeded(707));
+    const k = kit(svg, p, W, H);
+    const shore = 290;
+
+    // far range and the main range behind the lake
+    k.range(k.peaks(9, 40, W - 40, 50, 90, 90, 150), shore - 30, { at: 0, w: 0.8, opacity: 0.45, jag: 10 });
+    const ridge = k.range([{ c: 330, h: 120, w: 260 }, { c: 700, h: 170, w: 300 }, { c: 1040, h: 140, w: 260 }, { c: 1380, h: 110, w: 240 }],
+      shore, { at: 0.3, w: 1.1, shade: 3, dots: 0.32, engrave: 0.55, jag: 14 });
+
+    // the far shore, then the mountains again upside down in the water, dotted and faint
+    p.ink("M-20 " + shore + "H" + (W + 20), { w: 0.9, opacity: 0.7, at: 0.9, dur: 1.6 });
+    const mirror = ridge.filter((pt, i) => i % 2 === 0).map(([x, y]) => [x, shore + (shore - y) * 0.42 + p.noise(x / 40) * 2]);
+    p.dots(smooth(mirror), { at: 1.4, opacity: 0.32, gap: 5 });
+    // ripples across the lake, longer and further apart as they come closer
+    for (let i = 0; i < 46; i++) {
+      const depth = Math.pow(p.rnd(), 1.4);
+      const ry = shore + 8 + depth * 95;
+      const rx = p.r(-20, W);
+      p.ink("M" + f2(rx) + " " + f2(ry) + "h" + f2(14 + depth * 46), { w: 0.7, opacity: 0.22 + depth * 0.25, at: 1.5 + p.r(0, 0.7), dur: 0.5 });
+    }
+
+    // the near shore
+    const near = [[-20, 402], [240, 396], [520, 404], [820, 398], [1120, 406], [1400, 398], [W + 20, 404]];
+    p.mask(smooth(near) + "L" + (W + 20) + " " + (H + 20) + "L-20 " + (H + 20) + "Z");
+    p.ink(smooth(near), { w: 1.2, at: 1.0, dur: 1.6 });
+
+    // the stone church, small and plain with a bell on the end wall
+    const cx = 470, cy = 400;
+    const church = "M" + (cx - 34) + " " + cy + "V" + (cy - 22) + "L" + (cx - 18) + " " + (cy - 38) + "H" + (cx + 22) + "L" + (cx + 34) + " " + (cy - 24) + "V" + cy + "Z";
+    p.mask(church);
+    p.ink(church + "M" + (cx - 18) + " " + (cy - 38) + "L" + (cx - 2) + " " + (cy - 22) + "V" + cy + "M" + (cx - 34) + " " + (cy - 22) + "H" + (cx - 2) +
+      "M" + (cx + 34) + " " + (cy - 24) + "L" + (cx - 2) + " " + (cy - 22), { w: 1.1, at: 1.8, dur: 1 });
+    // bell frame on the gable, a window and some stonework
+    p.ink("M" + (cx - 22) + " " + (cy - 34) + "V" + (cy - 50) + "H" + (cx - 14) + "V" + (cy - 34) + "M" + (cx - 18) + " " + (cy - 50) + "V" + (cy - 56), { w: 0.9, at: 2.2, dur: 0.5 });
+    p.ink("M" + (cx - 22) + " " + (cy - 4) + "V" + (cy - 14) + "Q" + (cx - 18) + " " + (cy - 19) + " " + (cx - 14) + " " + (cy - 14) + "V" + (cy - 4) + "Z", { w: 0.8, at: 2.3, dur: 0.4 });
+    let stones = "";
+    for (let i = 0; i < 12; i++) stones += "M" + f2(cx + p.r(2, 30)) + " " + f2(cy - p.r(3, 20)) + "h" + f2(p.r(3, 6));
+    p.ink(stones, { w: 0.6, opacity: 0.6, at: 2.4, dur: 0.4 });
+    el("rect", { x: cx - 21, y: cy - 13, width: 6, height: 8, fill: GLOW, class: "ink-glow", opacity: 0.8 }, p.g).style.setProperty("--at", "2.6s");
+
+    // lupins along the shore: tall spikes of little dots, leaning a bit
+    function lupins(x0, x1, count, at) {
+      for (let i = 0; i < count; i++) {
+        const x = p.r(x0, x1);
+        const y = 404 + p.r(4, 30);
+        const h = p.r(26, 50) * (0.7 + (y - 404) / 60);
+        const lean = p.r(-5, 5);
+        p.ink("M" + f2(x) + " " + f2(y) + "q" + f2(lean * 0.3) + " " + f2(-h * 0.5) + " " + f2(lean) + " " + f2(-h * 0.55), { w: 0.8, opacity: 0.7, at: at + p.r(0, 0.5), dur: 0.4 });
+        p.dots("M" + f2(x + lean) + " " + f2(y - h * 0.55) + "l" + f2(lean * 0.4) + " " + f2(-h * 0.45), { w: 2.4, gap: 3.4, opacity: 0.85, at: at + 0.4 + p.r(0, 0.5) });
+        // a few leaves at the bottom
+        p.ink("M" + f2(x) + " " + f2(y - 4) + "l-7 -3M" + f2(x) + " " + f2(y - 4) + "l7 -3M" + f2(x) + " " + f2(y - 6) + "l-2 -8", { w: 0.6, opacity: 0.5, at: at + 0.2, dur: 0.3 });
+      }
+    }
+    lupins(40, 380, 16, 2.0);
+    lupins(560, 700, 6, 2.2);
+    lupins(1180, 1560, 16, 2.1);
+
+    // a few pines by the church and tussock to finish
+    [[560, 402, 44], [590, 404, 34], [380, 400, 30]].forEach(([x, y, h], i) => k.pine(x, y, h, 1.9 + i * 0.1));
+    [[860, 430], [1020, 428]].forEach(([tx, ty], i) => tussock(p, tx, ty, p.r(18, 26), 2.3 + i * 0.1));
+    k.label("Takapō", "lake tekapo", 1240, 150, 2.5);
+  };
+
   // ~~~ Taranaki Maunga, for the Projects page ~~~
   // the cone with gullies, Fanthams Peak, forest ring and a tarn reflection.
   // project stars sit above it
