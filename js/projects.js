@@ -171,6 +171,75 @@ window.PROJECTS = [
   },
 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // This site
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "this-site",
+    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "A hand-drawn feeling site with no image files for the art, hosted on GitHub Pages." },
+    short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
+    types: ["dev", "design"],
+    title: "How I built this site",
+    info: "Portfolio · SVG, Three.js",
+    summary: "I wanted my portfolio to feel like an old hand-drawn map of home, not a template. Every mountain, river and pine on this site is drawn by JavaScript as it loads, the stars are Three.js, and there are no frameworks. This is how it works and the decisions behind it.",
+    tags: ["JavaScript", "SVG", "Three.js", "Performance", "Accessibility"],
+    cover: "pf-hero.webp",
+    facts: [
+      ["My role", "Solo: design and build"],
+      ["Stack", "HTML, CSS, JavaScript, SVG, Three.js"],
+      ["Hosting", "GitHub Pages"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/portfolio"]],
+    sections: [
+      {
+        title: "The idea",
+        html: `
+          ${fig("pf-hero.webp", "The home page: Kā Tiritiri o te Moana, the Southern Alps, with Aoraki and the plains of Waitaha", "browser")}
+          <p>I wanted something that felt personal and local. The art is real places in Aotearoa with their te reo names: the Southern Alps behind my name, the Waimakariri, the coast, and Taranaki Maunga on the Projects page. White ink on a dark page, like an old engraved map.</p>`
+      },
+      {
+        title: "Drawing with code",
+        html: `
+          <p>None of the art is an image file. Each scene is built as SVG by <code>js/ink.js</code> when the page loads, so it stays sharp on any screen and weighs almost nothing.</p>
+          <ul>
+            <li><b>Seeded random:</b> the mountains use a small random number generator with a fixed seed. They look hand drawn, but come out exactly the same every load.</li>
+            <li><b>Noise and curves:</b> smooth noise wobbles the lines like a real pen, and points are joined with curves so ridges flow instead of looking ruled.</li>
+            <li><b>Ink in:</b> every main line has a path length of 1, so CSS can draw it from 0 to 1 with a small delay each. The fine shading fades in after.</li>
+          </ul>`
+      },
+      {
+        title: "Night to storm",
+        html: `
+          ${fig("pf-storm.webp", "The bottom of the home page, after the change to storm slate", "browser")}
+          <p>As you reach the bottom of a page the colours shift from night to a stormy slate, with clouds drifting in. The change is tied to the last drawing on the page, so it happens over art and never over text. Each frame eases a little closer to where it should be, so even a fast flick of the scroll wheel turns it smoothly.</p>`
+      },
+      {
+        title: "Stars and projects",
+        html: `
+          ${fig("pf-taranaki.webp", "The Projects page: each star above Taranaki is a case study", "browser")}
+          <p>The starfield is Three.js. It warps in, slows down, and on the Projects page the stars above Taranaki are the projects themselves. Click one and the camera flies to it. On the home page the projects spin in a ring made with CSS 3D transforms, which you can drag and flick.</p>`
+      },
+      {
+        title: "Making it smooth",
+        html: `
+          <p>The first version looked right but stuttered on my phone. I found the causes and fixed them without changing the look.</p>
+          ${decision("Still mist instead of moving mist", "The mist is blurred, and moving a blurred shape means the browser re-blurs it every frame. Keeping it still removed the biggest cause of stutter.", "The mist no longer drifts, which was barely noticeable anyway.")}
+          ${decision("Measure once, not every frame", "The spinner used to read the page width every frame, which forces the browser to redo the layout. Now it measures only when the window changes size.", "A little more code to keep the sizes in sync.")}
+          ${decision("Let slow devices drop resolution", "If a device keeps missing frames after the intro, the stars draw at a slightly lower resolution.", "Stars are a touch softer on older devices, in exchange for smooth scrolling.")}
+          <p>Animations also pause when they're off screen, and anything tied to scrolling updates at most once per frame.</p>`
+      },
+      {
+        title: "Accessibility",
+        html: `
+          <ul>
+            <li>If your device is set to reduce motion, you get a still sky and the drawings simply appear.</li>
+            <li>Screen readers get my full name straight away. The typing effect is only for looks.</li>
+            <li>A skip link lets keyboard users jump past the menu, and tabbing to a project card turns the ring to bring it to the front.</li>
+          </ul>`
+      }
+    ]
+  },
+
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Trade Me Listing Checker
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
@@ -603,75 +672,6 @@ window.PROJECTS = [
             <li><b>Reports:</b> a StudentReport builds on a general Report class.</li>
             <li><b>Logins:</b> admins can create teacher accounts, and passwords are masked as you type.</li>
             <li><b>Cross-platform details:</b> console colours and safe time handling on both Windows and other systems.</li>
-          </ul>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // This site
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "this-site",
-    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "A hand-drawn feeling site with no image files for the art, hosted on GitHub Pages." },
-    short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
-    types: ["dev", "design"],
-    title: "How I built this site",
-    info: "Portfolio · SVG, Three.js",
-    summary: "I wanted my portfolio to feel like an old hand-drawn map of home, not a template. Every mountain, river and pine on this site is drawn by JavaScript as it loads, the stars are Three.js, and there are no frameworks. This is how it works and the decisions behind it.",
-    tags: ["JavaScript", "SVG", "Three.js", "Performance", "Accessibility"],
-    cover: "pf-hero.webp",
-    facts: [
-      ["My role", "Solo: design and build"],
-      ["Stack", "HTML, CSS, JavaScript, SVG, Three.js"],
-      ["Hosting", "GitHub Pages"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/portfolio"]],
-    sections: [
-      {
-        title: "The idea",
-        html: `
-          ${fig("pf-hero.webp", "The home page: Kā Tiritiri o te Moana, the Southern Alps, with Aoraki and the plains of Waitaha", "browser")}
-          <p>I wanted something that felt personal and local. The art is real places in Aotearoa with their te reo names: the Southern Alps behind my name, the Waimakariri, the coast, and Taranaki Maunga on the Projects page. White ink on a dark page, like an old engraved map.</p>`
-      },
-      {
-        title: "Drawing with code",
-        html: `
-          <p>None of the art is an image file. Each scene is built as SVG by <code>js/ink.js</code> when the page loads, so it stays sharp on any screen and weighs almost nothing.</p>
-          <ul>
-            <li><b>Seeded random:</b> the mountains use a small random number generator with a fixed seed. They look hand drawn, but come out exactly the same every load.</li>
-            <li><b>Noise and curves:</b> smooth noise wobbles the lines like a real pen, and points are joined with curves so ridges flow instead of looking ruled.</li>
-            <li><b>Ink in:</b> every main line has a path length of 1, so CSS can draw it from 0 to 1 with a small delay each. The fine shading fades in after.</li>
-          </ul>`
-      },
-      {
-        title: "Night to storm",
-        html: `
-          ${fig("pf-storm.webp", "The bottom of the home page, after the change to storm slate", "browser")}
-          <p>As you reach the bottom of a page the colours shift from night to a stormy slate, with clouds drifting in. The change is tied to the last drawing on the page, so it happens over art and never over text. Each frame eases a little closer to where it should be, so even a fast flick of the scroll wheel turns it smoothly.</p>`
-      },
-      {
-        title: "Stars and projects",
-        html: `
-          ${fig("pf-taranaki.webp", "The Projects page: each star above Taranaki is a case study", "browser")}
-          <p>The starfield is Three.js. It warps in, slows down, and on the Projects page the stars above Taranaki are the projects themselves. Click one and the camera flies to it. On the home page the projects spin in a ring made with CSS 3D transforms, which you can drag and flick.</p>`
-      },
-      {
-        title: "Making it smooth",
-        html: `
-          <p>The first version looked right but stuttered on my phone. I found the causes and fixed them without changing the look.</p>
-          ${decision("Still mist instead of moving mist", "The mist is blurred, and moving a blurred shape means the browser re-blurs it every frame. Keeping it still removed the biggest cause of stutter.", "The mist no longer drifts, which was barely noticeable anyway.")}
-          ${decision("Measure once, not every frame", "The spinner used to read the page width every frame, which forces the browser to redo the layout. Now it measures only when the window changes size.", "A little more code to keep the sizes in sync.")}
-          ${decision("Let slow devices drop resolution", "If a device keeps missing frames after the intro, the stars draw at a slightly lower resolution.", "Stars are a touch softer on older devices, in exchange for smooth scrolling.")}
-          <p>Animations also pause when they're off screen, and anything tied to scrolling updates at most once per frame.</p>`
-      },
-      {
-        title: "Accessibility",
-        html: `
-          <ul>
-            <li>If your device is set to reduce motion, you get a still sky and the drawings simply appear.</li>
-            <li>Screen readers get my full name straight away. The typing effect is only for looks.</li>
-            <li>A skip link lets keyboard users jump past the menu, and tabbing to a project card turns the ring to bring it to the front.</li>
           </ul>`
       }
     ]

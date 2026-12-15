@@ -1121,42 +1121,18 @@
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // The sprint spiral (About page)
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // how I work as a helix. each loop is a sprint with icon stops
-  // (discover, plan, design, build, test, release, reflect).
-  // traces down as you scroll
+  // how I work, as a constellation. seven stages (discover, plan, design,
+  // build, test, release, reflect) around a loop, lit up as you scroll
 
   function drawSprint(svg) {
     const W = 400;
-    const H = 940;
+    const H = 600;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     const g = el("g", {}, svg);
-    const cx = 200;
-    const A = 104;         // how wide each loop swings
-    const B = 30;          // how much it tilts, gives the 3D look
-    const loops = 3.5;
-    const top = 50;
-    const len = 600;
-    const at = t => {
-      const a = t * loops * Math.PI * 2;
-      return [cx + A * Math.sin(a), top + t * len + B * Math.cos(a)];
-    };
+    const rnd = seeded(77);
 
-    const pts = [];
-    for (let i = 0; i <= 420; i++) pts.push(at(i / 420));
-    const d = "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
-
-    // faint dotted guide, then the ink that traces over it
-    el("path", { d: d, class: "sprint-guide" }, g);
-    // shade the back of each loop so it reads as a coil
-    let hatch = "";
-    pts.forEach(([x, y], i) => {
-      const a = (i / 420) * loops * Math.PI * 2;
-      if (Math.cos(a) < -0.2 && i % 3 === 0) hatch += "M" + x.toFixed(1) + " " + (y + 3).toFixed(1) + "l" + (-4).toFixed(1) + " 7";
-    });
-    el("path", { d: hatch, class: "sprint-hatch" }, g);
-    const trace = el("path", { d: d, class: "sprint-trace", pathLength: 1 }, g);
-
-    // the stops, one on each side swing of the loop
+    // seven stages as stars around a loop, like the project constellation.
+    // it's a loop on purpose: reflect feeds straight back into discover
     const stops = [
       ["discover", "M-4 -4a5 5 0 1 0 0.1 0M0 0l6 6"],
       ["plan", "M-6 -5h3M-1 -5h7M-6 0h3M-1 0h7M-6 5h3M-1 5h7"],
@@ -1166,26 +1142,61 @@
       ["release", "M-5 7v-14M-5 -7h10l-3 4l3 4h-10"],
       ["reflect", "M6 -2a6 6 0 1 0 -1 5M6 -7v5h-5"]
     ];
-    const nodes = stops.map(function ([name, icon], k) {
-      const t = (Math.PI / 2 + k * Math.PI) / (loops * Math.PI * 2);
-      const [x, y] = at(t);
-      const node = el("g", { class: "sprint-stop", transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" }, g);
-      el("circle", { r: 15, class: "sprint-ring" }, node);
-      el("path", { d: icon, class: "sprint-icon" }, node);
-      return { node: node, t: t };
+    const cx = 200, cy = 300, rx = 128, ry = 220;
+    const points = stops.map(function (stop, k) {
+      // a little uneven so it looks like a real constellation, not a clock
+      const a = -Math.PI / 2 + (k / stops.length) * Math.PI * 2 + (rnd() - 0.5) * 0.18;
+      const r = 1 + (rnd() - 0.5) * 0.14;
+      return { a: a, x: cx + Math.cos(a) * rx * r, y: cy + Math.sin(a) * ry * r };
     });
 
-    // as you scroll the About section, the ink traces down the spiral and
-    // each stop lights up when the line reaches it
+    // faint dotted guide for the whole loop, always there
+    const ring = points.map(p => p.x.toFixed(1) + " " + p.y.toFixed(1));
+    el("path", { d: "M" + ring.join("L") + "Z", class: "sprint-guide" }, g);
+
+    // the joining lines that ink in as you scroll, one per step
+    const links = points.map(function (p, k) {
+      const q = points[(k + 1) % points.length];
+      return el("path", {
+        d: "M" + p.x.toFixed(1) + " " + p.y.toFixed(1) + "L" + q.x.toFixed(1) + " " + q.y.toFixed(1),
+        class: "sprint-trace" + (k === points.length - 1 ? " sprint-return" : ""),
+        pathLength: 1
+      }, g);
+    });
+
+    // the stars, with their icon sitting just outside the loop
+    const star = s => "M0 " + (-s) + "Q" + (s * 0.12) + " " + (-s * 0.12) + " " + s + " 0Q" + (s * 0.12) + " " + (s * 0.12) +
+      " 0 " + s + "Q" + (-s * 0.12) + " " + (s * 0.12) + " " + (-s) + " 0Q" + (-s * 0.12) + " " + (-s * 0.12) + " 0 " + (-s) + "Z";
+    const nodes = points.map(function (p, k) {
+      const node = el("g", { class: "sprint-stop", transform: "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")" }, g);
+      el("circle", { r: 16, class: "sprint-glow" }, node);
+      el("path", { d: star(9), class: "sprint-star" }, node);
+      const ix = Math.cos(p.a) * 40;
+      const iy = Math.sin(p.a) * 34;
+      const icon = el("g", { transform: "translate(" + ix.toFixed(1) + " " + iy.toFixed(1) + ")" }, node);
+      el("path", { d: stops[k][1], class: "sprint-icon" }, icon);
+      return node;
+    });
+
+    // a few tiny background stars so the loop sits in a bit of sky
+    for (let i = 0; i < 26; i++) {
+      el("circle", { cx: (rnd() * W).toFixed(1), cy: (rnd() * H).toFixed(1), r: (0.6 + rnd() * 1.1).toFixed(2), class: "sprint-dust" }, g);
+    }
+
+    // as you scroll the About text, each stage lights up and the line
+    // to the next one inks in. the last line closes the loop
     const section = svg.closest("section");
     function update() {
       if (!section || section.closest("[hidden]")) return;
       const box = section.getBoundingClientRect();
       const vh = window.innerHeight;
-      // spread over the whole section so it keeps up with scrolling
-      const progress = Math.min(1, Math.max(0, (vh * 0.6 - box.top) / (box.height * 1.0)));
-      trace.style.strokeDashoffset = (1 - progress).toFixed(4);
-      nodes.forEach(n => n.node.classList.toggle("on", progress >= n.t - 0.01));
+      const progress = Math.min(1, Math.max(0, (vh * 0.75 - box.top) / (box.height * 0.85)));
+      const reached = progress * stops.length;
+      nodes.forEach((n, k) => n.classList.toggle("on", reached >= k + 0.15));
+      links.forEach(function (link, k) {
+        const part = Math.min(1, Math.max(0, reached - k - 0.3));
+        link.style.strokeDashoffset = (1 - part).toFixed(3);
+      });
     }
     // one update per frame at most, scroll can fire several times a frame
     let queued = false;
@@ -1198,6 +1209,8 @@
       });
     }, { passive: true });
     window.addEventListener("hashchange", () => setTimeout(update, 60));
+    // also catch it the moment the page is shown, eg landing straight on #about
+    new IntersectionObserver(entries => { if (entries[0].isIntersecting) update(); }).observe(svg);
     update();
   }
 
