@@ -1,0 +1,3409 @@
+<!DOCTYPE html>
+<!--
+  Arleia's portfolio
+  One file with hash pages: home, projects, about, contact and case studies.
+  Three.js stars in the back, ink art from js/ink.js, projects from js/projects.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arleia Hebberd portfolio</title>
+  <meta name="description" content="Arleia Hebberd - developer, UX/UI designer and business analyst in Christchurch, NZ. Building better systems.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    /* Colours and Fonts                             */
+    /* change a colour here and it updates the whole site at once */
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    :root {
+      color-scheme: dark;
+      --black: #000000;
+      --text: #efebe2;
+      --text-soft: #cfcabe;
+      --grey: #a29d92;
+      --line: rgba(235, 230, 218, 0.12);
+      --night: #1d1c19;   /* the background, the drawings use it too so keep them matching */
+      --ink-line: #ebe6da; /* line colour for the drawings */
+      --trail: #ffd98a;   /* gold, for the dragon fire */
+      --mint: #7fe3d4;    /* main buttons */
+      --age: 0;           /* how far into the storm colours, set on scroll */
+      --aqua: #7fe3d4;    /* main accent for links and highlights */
+      --gold: #e6b48a;    /* trade-off labels in the case studies */
+      --display: Sora, Inter, sans-serif; /* headings */
+      --flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 26' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16H96M204 16H296'/%3E%3Cpath d='M100 16l5 -4l5 4l-5 4z M190 16l5 -4l5 4l-5 4z'/%3E%3Cpath d='M114 16L124 8L130 12L142 2L152 11L158 7L170 16L180 10L186 16'/%3E%3Cpath d='M136 9l-3 5M146 7l-4 7M163 11l-3 4' stroke-width='0.8'/%3E%3Ccircle cx='150' cy='22' r='1.4' fill='black'/%3E%3C/svg%3E"); /* the little inked ornament between sections */
+    }
+
+    /* ~~~ Base ~~~ */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 72px; /* so the sticky navbar doesn't cover headings */
+    }
+
+    body {
+      margin: 0;
+      background: var(--night);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: var(--display);
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    h2 {
+      font-size: clamp(32px, 5vw, 48px);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    /* no grey flash when you tap something on a phone, the :active styles
+       below give a nicer bit of feedback instead */
+    a,
+    button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; /* stops the double-tap zoom delay */
+    }
+
+    .btn:active,
+    .filters button:active,
+    .cs-process button:active {
+      transform: scale(0.97);
+    }
+
+    /* keyboard users can always see where they are */
+    :focus-visible {
+      outline: 2px solid var(--aqua);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -60px;
+      z-index: 10;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--aqua);
+      color: #001a16;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .section {
+      position: relative;
+      padding: clamp(56px, 8vw, 120px) max(5vw, 16px);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .intro-text {
+      max-width: 62ch;
+      margin: 14px 0 0;
+      color: var(--grey);
+    }
+
+    /* ~~~ Star Background ~~~ */
+    /* fixed behind everything, the page scrolls over the top of it */
+    #stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    header,
+    main,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ~~~ Storm ~~~ */
+    /* sits behind the content and fades in with the storm colour (--age),
+       so the slate at the end has some depth instead of being flat */
+    .storm {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: var(--age);
+    }
+
+    .storm-cloud {
+      position: absolute;
+      inset: 0;
+    }
+
+    .storm-cloud {
+      inset: -10% -30%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.0032' numOctaves='5' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .9 0 0 0 0 .93 0 0 0 0 .96 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E") 0 0 / 1600px 1000px repeat;
+      opacity: 0.28;
+      animation: cloud-drift 140s linear infinite;
+    }
+
+    @keyframes cloud-drift {
+      to { background-position: 1600px 0; }
+    }
+
+    /* ~~~ Paper ~~~ */
+    /* a soft vignette and a chalky grain over everything, so the background
+       feels like printed cloth or an old map instead of flat colour */
+    .paper {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .9 0 0 0 0 .85 1.4 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.09'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+      /* the cloudy layer is stretched to the screen instead of tiled, tiling left seams */
+      background-size: 100% 100%, 220px 220px, 100% 100%;
+      background-repeat: no-repeat, repeat, no-repeat;
+      opacity: calc(1 - var(--age) * 0.55);
+    }
+
+    /* soft cloudy mottling and a cool shadow round the edge, fades in near the bottom */
+    .paper-aged {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: var(--age);
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .007' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .37 0 0 0 0 .44 1.6 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)' opacity='.35'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 110% 85% at 50% 45%, transparent 50%, rgba(38, 52, 66, 0.32) 100%);
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      mix-blend-mode: multiply;
+    }
+
+    /* ~~~ Navbar ~~~ */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px max(5vw, 16px);
+      background: color-mix(in srgb, var(--night) 62%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* blurring a moving 3D scene behind the navbar is heavy on phones,
+       a slightly darker solid bar looks almost the same and scrolls smoother */
+    @media (max-width: 760px) {
+      .navbar {
+        background: color-mix(in srgb, var(--night) 90%, transparent);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .drift {
+        transform: perspective(900px) translate3d(0, 40px, -200px) rotateX(14deg);
+      }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .logo-star {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--aqua);
+      box-shadow: 0 0 12px var(--aqua);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(12px, 3vw, 32px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: inline-block;
+      padding: 10px 0;
+      color: var(--grey);
+      font-size: 15px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      align-items: center;
+    }
+
+    .nav-icon {
+      display: grid !important;
+      place-items: center;
+      padding: 6px !important;
+    }
+
+    .nav-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* ~~~ Hero Section ~~~ */
+    .hero {
+      --scene-h: clamp(250px, 36vw, 60vh); /* how tall the landscape is */
+      min-height: calc(100svh - 64px);
+      display: flex;
+      align-items: flex-start;
+      padding-top: clamp(36px, 8vh, 96px);
+      padding-bottom: calc(var(--scene-h) * 0.58);
+      overflow: hidden;
+    }
+
+    /* the ink landscape, drawn by js/ink.js. the bottom feathers away into
+       the page so the plains fade out instead of stopping at a hard edge */
+    .landscape {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: var(--scene-h);
+      display: block;
+      -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    }
+
+    /* the little line at the top, like a status bar */
+    .hero-meta {
+      margin: 0 0 22px;
+      color: var(--grey);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-meta span {
+      color: var(--text-soft);
+    }
+
+    /* my name types out, with a blinking cursor at the end */
+    .typed-name::after {
+      content: "_";
+      margin-left: 2px;
+      color: var(--aqua);
+      font-weight: 500;
+      animation: blink 1s steps(1) infinite;
+      transition: opacity 0.6s ease;
+    }
+
+    /* once the name is finished the cursor fades away */
+    .typed-name.done::after {
+      animation: none;
+      opacity: 0;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* everything under my name waits for the typing to finish */
+    .hero-after {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .typed .hero-after {
+      opacity: 1;
+      transform: none;
+    }
+
+    .hero .container {
+      width: 100%;
+    }
+
+    .hero-text {
+      max-width: 760px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    /* the script adds "loaded" once the stars finish warping, then this fades in */
+    .loaded .hero-text {
+      opacity: 1;
+      transform: none;
+    }
+
+    .greeting {
+      margin: 0 0 10px;
+      color: var(--aqua);
+      font-weight: 500;
+    }
+
+    .hero h1 {
+      font-size: clamp(40px, 7.4vw, 88px);
+      white-space: nowrap; /* keeps the name on one line while it types */
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      margin: 16px 0 0;
+      font-family: var(--display);
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+    }
+
+    .hero .intro-text {
+      color: var(--text-soft);
+      font-size: clamp(17px, 2vw, 19px);
+    }
+
+    .roles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .roles li {
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(127, 227, 212, 0.08);
+      color: var(--aqua);
+      font-size: 14px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 99px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: transform 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-main {
+      background: var(--mint);
+      color: #001a16;
+    }
+
+    .btn-second {
+      background: color-mix(in srgb, var(--text) 8%, transparent);
+      color: var(--text);
+    }
+
+    /* ~~~ Work Section ~~~ */
+    .work {
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--night) 78%, transparent) 140px);
+    }
+
+    .work-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filters button {
+      min-height: 44px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 99px;
+      background: none;
+      color: var(--grey);
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .filters button[aria-pressed="true"] {
+      background: var(--text);
+      color: var(--black);
+    }
+
+    .project-list {
+      margin: 40px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .project {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.3fr) 140px;
+      align-items: start;
+      gap: clamp(16px, 3vw, 40px);
+      padding: 30px 0;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.3s;
+    }
+
+    .project:hover {
+      background: linear-gradient(90deg, rgba(127, 227, 212, 0.05), transparent);
+    }
+
+    .project[hidden] {
+      display: none;
+    }
+
+    .project h3 {
+      font-size: clamp(22px, 2.6vw, 28px);
+    }
+
+    .project-info {
+      margin-top: 8px;
+      color: var(--grey);
+      font-size: 14px;
+    }
+
+    .project-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 0;
+      color: var(--aqua);
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .project-link:hover {
+      text-decoration: underline;
+    }
+
+    .project p {
+      margin: 0;
+      color: var(--text-soft);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tags li {
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--grey);
+      font-size: 13px;
+    }
+
+    .badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* ~~~ About Section ~~~ */
+    .about,
+    .skills {
+      background: none;
+    }
+
+    .two-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: start;
+      gap: clamp(28px, 6vw, 96px);
+    }
+
+    .about p {
+      margin: 0 0 16px;
+      color: var(--text-soft);
+    }
+
+    .about h3 {
+      margin: 32px 0 18px;
+      font-size: 18px;
+      color: var(--aqua);
+    }
+
+    .timeline {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .timeline li {
+      position: relative;
+      display: grid;
+      grid-template-columns: 14px minmax(0, 1fr);
+      gap: 16px;
+      padding-bottom: 26px;
+    }
+
+    /* glowing dot for each step, like a star */
+    .timeline li::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: var(--aqua);
+      box-shadow: 0 0 10px var(--aqua);
+    }
+
+    /* the line joining the dots */
+    .timeline li::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 22px;
+      bottom: 0;
+      width: 1px;
+      background: var(--line);
+    }
+
+    .timeline li:last-child::after {
+      display: none;
+    }
+
+    .timeline b {
+      display: block;
+      font-family: var(--display);
+      font-weight: 600;
+    }
+
+    .timeline span {
+      color: var(--grey);
+      font-size: 15px;
+    }
+
+    /* ~~~ Skills Section ~~~ */
+    .skill-groups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(24px, 3vw, 48px);
+      margin-top: clamp(48px, 6vw, 80px);
+    }
+
+    /* ~~~ Tech stack ~~~ */
+    /* four columns of tools with their logos */
+    .skills-sub {
+      margin: 40px 0 0;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 500;
+    }
+
+    .stack-groups {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(24px, 3vw, 48px);
+      margin-top: 26px;
+    }
+
+    .stack-groups h3 {
+      margin-bottom: 14px;
+      font-size: 15px;
+      font-family: Inter, system-ui, sans-serif;
+      font-weight: 600;
+    }
+
+    .stack-groups ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stack-groups li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 0;
+      color: var(--text-soft);
+    }
+
+    /* each logo sits on a small light tile, like an app icon, so dark logos
+       (.NET, CSS, C++, PHP) and white ones (GitHub, Vercel) all read clearly */
+    .stack-groups svg {
+      flex: none;
+      box-sizing: content-box;
+      width: 18px;
+      height: 18px;
+      padding: 5px;
+      border-radius: 7px;
+      background: #eef1f3;
+      color: #161b20;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 4px 10px -6px rgba(0, 0, 0, 0.6);
+    }
+
+    .familiar {
+      margin-left: auto;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--grey);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 1000px) {
+      .stack-groups,
+      .skill-groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stack-groups,
+      .skill-groups {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .skill-groups h3 {
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+
+    .skill-groups ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .skill-groups li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--text-soft);
+    }
+
+    /* ~~~ Contact Section ~~~ */
+    .contact {
+      min-height: 72svh;
+      text-align: center;
+    }
+
+    /* a soft patch of plain background behind the contact text so it reads over the map */
+    .contact .container {
+      padding: 40px 24px;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--night) 88%, transparent), color-mix(in srgb, var(--night) 55%, transparent) 70%, transparent);
+    }
+
+    .contact h2 {
+      font-size: clamp(36px, 6vw, 64px);
+    }
+
+    .contact .intro-text {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .contact .buttons {
+      justify-content: center;
+    }
+
+    .email-text {
+      display: block;
+      margin-top: 18px;
+      color: var(--grey);
+      font-size: 15px;
+    }
+
+    /* card titles link to their case study */
+    .project h3 a {
+      text-decoration: none;
+    }
+
+    .project h3 a:hover {
+      color: var(--aqua);
+    }
+
+    .project-soon {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--grey);
+      font-size: 14px;
+    }
+
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    /* Case Study Pages                              */
+    /* everything starting cs- is only used on these pages */
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    .case {
+      padding: clamp(28px, 5vw, 64px) max(5vw, 16px) clamp(56px, 8vw, 120px);
+      background: color-mix(in srgb, var(--night) 86%, transparent);
+    }
+
+    .case[hidden] {
+      display: none;
+    }
+
+    .case .container {
+      max-width: 1040px;
+    }
+
+    .cs-back {
+      display: inline-block;
+      padding: 10px 0;
+      color: var(--grey);
+      text-decoration: none;
+    }
+
+    .cs-back:hover {
+      color: var(--aqua);
+    }
+
+    .cs-head {
+      margin: 24px 0 40px;
+    }
+
+    .cs-badges {
+      flex-direction: row;
+      justify-content: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .cs-head h1 {
+      font-size: clamp(40px, 7vw, 72px);
+      letter-spacing: -0.02em;
+    }
+
+    .cs-lede {
+      max-width: 62ch;
+      margin: 18px 0 0;
+      color: var(--text-soft);
+      font-size: clamp(17px, 2vw, 20px);
+    }
+
+    /* role / tools / team row */
+    .cs-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px 32px;
+      margin: 36px 0 0;
+      padding: 24px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cs-facts dt {
+      color: var(--aqua);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .cs-facts dd {
+      margin: 6px 0 0;
+      color: var(--text-soft);
+      font-size: 15px;
+    }
+
+    .cs-cover {
+      display: block;
+      width: 100%;
+      max-height: 560px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 16px;
+      background: #0b0b14;
+    }
+
+    /* the numbered process strip under the cover */
+    .cs-process {
+      margin: 48px 0 16px;
+    }
+
+    .cs-process h2 {
+      font-size: 18px;
+      color: var(--grey);
+      margin-bottom: 14px;
+    }
+
+    .cs-process ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cs-process button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 16px 0 6px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-soft);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .cs-process button:hover {
+      border-color: var(--aqua);
+      color: var(--text);
+    }
+
+    .cs-process button span {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(127, 227, 212, 0.12);
+      color: var(--aqua);
+      font-size: 13px;
+    }
+
+    /* each part of the story: big number on the left, writing on the right */
+    .cs-section {
+      display: grid;
+      grid-template-columns: 80px minmax(0, 1fr);
+      gap: 24px;
+      padding: 56px 0 8px;
+      border-top: 1px solid var(--line);
+      margin-top: 40px;
+      scroll-margin-top: 80px;
+    }
+
+    .cs-num {
+      font-family: var(--display);
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--aqua);
+      opacity: 0.35;
+      line-height: 1;
+    }
+
+    .cs-body h2 {
+      margin-bottom: 20px;
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .cs-body p,
+    .cs-body li {
+      max-width: 68ch;
+      color: var(--text-soft);
+    }
+
+    .cs-body ul,
+    .cs-body ol {
+      padding-left: 20px;
+    }
+
+    .cs-body li {
+      margin-bottom: 10px;
+    }
+
+    .cs-body b {
+      color: var(--text);
+    }
+
+    .cs-body code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.9em;
+    }
+
+    /* the one-line problem statement, set big */
+    .cs-callout {
+      margin: 28px 0;
+      padding: 4px 0 4px 20px;
+      border-left: 3px solid var(--aqua);
+      font-family: var(--display);
+      font-size: clamp(19px, 2.4vw, 24px);
+      line-height: 1.35;
+      color: var(--text) !important;
+    }
+
+    .cs-fig {
+      margin: 28px 0;
+    }
+
+    .cs-fig img {
+      display: block;
+      max-width: 100%;
+      max-height: 720px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .cs-fig.wide img {
+      width: 100%;
+      max-height: none;
+      object-fit: contain;
+    }
+
+    .cs-fig figcaption {
+      margin-top: 10px;
+      color: var(--grey);
+      font-size: 14px;
+    }
+
+    .cs-pair,
+    .cs-trio {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .cs-trio {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cs-pair .cs-fig img,
+    .cs-trio .cs-fig img {
+      width: 100%;
+    }
+
+    /* big numbers row */
+    .cs-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin: 28px 0;
+    }
+
+    .cs-stats div {
+      padding: 20px;
+      border-radius: 14px;
+      background: rgba(127, 227, 212, 0.06);
+    }
+
+    .cs-stats b {
+      display: block;
+      font-family: var(--display);
+      font-size: clamp(28px, 4vw, 40px);
+      color: var(--aqua) !important;
+      line-height: 1.1;
+    }
+
+    .cs-stats span {
+      display: block;
+      margin-top: 6px;
+      color: var(--text-soft);
+      font-size: 14px;
+    }
+
+    .cs-decision {
+      margin: 20px 0;
+      padding: 20px 24px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .cs-decision h4 {
+      margin: 0 0 8px;
+      font-family: var(--display);
+      font-size: 18px;
+    }
+
+    .cs-decision p {
+      margin: 0 0 8px;
+    }
+
+    .cs-trade {
+      color: var(--grey) !important;
+      font-size: 15px;
+    }
+
+    .cs-trade b {
+      color: var(--gold) !important;
+    }
+
+    .cs-next {
+      display: block;
+      margin-top: 64px;
+      padding: 32px;
+      border-radius: 16px;
+      background: rgba(127, 227, 212, 0.06);
+      text-decoration: none;
+    }
+
+    .cs-next span {
+      display: block;
+      color: var(--grey);
+      font-size: 14px;
+    }
+
+    .cs-next b {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--display);
+      font-size: clamp(24px, 4vw, 36px);
+    }
+
+    .cs-next:hover b {
+      color: var(--aqua);
+    }
+
+    @media (max-width: 700px) {
+      .cs-section {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .cs-trio {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .cs-pair,
+      .cs-trio {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ~~~ Separate pages (Work, About) ~~~ */
+    .view[hidden] {
+      display: none;
+    }
+
+    .view .section {
+      background: none;
+    }
+
+    .page-top {
+      padding-top: clamp(40px, 6vw, 80px);
+    }
+
+    .page-title {
+      font-size: clamp(44px, 7vw, 72px);
+      letter-spacing: -0.02em;
+    }
+
+    /* ~~~ Featured work on the home page ~~~ */
+    .featured {
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--night) 70%, transparent) 160px);
+    }
+
+    .featured h2 {
+      margin: 0;
+    }
+
+    .feature-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(127, 227, 212, 0.4);
+    }
+
+    .feature-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      background: #0b0b14;
+    }
+
+    .feature-card > div {
+      padding: 20px 22px 24px;
+    }
+
+    .feature-card h3 {
+      font-size: 22px;
+    }
+
+    .feature-card p {
+      margin: 8px 0 0;
+      color: var(--text-soft);
+      font-size: 15px;
+    }
+
+    /* the short About line on the home page */
+    .about-teaser {
+      background: none;
+      padding-top: 24px;
+    }
+
+    .teaser-text {
+      max-width: 34ch;
+      margin: 0 0 12px;
+      font-family: var(--display);
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.3;
+    }
+
+    /* the label that follows the pointer over a star */
+    .star-tip {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 20;
+      max-width: 260px;
+      padding: 12px 14px;
+      border: 1px solid rgba(127, 227, 212, 0.3);
+      border-radius: 12px;
+      background: rgba(6, 10, 18, 0.92);
+      pointer-events: none;
+    }
+
+    .star-tip[hidden] {
+      display: none;
+    }
+
+    .star-tip b {
+      display: block;
+      font-family: var(--display);
+    }
+
+    .star-tip span {
+      color: var(--aqua);
+      font-size: 12px;
+    }
+
+    .star-tip p {
+      margin: 6px 0 0;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* ~~~ Work page sky band ~~~ */
+    /* left see-through on purpose, the project stars sit in this space */
+    .view .sky-band {
+      height: 52vh;
+      min-height: 320px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 16px 16px;
+    }
+
+    .view .sky-band {
+      position: relative;
+      height: 50vh;
+    }
+
+    /* Taranaki sits along the bottom of the sky, the stars stay above it */
+    .sky-scene {
+      position: absolute;
+      left: 0;
+      bottom: 34px;
+      width: 100%;
+      height: clamp(170px, 20vw, 290px);
+      -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 70%, #000 50%, transparent 100%);
+      mask-image: radial-gradient(ellipse 70% 90% at 50% 70%, #000 50%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .sky-band p {
+      position: relative;
+      margin: 0;
+      color: var(--grey);
+      font-size: 13px;
+    }
+
+    /* fades in from the sky band instead of a hard edge */
+    .view .work {
+      padding-top: 24px;
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--night) 84%, transparent) 160px);
+    }
+
+    /* ~~~ Cards drifting in from deep space ~~~ */
+    /* starts small, tilted and far back, then settles flat when "arrived" */
+    .drift {
+      opacity: 0;
+      transform: perspective(900px) translate3d(0, 60px, -420px) rotateX(22deg) rotateZ(-2deg);
+      transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay, 0ms),
+                  opacity 0.8s ease var(--delay, 0ms),
+                  background 0.3s, border-color 0.3s;
+    }
+
+    .drift.arrived {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* featured cards keep floating gently once they've arrived */
+    .feature-card.arrived {
+      animation: float 6s ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    @keyframes float {
+      from { translate: 0 0; }
+      to { translate: 0 -8px; }
+    }
+
+    .feature-card.arrived:hover {
+      transform: translateY(-4px);
+    }
+
+    @media (max-width: 760px) {
+      .hero .hero-text {
+        padding-top: 0;
+      }
+    }
+
+    /* ~~~ Project Orbit ~~~ */
+    .orbit-section {
+      overflow: hidden;
+    }
+
+    .orbit-section h2 {
+      margin: 0;
+    }
+
+    .orbit {
+      position: relative;
+      height: clamp(380px, 52vw, 520px);
+      margin-top: 8px;
+      perspective: 1100px;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .orbit:active {
+      cursor: grabbing;
+    }
+
+    /* the glowing centre the cards circle around */
+    .orbit-core {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      box-shadow: 0 0 30px 10px rgba(127, 227, 212, 0.55), 0 0 120px 50px rgba(111, 157, 255, 0.18);
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+
+    /* lets the holographic edge spin (the browser needs to know --spin is an angle) */
+    @property --spin {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    /* each card is a little piece of space: star dust and a nebula glow inside,
+       a holographic edge that slowly turns, and a light sweep when it's at the front */
+    .orbit-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(150px, 24vw, 270px);
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      background:
+        radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1px 1px at 78% 72%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 42% 88%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 88% 30%, rgba(185, 168, 255, 0.8), transparent),
+        radial-gradient(1px 1px at 30% 60%, rgba(127, 227, 212, 0.6), transparent),
+        radial-gradient(ellipse at 100% 100%, rgba(111, 157, 255, 0.22), transparent 60%),
+        radial-gradient(ellipse at 0% 60%, rgba(185, 168, 255, 0.14), transparent 55%),
+        linear-gradient(#1b1a17, #1b1a17) padding-box,
+        conic-gradient(from var(--spin), rgba(127, 227, 212, 0.6), rgba(111, 157, 255, 0.15), rgba(185, 168, 255, 0.6), rgba(127, 227, 212, 0.15), rgba(127, 227, 212, 0.6)) border-box;
+      text-decoration: none;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      animation: spin-edge 8s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes spin-edge {
+      to { --spin: 360deg; }
+    }
+
+    .orbit-card.orbit-front {
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 50px rgba(127, 227, 212, 0.18), 0 0 120px rgba(111, 157, 255, 0.12);
+    }
+
+    /* a soft light sweeping across the front card, like light catching a visor */
+    .orbit-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.1) 50%, transparent 65%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+
+    .orbit-card.orbit-front::after {
+      animation: sheen 4s ease-in-out infinite;
+    }
+
+    @keyframes sheen {
+      0%, 30% { transform: translateX(-120%); }
+      70%, 100% { transform: translateX(120%); }
+    }
+
+    /* the image fades into the dark card instead of stopping at a hard line */
+    .orbit-card img {
+      -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+      mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    }
+
+    .orbit-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: #02040a;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .orbit-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--aqua);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .orbit-path {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border: 1px dashed rgba(127, 227, 212, 0.25);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) translateY(190px) rotateX(78deg);
+      box-shadow: 0 0 40px rgba(127, 227, 212, 0.08);
+      pointer-events: none;
+    }
+
+    .orbit-card img,
+    .orbit-noimg {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      background: #0b0b14;
+      pointer-events: none;
+    }
+
+    .orbit-noimg {
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.25), transparent 60%), transparent;
+      font-family: var(--display);
+      font-size: 44px;
+      font-weight: 700;
+      color: rgba(127, 227, 212, 0.85);
+      text-align: center;
+    }
+
+    .orbit-text {
+      position: relative;
+      margin-top: -18px;
+      padding: 0 16px 16px;
+    }
+
+    .orbit-text h3 {
+      font-size: 18px;
+    }
+
+    .orbit-text p {
+      margin: 6px 0 0;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* phones get "swipe" and "tap" wording instead of "drag" and "click" */
+    .for-touch {
+      display: none;
+    }
+
+    @media (hover: none) {
+      .for-mouse {
+        display: none;
+      }
+
+      .for-touch {
+        display: inline;
+      }
+    }
+
+    @media (max-width: 600px) {
+      /* cards are smaller on phones, so the path sits closer under them */
+      .orbit-path {
+        transform: translate(-50%, -50%) translateY(120px) rotateX(78deg);
+      }
+
+      .orbit-hint {
+        margin-top: 8px;
+      }
+
+      .orbit-text p {
+        display: none;
+      }
+
+      .orbit-text h3 {
+        font-size: 15px;
+      }
+    }
+
+    .orbit-hint {
+      margin: 48px 0 0;
+      text-align: center;
+      color: var(--grey);
+      font-size: 13px;
+    }
+
+    /* small preview image on each Projects row */
+    .project-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #0b0b14;
+    }
+
+    .project-thumb-empty {
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.2), transparent 60%), #1d1c19;
+      color: var(--aqua);
+      font-family: var(--display);
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    /* ~~~ quick summary box at the top of each case study ~~~ */
+    .cs-tldr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      margin: 0 0 32px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--line);
+    }
+
+    .cs-tldr > div {
+      padding: 18px 20px;
+      background: #1b1a17;
+    }
+
+    .cs-tldr span {
+      color: var(--aqua);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .cs-tldr p {
+      margin: 6px 0 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* the result gets a little more light, it's the bit people look for */
+    .cs-tldr .cs-tldr-result {
+      background: linear-gradient(160deg, rgba(127, 227, 212, 0.12), #1b1a17 70%);
+    }
+
+    .cs-tldr-result p {
+      color: var(--text);
+    }
+
+    /* ~~~ device frames, so screenshots from different places look like one set ~~~ */
+    .cs-fig.phone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .frame-phone {
+      width: min(100%, 300px);
+      padding: 8px;
+      border-radius: 36px;
+      background: linear-gradient(145deg, #2a3142, #11151f);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .cs-fig .frame-phone img {
+      width: 100%;
+      border: 0;
+      border-radius: 28px;
+      box-shadow: none;
+      max-height: none;
+    }
+
+    .frame-browser {
+      overflow: hidden;
+      border-radius: 12px;
+      background: #1b2030;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .frame-dots {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+    }
+
+    .frame-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .cs-fig .frame-browser img {
+      width: 100%;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 760px) {
+      .cs-tldr {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .project-thumb {
+        max-width: 320px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .cs-tldr {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ~~~ Footer ~~~ */
+    footer {
+      padding: 28px max(5vw, 16px);
+      color: var(--grey);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    /* Tablet and Mobile                             */
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    @media (max-width: 1000px) {
+      .skill-groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .project,
+      .two-columns {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* badges go to the top of each project on small screens */
+      .badges {
+        grid-row: 1;
+        flex-direction: row;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .skill-groups {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* on phones the landscape sits under the text instead of behind it */
+      .hero {
+        --scene-h: 280px;
+        flex-direction: column;
+        padding-top: 28px;
+        padding-bottom: 0;
+      }
+
+      .landscape {
+        position: relative;
+        margin: 26px calc(max(5vw, 16px) * -1) 0;
+        width: calc(100% + max(5vw, 16px) * 2);
+      }
+    }
+
+    /* ~~~ Orbit cards, ink style ~~~ */
+    /* flat cards with a thin ink frame, pictures faded like old prints.
+       the card at the front comes into full colour */
+    .orbit-card {
+      border-radius: 4px !important;
+      background: var(--night) !important;
+      border: 1px solid color-mix(in srgb, var(--ink-line) 45%, transparent) !important;
+      outline: 1px solid color-mix(in srgb, var(--ink-line) 15%, transparent);
+      outline-offset: 5px;
+      box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9) !important;
+    }
+
+    .orbit-card::before,
+    .orbit-card::after {
+      display: none !important;
+    }
+
+    .orbit-card img {
+      filter: grayscale(0.6) sepia(0.22) brightness(0.8) contrast(1.05) !important;
+      transition: filter 0.8s ease;
+    }
+
+    .orbit-card.orbit-front {
+      border-color: var(--aqua) !important;
+    }
+
+    .orbit-card.orbit-front img {
+      filter: none !important;
+    }
+
+    .orbit-text {
+      background: linear-gradient(to top, var(--night) 55%, transparent) !important;
+    }
+
+    .orbit-label {
+      font-style: normal;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .orbit-core {
+      display: none;
+    }
+
+    .orbit-path {
+      border-color: color-mix(in srgb, var(--ink-line) 22%, transparent) !important;
+      border-style: dotted !important;
+    }
+
+    /* ~~~ Sprint spiral ~~~ */
+    /* sticks beside the About text while you read, and traces as you scroll */
+    .about-side {
+      position: sticky;
+      top: 90px;
+    }
+
+    .sprint {
+      display: block;
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      max-height: calc(100svh - 200px);
+      margin-top: 28px;
+      opacity: 0.6; /* quieter, so the words lead and the sketch sits behind them */
+    }
+
+    .sprint-guide { fill: none; stroke: var(--ink-line); stroke-width: 1; stroke-dasharray: 0.01 5; stroke-linecap: round; stroke-opacity: 0.3; }
+    .sprint-hatch { fill: none; stroke: var(--ink-line); stroke-width: 0.6; stroke-opacity: 0.35; }
+    .sprint-trace { fill: none; stroke: var(--ink-line); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1 1.01; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s cubic-bezier(0.25, 0.1, 0.25, 1); }
+    .sprint-stop { opacity: 0.25; transition: opacity 0.8s ease; }
+    .sprint-stop.on { opacity: 1; }
+    .sprint-ring { fill: var(--night); stroke: var(--ink-line); stroke-width: 1.1; transition: stroke 0.6s ease; }
+    .sprint-stop.on .sprint-ring { stroke-width: 1.4; }
+    .sprint-icon { fill: none; stroke: var(--ink-line); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* on smaller screens the columns stack, so the spiral would push the text away */
+    @media (max-width: 900px) {
+      .about-side { position: static; }
+      .sprint { display: none; }
+    }
+
+    /* ~~~ Contact Page ~~~ */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(32px, 6vw, 96px);
+      align-items: start;
+    }
+
+    .contact-lead {
+      max-width: 46ch;
+      margin: 18px 0 0;
+      color: var(--text-soft);
+      font-size: clamp(17px, 1.6vw, 19px);
+    }
+
+    .contact-list {
+      margin: 40px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .contact-list li {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .contact-list li:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .contact-label {
+      color: var(--grey);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding-top: 2px;
+    }
+
+    .contact-list a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--aqua) 50%, transparent);
+    }
+
+    .contact-list a:hover {
+      color: var(--aqua);
+    }
+
+    /* the form sits in a thin ink frame, like the project cards */
+    .contact-form {
+      display: grid;
+      gap: 18px;
+      padding: clamp(22px, 3vw, 36px);
+      border: 1px solid color-mix(in srgb, var(--ink-line) 40%, transparent);
+      outline: 1px solid color-mix(in srgb, var(--ink-line) 14%, transparent);
+      outline-offset: 6px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--night) 70%, transparent);
+    }
+
+    .contact-form label {
+      display: grid;
+      gap: 8px;
+      color: var(--grey);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--night) 60%, black);
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+      letter-spacing: normal;
+      resize: vertical;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      outline: none;
+      border-color: var(--aqua);
+    }
+
+    .contact-form .btn {
+      justify-self: start;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .form-note {
+      margin: 0;
+      color: var(--grey);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ~~~ Flourish ~~~ */
+    /* little ornament between sections. it's a mask so it takes the ink colour */
+    .flourish {
+      width: min(300px, 70%);
+      height: 26px;
+      margin: 0 auto clamp(28px, 4vw, 48px);
+      background: var(--ink-line);
+      opacity: 0.55;
+      -webkit-mask: var(--flourish) center / contain no-repeat;
+      mask: var(--flourish) center / contain no-repeat;
+    }
+
+    /* ~~~ Case studies in the ink style ~~~ */
+    .cs-fig img {
+      border-radius: 2px;
+      border: 1px solid color-mix(in srgb, var(--ink-line) 35%, transparent);
+      outline: 1px solid color-mix(in srgb, var(--ink-line) 14%, transparent);
+      outline-offset: 5px;
+    }
+
+    .cs-section + .cs-section::before {
+      content: "";
+      display: block;
+      width: min(300px, 70%);
+      height: 26px;
+      margin: 0 auto clamp(36px, 5vw, 64px);
+      background: var(--ink-line);
+      opacity: 0.4;
+      grid-column: 1 / -1;
+      justify-self: center;
+      -webkit-mask: var(--flourish) center / contain no-repeat;
+      mask: var(--flourish) center / contain no-repeat;
+    }
+
+    /* ~~~ Vistas ~~~ */
+    /* ink art between sections, no frame. feathers away at the edges */
+    .vista {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .vista svg {
+      display: block;
+      width: 100%;
+      height: clamp(240px, 27.5vw, 440px);
+      /* an oval fade plus a soft top and bottom, so each scene drifts in out of
+         the dark instead of sitting in a straight-edged band */
+      -webkit-mask-image: radial-gradient(ellipse 62% 78% at 50% 58%, #000 45%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: radial-gradient(ellipse 62% 78% at 50% 58%, #000 45%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .ink-mist { fill: var(--ink-line); }
+
+    /* place names in the drawings. small, spaced out capitals with a dark
+       halo, so the lines behind them never run through the letters */
+    .ink-label.vista-label,
+    .ink-label.vista-sub {
+      font-family: Inter, system-ui, sans-serif;
+      text-transform: uppercase;
+      stroke: var(--night);
+      stroke-width: 5px;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+
+    .vista-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      fill-opacity: 0.75;
+    }
+
+    .vista-sub {
+      font-size: 9px;
+      letter-spacing: 0.4em;
+      fill-opacity: 0.45;
+    }
+
+    /* ~~~ Ink Drawings ~~~ */
+    /* every line starts hidden and "inks in" once its svg gets the drawn class.
+       --at and --dur are set per line in js/ink.js so they draw one after another */
+    .ink {
+      stroke-dasharray: 1 1.02;
+      stroke-dashoffset: 1;
+      opacity: 0;
+      transition: stroke-dashoffset var(--dur) cubic-bezier(0.45, 0, 0.3, 1) var(--at), opacity 0.01s linear var(--at);
+    }
+
+    .ink-dots,
+    .ink-glow,
+    .ink-label {
+      opacity: 0;
+      transition: opacity 1.4s ease var(--at);
+    }
+
+    .drawn .ink {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+
+    .drawn .ink-dots,
+    .drawn .ink-glow,
+    .drawn .ink-label {
+      opacity: 1;
+    }
+
+    .ink-label {
+      font-family: Cinzel, "Times New Roman", serif;
+      font-weight: 500;
+    }
+
+    /* drawings use the variables so they change with the storm colours */
+    .ink,
+    .ink-dots {
+      stroke: var(--ink-line);
+    }
+
+    .ink.gold,
+    .ink-dots.gold {
+      stroke: var(--trail);
+    }
+
+    .ink-fill {
+      fill: var(--night);
+    }
+
+    .ink-label {
+      fill: var(--ink-line);
+    }
+
+    /* mist drifts slowly side to side */
+    .ink-mist {
+      animation: drift var(--drift) ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      to { translate: 60px 0; }
+    }
+
+    /* the dragon glides up and down, its fire flickers */
+    .ink-dragon > * {
+      animation: glide 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes glide {
+      from { translate: 0 0; }
+      to { translate: -10px -8px; }
+    }
+
+    .drawn .ink-fire {
+      animation: flicker 0.9s ease-in-out infinite alternate, glide 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { opacity: 0.75; }
+      to { opacity: 1; }
+    }
+
+    /* turns off animations for anyone whose device is set to reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      .drift {
+        opacity: 1;
+        transform: none;
+      }
+
+      .orbit-card,
+      .orbit-card::after {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- below is hidden until someone presses Tab, lets keyboard users skip the navbar -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+  <!-- Navbar                                        -->
+  <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+  <header class="navbar">
+    <a class="logo" href="#"><span class="logo-star"></span>Arleia</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <!-- below is my GitHub, as an icon so it doesn't crowd the menu -->
+        <li><a class="nav-icon" href="https://github.com/Arl-Heb" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- below is the canvas Three.js draws the stars on, the script is at the bottom -->
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <!-- below is the storm layer: slow drifting cloud. it only shows as the
+       page turns to storm slate -->
+  <div class="storm" aria-hidden="true"><div class="storm-cloud"></div></div>
+  <div class="paper" aria-hidden="true"></div>
+  <div class="paper-aged" aria-hidden="true"></div>
+
+  <!-- the little label that follows the pointer over a bright star -->
+  <div class="star-tip" id="starTip" role="status" hidden></div>
+
+  <main id="main-content" tabindex="-1">
+    <!-- the home page. hidden while a case study is open -->
+    <div id="homeView">
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Hero Section                                  -->
+    <!-- first thing people see, fades in after the stars -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section class="section hero">
+      <div class="container">
+        <div class="hero-text">
+          <p class="hero-meta">Ōtautahi Christchurch · <span id="nzTime">NZ time</span></p>
+          <p class="greeting">Kia ora, I'm</p>
+          <!-- screen readers get the whole name straight away, the typing is just for looks -->
+          <h1 aria-label="Arleia Hebberd"><span class="typed-name" id="typedName" aria-hidden="true">Arleia Hebberd</span></h1>
+          <div class="hero-after">
+            <p class="tagline">Building better systems.</p>
+            <p class="intro-text">Developer, UX/UI designer and business analyst. From the problem to the people to working code.</p>
+            <div class="buttons">
+              <a class="btn btn-main" href="#projects">See my projects</a>
+              <a class="btn btn-second" href="#contact">Get in touch</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- below is the ink landscape, js/ink.js draws it -->
+      <svg class="landscape" id="landscape" role="img" aria-label="White ink drawing of layered mountain ranges at night, with a fortress on a crag, village lights, pine forests and a dragon breathing gold fire"></svg>
+
+
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Project Orbit                                 -->
+    <!-- the project cards orbit in 3D. they spin slowly on their own, scrolling
+         and dragging spin them faster, hovering pauses them -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+
+    <section class="section orbit-section">
+      <div class="flourish" aria-hidden="true"></div>
+      <div class="container work-top">
+        <h2>Projects</h2>
+        <a class="project-link" href="#projects">See them all as a list →</a>
+      </div>
+      <div class="orbit" id="orbit">
+        <div class="orbit-core" aria-hidden="true"></div>
+        <div class="orbit-ring" id="orbitRing"></div>
+        <!-- the faint ellipse the cards travel along, tilted flat into the scene -->
+        <div class="orbit-path" id="orbitPath" aria-hidden="true"></div>
+      </div>
+      <p class="orbit-hint"><span class="for-mouse">Drag to spin · click a card to open it</span><span class="for-touch">Swipe to spin · tap a card to open it</span></p>
+    </section>
+
+
+    <!-- below is an ink vista, it fades in between sections. js/ink.js draws it -->
+    <div class="vista" aria-hidden="true"><svg data-vista="valley"></svg></div>
+
+    <!-- short version of About, the rest lives on the About page -->
+    <section class="section about-teaser">
+      <div class="container">
+        <div class="flourish" aria-hidden="true"></div>
+        <p class="teaser-text">An IT degree plus UX and business analysis training. I start with the problem and the people, then build something that works.</p>
+        <a class="project-link" href="#about">More about me →</a>
+      </div>
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Contact Section                               -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+    <!-- below is an ink vista, it fades in between sections. js/ink.js draws it -->
+    <div class="vista" aria-hidden="true"><svg data-vista="coast"></svg></div>
+
+    <section class="section contact" id="say-hello">
+      <div class="container">
+        <div class="flourish" aria-hidden="true"></div>
+        <h2>Let's talk</h2>
+        <p class="intro-text">Looking for developer, UX/UI and business analyst roles and internships. Happy to chat any time.</p>
+        <div class="buttons">
+          <a class="btn btn-main" href="mailto:hello@example.com">Email me</a>
+          <a class="btn btn-second" href="https://www.linkedin.com/in/arleia-hebberd-a33014194/">LinkedIn</a>
+          <a class="btn btn-second" href="https://github.com/Arl-Heb">GitHub</a>
+        </div>
+        <!-- TODO: swap in my real email here and in the button above -->
+        <span class="email-text">hello@example.com</span>
+      </div>
+    </section>
+    </div>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Projects Page (#projects)                     -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <div id="workView" class="view" hidden>
+      <!-- below is see-through so the project stars show. each star is a case study -->
+      <div class="sky-band">
+        <!-- below is Taranaki Maunga under the project stars, js/ink.js draws it -->
+        <svg class="sky-scene" data-vista="taranaki" aria-hidden="true"></svg>
+        <p>Each star is a project. Hover to see which, click to fly in.</p>
+      </div>
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Project list                                  -->
+    <!-- projects come from the list in the script, edit them there -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section class="section work page-top">
+      <div class="container">
+        <div class="work-top">
+          <div>
+            <h1 class="page-title">Projects</h1>
+            <p class="intro-text">What I built, the problem behind it, and why it mattered. Filter by area.</p>
+          </div>
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="dev" aria-pressed="false">Development</button>
+            <button type="button" data-filter="design" aria-pressed="false">UX/UI</button>
+            <button type="button" data-filter="ba" aria-pressed="false">Business analysis</button>
+          </div>
+        </div>
+        <ul class="project-list" id="projectList"></ul>
+      </div>
+    </section>
+
+    </div>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- About Page (#about), includes skills          -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <div id="aboutView" class="view" hidden>
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- About Section                                 -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section class="section about page-top">
+      <div class="container two-columns">
+        <div class="about-side">
+          <h1 class="page-title">About</h1>
+          <p class="intro-text">Based in Ōtautahi Christchurch, Aotearoa.</p>
+          <!-- below is the sprint spiral, how I work. js/ink.js draws it -->
+          <svg class="sprint" id="sprintSketch" role="img" aria-label="Ink sketch of a spiral of sprints with small icons for each stage"></svg>
+        </div>
+        <div>
+          <p>I bring three things together. A technical foundation in programming, databases, systems and security from my IT degree. Years of leading teams in fast-paced operations, so I know what it takes for a new system to work in real life. And business analysis and UX training, which taught me to start with the problem and the people, not the tool.</p>
+          <p>I like understanding why something works, whether it solves the real problem, and how it could be better. I enjoy the whole path from figuring out what people actually need, to designing it, to building it, and I volunteer as a TechMate Digital Coach helping people build confidence with technology.</p>
+
+          <h3>Experience and education</h3>
+          <ul class="timeline">
+            <li><div><b>Assistant manager</b><span>Retail operations · 2017 to now</span></div></li>
+            <li><div><b>Digital Coach, TechMate</b><span>Volunteer, helping people with everyday technology</span></div></li>
+            <li><div><b>Bachelor of Information Technology</b><span>Open Polytechnic · final papers in progress, including IT Project and Software Engineering</span></div></li>
+            <li><div><b>UX and Business Analysis</b><span>Mission Ready</span></div></li>
+            <li><div><b>Software development and UX</b><span>Yoobee Colleges · UX principles, OOP and team software projects</span></div></li>
+            <li><div><b>Cybersecurity and ethical hacking</b><span>EC-Council, through Whitecliffe</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Skills Section                                -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+
+    <!-- below is an ink vista, it fades in between sections. js/ink.js draws it -->
+    <div class="vista" aria-hidden="true"><svg data-vista="alps"></svg></div>
+
+    <section class="section skills" id="skills">
+      <div class="container">
+        <div class="flourish" aria-hidden="true"></div>
+        <h2>Skills</h2>
+        <p class="intro-text">What I build with, and the wider skills behind it.</p>
+
+        <!-- below is the tech stack, brand icons are from Simple Icons -->
+        <h3 class="skills-sub">Tech stack</h3>
+        <div class="stack-groups">
+          <div>
+            <h3>Frontend</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F7DF1E" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg><span>JavaScript</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg><span>HTML</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#663399" d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></svg><span>CSS</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M.38 0a.268.268 0 0 0-.256.332l2.894 11.716a.268.268 0 0 0 .01.04l2.89 11.708a.268.268 0 0 0 .447.128L23.802 7.15a.268.268 0 0 0-.112-.45l-5.784-1.667a.268.268 0 0 0-.123-.035L6.38 1.715a.268.268 0 0 0-.144-.04L.456.01A.268.268 0 0 0 .38 0zm.374.654L5.71 2.08 1.99 5.664zM6.61 2.34l4.864 1.4-3.65 3.515zm-.522.12l1.217 4.926-4.877-1.4zm6.28 1.538l4.878 1.404-3.662 3.53zm-.52.13l1.208 4.9-4.853-1.392zm6.3 1.534l4.947 1.424-3.715 3.574zm-.524.12l1.215 4.926-4.876-1.398zm-15.432.696l4.964 1.424-3.726 3.586zM8.047 8.15l4.877 1.4-3.66 3.527zm-.518.137l1.236 5.017-4.963-1.432zm6.274 1.535l4.965 1.425-3.73 3.586zm-.52.127l1.235 5.012-4.958-1.43zm-9.63 2.438l4.873 1.406-3.656 3.523zm5.854 1.687l4.863 1.403-3.648 3.51zm-.54.04l1.214 4.927-4.875-1.4zm-3.896 4.02l5.037 1.442-3.782 3.638z"/></svg><span>Three.js</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#61DAFB" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg><span>React</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#9135FF" d="M13.056 23.238a.57.57 0 0 1-1.02-.355v-5.202c0-.63-.512-1.143-1.144-1.143H5.148a.57.57 0 0 1-.464-.903l3.777-5.29c.54-.753 0-1.804-.93-1.804H.57a.574.574 0 0 1-.543-.746.6.6 0 0 1 .08-.157L5.008.78a.57.57 0 0 1 .467-.24h14.589a.57.57 0 0 1 .466.903l-3.778 5.29c-.54.755 0 1.806.93 1.806h5.745c.238 0 .424.138.513.322a.56.56 0 0 1-.063.603z"/></svg><span>Vite</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Backend and data</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5FA04E" d="M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z"/></svg><span>Node.js</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.262 16.666h1.146l6.975-9.325H19.22zm9.778 1.441v.004l-4.334-5.706-.557.74 4.873 6.682H.945V4.173h9.505l5.026 6.7.574-.772-4.374-5.928h.003l-.719-.945H0v17.544h24zM10.917 8.705a3.8 3.8 0 0 0-1.292-1.183q-.796-.45-1.916-.45c-.746 0-1.37.14-1.906.424a3.76 3.76 0 0 0-1.31 1.12 4.9 4.9 0 0 0-.75 1.581 7.17 7.17 0 0 0 0 3.696c.148.567.402 1.101.75 1.573a3.5 3.5 0 0 0 1.31 1.066q.803.39 1.906.389 1.77 0 2.739-.868.966-.867 1.328-2.457h-1.139q-.271 1.084-.977 1.734-.704.651-1.952.65-.812 0-1.392-.342a3.1 3.1 0 0 1-.957-.869 3.5 3.5 0 0 1-.551-1.182 5 5 0 0 1-.17-1.133 9 9 0 0 0-.015-.286 4.5 4.5 0 0 1 .015-.829c.047-.418.147-.83.296-1.223A3.7 3.7 0 0 1 5.54 9.05a2.9 2.9 0 0 1 .922-.742q.541-.28 1.246-.28c.47 0 .869.093 1.23.28q.541.281.922.742.379.461.587 1.057t.225 1.246H5.625l.004.957h6.182a7.3 7.3 0 0 0-.18-1.924 4.9 4.9 0 0 0-.715-1.68z"/></svg><span>Express</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#512BD4" d="M24 8.77h-2.468v7.565h-1.425V8.77h-2.462V7.53H24zm-6.852 7.565h-4.821V7.53h4.63v1.24h-3.205v2.494h2.953v1.234h-2.953v2.604h3.396zm-6.708 0H8.882L4.78 9.863a2.896 2.896 0 0 1-.258-.51h-.036c.032.189.048.592.048 1.21v5.772H3.157V7.53h1.659l3.965 6.32c.167.261.275.442.323.54h.024c-.04-.233-.06-.629-.06-1.185V7.529h1.372zm-8.703-.693a.868.829 0 0 1-.869.829.868.829 0 0 1-.868-.83.868.829 0 0 1 .868-.828.868.829 0 0 1 .869.829Z"/></svg><span>C#, .NET and Entity Framework</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 8h18M6.5 6h.01M9 6h.01"/></svg><span>WPF</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00599C" d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></svg><span>C++</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3FCF8E" d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></svg><span>Supabase</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#777BB4" d="M7.01 10.207h-.944l-.515 2.648h.838c.556 0 .97-.105 1.242-.314.272-.21.455-.559.55-1.049.092-.47.05-.802-.124-.995-.175-.193-.523-.29-1.047-.29zM12 5.688C5.373 5.688 0 8.514 0 12s5.373 6.313 12 6.313S24 15.486 24 12c0-3.486-5.373-6.312-12-6.312zm-3.26 7.451c-.261.25-.575.438-.917.551-.336.108-.765.164-1.285.164H5.357l-.327 1.681H3.652l1.23-6.326h2.65c.797 0 1.378.209 1.744.628.366.418.476 1.002.33 1.752a2.836 2.836 0 0 1-.305.847c-.143.255-.33.49-.561.703zm4.024.715l.543-2.799c.063-.318.039-.536-.068-.651-.107-.116-.336-.174-.687-.174H11.46l-.704 3.625H9.388l1.23-6.327h1.367l-.327 1.682h1.218c.767 0 1.295.134 1.586.401s.378.7.263 1.299l-.572 2.944h-1.389zm7.597-2.265a2.782 2.782 0 0 1-.305.847c-.143.255-.33.49-.561.703a2.44 2.44 0 0 1-.917.551c-.336.108-.765.164-1.286.164h-1.18l-.327 1.682h-1.378l1.23-6.326h2.649c.797 0 1.378.209 1.744.628.366.417.477 1.001.331 1.751zM17.766 10.207h-.943l-.516 2.648h.838c.557 0 .971-.105 1.242-.314.272-.21.455-.559.551-1.049.092-.47.049-.802-.125-.995s-.524-.29-1.047-.29z"/></svg><span>PHP</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Maps, APIs and AI</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#199900" d="M17.69 0c-.355.574-8.432 4.74-10.856 8.649-2.424 3.91-3.116 6.988-2.237 9.882.879 2.893 2.559 2.763 3.516 3.717.958.954 2.257 2.113 4.332 1.645 2.717-.613 5.335-2.426 6.638-7.508 1.302-5.082.448-9.533-.103-11.99A35.395 35.395 0 0 0 17.69 0zm-.138.858l-9.22 21.585-.574-.577Z"/></svg><span>Leaflet maps</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span>REST APIs</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg><span>AI APIs in apps</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Tools</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F24E1E" d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z"/></svg><span>Figma</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F03C2E" d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></svg><span>Git</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.608 12 20.784H0Z"/></svg><span>Vercel</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0052CC" d="M21.147 0H2.853A2.86 2.86 0 000 2.853v18.294A2.86 2.86 0 002.853 24h18.294A2.86 2.86 0 0024 21.147V2.853A2.86 2.86 0 0021.147 0zM10.34 17.287a.953.953 0 01-.953.953h-4a.954.954 0 01-.954-.953V5.38a.953.953 0 01.954-.953h4a.954.954 0 01.953.953zm9.233-5.467a.944.944 0 01-.953.947h-4a.947.947 0 01-.953-.947V5.38a.953.953 0 01.953-.953h4a.954.954 0 01.953.953z"/></svg><span>Trello</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Power BI and reporting</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="skill-groups">
+          <div>
+            <h3>UX, BA and people</h3>
+            <ul>
+              <li>Team leadership and operations</li>
+              <li>Requirements, user stories and use cases</li>
+              <li>Process modelling and stakeholder communication</li>
+              <li>User research and usability testing</li>
+              <li>Wireframing, prototyping and Figma</li>
+              <li>Agile, Scrum and project management</li>
+              <li>Process improvement</li>
+              <li>Digital coaching</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Studied and practised</h3>
+            <ul>
+              <li>SQL, normalisation and relational design</li>
+              <li>Transactions, triggers, optimisation and distributed databases</li>
+              <li>Systems analysis, UML and software architecture</li>
+              <li>Android app development</li>
+              <li>Web security basics</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Certifications</h3>
+            <ul>
+              <li>EC-Council cybersecurity (CEH)</li>
+              <li>Microsoft Skills Bootcamp: AI Fundamentals</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Contact Page                                  -->
+    <!-- its own page now, so clicking Contact doesn't fling you to the bottom
+         of the home page. the form just opens your email app, no server needed -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <div id="contactView" class="view" hidden>
+    <section class="section contact-page page-top">
+      <div class="container contact-grid">
+        <div class="contact-intro">
+          <p class="greeting">Kia ora</p>
+          <h1 class="page-title">Let's talk</h1>
+          <p class="contact-lead">I'm looking for developer, UX/UI and business analyst roles and internships. Got a role, a project or just a question? I'd love to hear from you.</p>
+          <ul class="contact-list">
+            <!-- TODO: swap in my real email here, in the form script and on the home page -->
+            <li><span class="contact-label">Email</span><a href="mailto:hello@example.com">hello@example.com</a></li>
+            <li><span class="contact-label">LinkedIn</span><a href="https://www.linkedin.com/in/arleia-hebberd-a33014194/">linkedin.com/in/arleia-hebberd</a></li>
+            <li><span class="contact-label">GitHub</span><a href="https://github.com/Arl-Heb">github.com/Arl-Heb</a></li>
+            <li><span class="contact-label">Based in</span><span>Ōtautahi Christchurch, Aotearoa · <span class="nz-time">NZ time</span></span></li>
+          </ul>
+        </div>
+        <form class="contact-form" id="contactForm">
+          <label>Your name<input name="name" autocomplete="name" required></label>
+          <label>Your email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Message<textarea name="message" rows="6" required></textarea></label>
+          <button class="btn btn-main" type="submit">Send message</button>
+          <p class="form-note">This opens your email app with the message ready to go.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- below is an ink vista, the coast, js/ink.js draws it -->
+    <div class="vista" aria-hidden="true"><svg data-vista="coast"></svg></div>
+    </div>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <!-- Case Study Page                               -->
+    <!-- filled in by the script from js/projects.js when the address is #project-name -->
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <article id="caseView" class="case" hidden></article>
+  </main>
+
+  <!-- Footer -->
+  <footer>Designed and built by Arleia Hebberd with Three.js</footer>
+
+  <!-- pulling in three.js from a CDN, same version I used for Diego -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- all the project content lives in its own file so this one stays about layout -->
+  <script src="js/projects.js"></script>
+  <script src="js/ink.js"></script>
+
+  <script>
+  {
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // Projects
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    const projects = window.PROJECTS || [];
+
+    // Te iwa o Matariki, the nine stars, at their real positions in the sky
+    const MATARIKI = [
+      { name: "Matariki", west: "Alcyone", ra: 56.871, dec: 24.105, mag: 2.87 },
+      { name: "Pōhutukawa", west: "Sterope", ra: 56.477, dec: 24.555, mag: 5.76 },
+      { name: "Tupuānuku", west: "Pleione", ra: 57.297, dec: 24.137, mag: 5.05 },
+      { name: "Tupuārangi", west: "Atlas", ra: 57.291, dec: 24.054, mag: 3.62 },
+      { name: "Waitī", west: "Maia", ra: 56.457, dec: 24.368, mag: 3.87 },
+      { name: "Waitā", west: "Taygeta", ra: 56.302, dec: 24.467, mag: 4.30 },
+      { name: "Waipuna-ā-rangi", west: "Electra", ra: 56.219, dec: 24.113, mag: 3.70 },
+      { name: "Ururangi", west: "Merope", ra: 56.582, dec: 23.948, mag: 4.18 },
+      { name: "Hiwa-i-te-rangi", west: "Celaeno", ra: 56.201, dec: 24.289, mag: 5.45 }
+    ];
+
+    // names shown on the badges
+    const badgeNames = { dev: "Development", design: "UX/UI", ba: "Business analysis" };
+
+    function badgesFor(project) {
+      return project.types.map(type => `<span class="badge badge-${type}">${badgeNames[type]}</span>`).join("");
+    }
+
+    // build a card for every project. the whole title links to its case study,
+    // unless it doesn't have one yet
+    const projectList = document.getElementById("projectList");
+
+    projectList.innerHTML = projects.map(function (project) {
+      const tagsHTML = project.tags.map(tag => `<li>${tag}</li>`).join("");
+      const hasPage = project.sections.length > 0;
+
+      const titleHTML = hasPage
+        ? `<a href="#${project.slug}">${project.title}</a>`
+        : project.title;
+
+      const linkHTML = hasPage
+        ? `<a class="project-link" href="#${project.slug}">Read the case study →</a>`
+        : `<span class="project-soon">Case study coming soon</span>`;
+
+      return `
+        <li class="project drift" data-types="${project.types.join(" ")}">
+          ${project.cover
+            ? `<img class="project-thumb" src="img/${project.cover}" alt="" loading="lazy">`
+            : `<div class="project-thumb project-thumb-empty">${project.tags[0]}</div>`}
+          <div>
+            <h3>${titleHTML}</h3>
+            <div class="project-info">${project.info}</div>
+            ${linkHTML}
+          </div>
+          <div>
+            <p>${project.short}</p>
+            <ul class="tags">${tagsHTML}</ul>
+          </div>
+          <div class="badges">${badgesFor(project)}</div>
+        </li>`;
+    }).join("");
+
+    // ~~~ Project Orbit ~~~
+    // cards on an ellipse. works out each card's angle then its x and z,
+    // so the front one is big and bright and the back ones are small
+    const orbitEl = document.getElementById("orbit");
+    const orbitRing = document.getElementById("orbitRing");
+    const orbitProjects = projects.filter(p => p.sections.length);
+
+    orbitRing.innerHTML = orbitProjects.map(p => `
+      <a class="orbit-card" href="#${p.slug}">
+        ${p.cover ? `<img src="img/${p.cover}" alt="" draggable="false">` : `<div class="orbit-noimg">${p.tags[0]}</div>`}
+        <span class="orbit-shade" aria-hidden="true"></span>
+        <div class="orbit-text">
+          <span class="orbit-label">Project ${String(orbitProjects.indexOf(p) + 1).padStart(2, "0")}</span>
+          <h3>${p.title}</h3>
+          <p>${p.short}</p>
+        </div>
+      </a>`).join("");
+
+    const orbitCards = [...orbitRing.children];
+    orbitCards.forEach(card => card.shade = card.querySelector(".orbit-shade"));
+    const orbitPath = document.getElementById("orbitPath");
+    const orbitMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let orbitAngle = 0;       // where the whole ring is turned to
+    let orbitSpeed = 0.0025;  // radians per frame, scroll and drag add to this
+    let orbitPaused = false;
+    let lastScroll = window.scrollY;
+
+    function placeOrbit() {
+      const width = orbitEl.clientWidth;
+      const radiusX = Math.min(520, width * (width < 600 ? 0.3 : 0.38));
+      const radiusZ = Math.max(radiusX * 0.55, 140);
+      const step = (Math.PI * 2) / orbitCards.length;
+
+      // the path is a flat ellipse the same size as the ring, laid down in 3D
+      orbitPath.style.width = radiusX * 2 + "px";
+      orbitPath.style.height = radiusZ * 2 + "px";
+
+      orbitCards.forEach(function (card, i) {
+        const angle = orbitAngle + i * step;
+        const x = Math.sin(angle) * radiusX;
+        const z = Math.cos(angle) * radiusZ;   // positive = towards you
+        const y = Math.cos(angle) * -18;       // a slight tilt to the ring
+        const depth = (z / radiusZ + 1) / 2;   // 0 at the back, 1 at the front
+        // cards at the sides turn slightly, like they're travelling round the ring
+        const turn = Math.sin(angle) * -28;
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${turn}deg) scale(${0.66 + depth * 0.34})`;
+        // fully solid so back cards never show through the front ones, the
+        // brightness filter below does the dimming instead
+        card.style.opacity = 1;
+        // dimming the back cards with a dark layer's opacity instead of a CSS filter.
+        // filters make the phone repaint every card every frame, opacity doesn't
+        card.shade.style.opacity = (1 - depth) * 0.7;
+        card.classList.toggle("orbit-front", depth > 0.92);
+      });
+    }
+
+    // only spin while the orbit is actually on screen, no point burning
+    // battery on cards nobody can see
+    let orbitOnScreen = false;
+    new IntersectionObserver(entries => orbitOnScreen = entries[0].isIntersecting).observe(orbitEl);
+
+    const baseSpeed = 0.0025;
+
+    function spinOrbit() {
+      if (currentView === "home" && orbitOnScreen) {
+        // scrolling gives the ring a push, which then eases back to the slow spin
+        const scrolled = window.scrollY - lastScroll;
+        lastScroll = window.scrollY;
+        if (!orbitPaused && !dragging) {
+          orbitSpeed += scrolled * 0.00012;
+          orbitSpeed += (baseSpeed - orbitSpeed) * 0.04;
+          orbitAngle += orbitMotion ? orbitSpeed : 0;
+        }
+        placeOrbit();
+      } else {
+        lastScroll = window.scrollY;
+      }
+      requestAnimationFrame(spinOrbit);
+    }
+
+    // drag to spin, works with a mouse or a finger. when you let go it keeps
+    // the speed you flicked it at and slows back down, like a real spin
+    let dragging = false, dragStartX = 0, dragStartAngle = 0, dragMoved = false;
+    let lastX = 0, lastTime = 0, flickSpeed = 0;
+
+    orbitEl.addEventListener("pointerdown", function (event) {
+      dragging = true;
+      dragMoved = false;
+      dragStartX = lastX = event.clientX;
+      dragStartAngle = orbitAngle;
+      lastTime = performance.now();
+      flickSpeed = 0;
+    });
+
+    window.addEventListener("pointermove", function (event) {
+      if (!dragging) return;
+      const moved = event.clientX - dragStartX;
+      if (Math.abs(moved) > 6) dragMoved = true;
+      orbitAngle = dragStartAngle + moved * 0.006;
+
+      // how fast the finger is moving right now, for the flick at the end
+      const now = performance.now();
+      const dt = Math.max(1, now - lastTime);
+      flickSpeed = ((event.clientX - lastX) * 0.006) / dt * 16; // per frame (~16ms)
+      lastX = event.clientX;
+      lastTime = now;
+    }, { passive: true });
+
+    function stopDrag() {
+      if (!dragging) return;
+      dragging = false;
+      // a flick hands its speed to the ring, capped so it can't go wild
+      if (dragMoved) orbitSpeed = Math.max(-0.08, Math.min(0.08, flickSpeed));
+    }
+
+    window.addEventListener("pointerup", stopDrag);
+    // the browser cancels the pointer when it decides you're scrolling the page
+    // instead, without this the ring thinks you're still holding it
+    window.addEventListener("pointercancel", stopDrag);
+
+    // a drag shouldn't count as a click on whichever card you let go over
+    orbitRing.addEventListener("click", function (event) {
+      if (dragMoved) event.preventDefault();
+    });
+
+    // hovering pauses it so you can read (mouse only, a finger "hovers" on
+    // every tap which would freeze it), tabbing to a card turns it to the front
+    orbitCards.forEach(function (card, i) {
+      card.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") orbitPaused = true; });
+      card.addEventListener("pointerleave", () => orbitPaused = false);
+      card.addEventListener("focus", function () {
+        orbitPaused = true;
+        orbitAngle = -i * (Math.PI * 2) / orbitCards.length;
+      });
+      card.addEventListener("blur", () => orbitPaused = false);
+    });
+
+    placeOrbit();
+    requestAnimationFrame(spinOrbit);
+
+    // ~~~ Cards drifting in ~~~
+    // cards start far back and settle in as they scroll into view
+    const driftWatcher = new IntersectionObserver(function (entries) {
+      entries.forEach(entry => entry.target.classList.toggle("arrived", entry.isIntersecting));
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".drift").forEach(function (card, i) {
+      if (!card.style.getPropertyValue("--delay")) card.style.setProperty("--delay", (i % 3) * 90 + "ms");
+      driftWatcher.observe(card);
+    });
+
+    // filter buttons, All / Development / UX/UI / Business analysis
+    const filterButtons = document.querySelectorAll(".filters button");
+
+    filterButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const filter = button.dataset.filter;
+
+        // highlight the button that was clicked
+        filterButtons.forEach(b => b.setAttribute("aria-pressed", b === button));
+
+        // show a project if it matches, hide it if it doesn't
+        document.querySelectorAll(".project").forEach(function (item) {
+          const types = item.dataset.types.split(" ");
+          item.hidden = !(filter === "all" || types.includes(filter));
+        });
+      });
+    });
+
+
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // Case Study Pages
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    // each case study is at #slug (eg #clash-hub). hash pages so the stars
+    // keep running instead of restarting on every click
+    const homeView = document.getElementById("homeView");
+    const caseView = document.getElementById("caseView");
+    let currentView = "home"; // the stars read this to know what to show
+
+    function renderCase(project) {
+      const factsHTML = project.facts.map(([label, value]) =>
+        `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("");
+
+      const linksHTML = project.links.map(([label, url]) =>
+        `<a class="btn btn-second" href="${url}">${label} →</a>`).join("");
+
+      // section ids come from their titles, eg "The API wall" becomes cs-the-api-wall
+      const sectionId = title => "cs-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+      const processHTML = project.sections.map((section, i) =>
+        `<li><button type="button" data-jump="${sectionId(section.title)}"><span>${i + 1}</span>${section.title}</button></li>`).join("");
+
+      const sectionsHTML = project.sections.map((section, i) => `
+        <section class="cs-section" id="${sectionId(section.title)}">
+          <div class="cs-num">${String(i + 1).padStart(2, "0")}</div>
+          <div class="cs-body">
+            <h2>${section.title}</h2>
+            ${section.html}
+          </div>
+        </section>`).join("");
+
+      // the 30 second version, for anyone skimming before they decide to read on
+      const t = project.tldr;
+      const tldrHTML = t ? `
+        <div class="cs-tldr" aria-label="Quick summary">
+          <div><span>Problem</span><p>${t.problem}</p></div>
+          <div><span>What I did</span><p>${t.did}</p></div>
+          <div class="cs-tldr-result"><span>Result</span><p>${t.result}</p></div>
+        </div>` : "";
+
+      // next project at the bottom, skipping any without a page
+      const withPages = projects.filter(p => p.sections.length);
+      const next = withPages[(withPages.indexOf(project) + 1) % withPages.length];
+
+      caseView.innerHTML = `
+        <div class="container">
+          <a class="cs-back" href="#projects">← All projects</a>
+          <header class="cs-head">
+            <div class="badges cs-badges">${badgesFor(project)}</div>
+            <h1>${project.title}</h1>
+            <p class="cs-lede">${project.summary}</p>
+            <dl class="cs-facts">${factsHTML}</dl>
+            <div class="buttons">${linksHTML}</div>
+          </header>
+          ${tldrHTML}
+          ${project.cover ? `<img class="cs-cover" src="img/${project.cover}" alt="${project.title}">` : ""}
+          <nav class="cs-process" aria-label="Case study sections">
+            <h2>The process</h2>
+            <ol>${processHTML}</ol>
+          </nav>
+          ${sectionsHTML}
+          <a class="cs-next" href="#${next.slug}">
+            <span>Next project</span>
+            <b>${next.title} →</b>
+          </a>
+        </div>`;
+
+      // the process steps scroll to their section (the address bar is already
+      // being used for the page, so these can't be normal #links)
+      caseView.querySelectorAll("[data-jump]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          document.getElementById(button.dataset.jump).scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    // every "page" is a view, only one shows at a time
+    const views = {
+      home: homeView,
+      projects: document.getElementById("workView"),
+      about: document.getElementById("aboutView"),
+      contact: document.getElementById("contactView"),
+      case: caseView
+    };
+
+    // links that point at a section inside a page, eg #skills lives on About
+    const sectionPages = { skills: "about", "say-hello": "home" };
+
+    function showView(name) {
+      Object.entries(views).forEach(([key, el]) => el.hidden = key !== name);
+      currentView = name;
+      document.body.dataset.view = name;
+    }
+
+    // looks at the address and shows the right page
+    function route() {
+      // old links to #work still land on the Projects page
+      const slug = location.hash.slice(1) === "work" ? "projects" : location.hash.slice(1);
+      const project = projects.find(p => p.slug === slug && p.sections.length);
+
+      if (project) {
+        renderCase(project);
+        showView("case");
+        document.title = project.title + " · Arleia Hebberd";
+        window.scrollTo(0, 0);
+      } else if (views[slug] && slug !== "case") {
+        showView(slug);
+        document.title = (slug === "home" ? "" : slug[0].toUpperCase() + slug.slice(1) + " · ") + "Arleia Hebberd";
+        window.scrollTo(0, 0);
+      } else {
+        showView(sectionPages[slug] || "home");
+        document.title = "Arleia Hebberd portfolio";
+        const target = slug && document.getElementById(slug);
+        if (target) requestAnimationFrame(() => target.scrollIntoView());
+        else window.scrollTo(0, 0);
+      }
+    }
+
+    window.addEventListener("hashchange", route);
+    route();
+
+
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // Stars
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    // if someone's device is set to reduce motion, they get a still sky instead
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // adds "loaded" to the body, which fades the hero text in (see the CSS),
+    // then types my name out one letter at a time and inks in the landscape
+    let typingStarted = false;
+    function showHeroText() {
+      document.body.classList.add("loaded");
+      if (typingStarted) return;
+      typingStarted = true;
+      if (window.inkLandscape) window.inkLandscape();
+
+      const nameEl = document.getElementById("typedName");
+      const hero = document.querySelector(".hero");
+      const fullName = nameEl.textContent;
+      if (reduceMotion) {
+        hero.classList.add("typed");
+        nameEl.classList.add("done");
+        return;
+      }
+
+      nameEl.textContent = "";
+      let i = 0;
+      function typeNext() {
+        nameEl.textContent = fullName.slice(0, ++i);
+        if (i < fullName.length) {
+          // a tiny bit of random so it feels like real typing, and a pause at the space
+          const wait = fullName[i - 1] === " " ? 220 : 70 + Math.random() * 70;
+          setTimeout(typeNext, wait);
+        } else {
+          setTimeout(() => hero.classList.add("typed"), 250);
+          // the cursor goes once the name is done
+          setTimeout(() => nameEl.classList.add("done"), 1400);
+        }
+      }
+      setTimeout(typeNext, 500);
+    }
+
+    // live Christchurch time in the top line, like a little status bar
+    function updateClock() {
+      const time = new Intl.DateTimeFormat("en-NZ", {
+        timeZone: "Pacific/Auckland",
+        hour: "numeric",
+        minute: "2-digit",
+        weekday: "short"
+      }).format(new Date());
+      document.getElementById("nzTime").textContent = time.replace(",", " ·");
+      document.querySelectorAll(".nz-time").forEach(el => el.textContent = time.replace(",", " ·"));
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // Night to storm
+    // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    // the page goes from night to a stormy slate near the bottom
+
+    const night = { night: "#1d1c19", inkLine: "#ebe6da", trail: "#ffd98a", text: "#efebe2", textSoft: "#cfcabe", grey: "#a29d92", aqua: "#7fe3d4" };
+    // text stays light the whole way so it doesn't feel like a jump
+    const storm = { night: "#3d474f", inkLine: "#e9eef1", trail: "#ffd98a", text: "#f3f5f6", textSoft: "#d6dde1", grey: "#b3bdc4", aqua: "#86ece0" };
+
+    function mix(a, b, t) {
+      const from = parseInt(a.slice(1), 16);
+      const to = parseInt(b.slice(1), 16);
+      const channel = shift => Math.round(((from >> shift) & 255) + (((to >> shift) & 255) - ((from >> shift) & 255)) * t);
+      return "#" + ((1 << 24) + (channel(16) << 16) + (channel(8) << 8) + channel(0)).toString(16).slice(1);
+    }
+
+    let lastJourney = -1;
+
+    // tied to the last drawing on the page (coast on home, alps on About) so
+    // it changes over art not text. eases a bit each frame so it's smooth
+    let journeyNow = 0;
+    let journeyTarget = 0;
+    let journeyRunning = false;
+
+    function journeyGoal() {
+      let scene = null;
+      if (currentView === "home") scene = homeView.querySelector('svg[data-vista="coast"]');
+      if (currentView === "about") scene = document.querySelector('#aboutView svg[data-vista="alps"]');
+      if (!scene) return 0;
+      const box = scene.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const t = Math.min(1, Math.max(0, (vh * 0.9 - box.top) / (box.height + vh * 0.35)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function updateJourney() {
+      journeyTarget = journeyGoal();
+      if (!journeyRunning) {
+        journeyRunning = true;
+        requestAnimationFrame(stepJourney);
+      }
+    }
+
+    function stepJourney() {
+      journeyNow += (journeyTarget - journeyNow) * (reduceMotion ? 1 : 0.07);
+      if (Math.abs(journeyTarget - journeyNow) < 0.001) journeyNow = journeyTarget;
+      paintJourney(journeyNow);
+      if (journeyNow !== journeyTarget) requestAnimationFrame(stepJourney);
+      else journeyRunning = false;
+    }
+
+    function paintJourney(t) {
+      if (Math.abs(t - lastJourney) < 0.001) return;
+      lastJourney = t;
+
+      // text flips quickly around the middle so it's always readable
+      const textT = Math.min(1, Math.max(0, (t - 0.35) / 0.3));
+      const root = document.documentElement.style;
+      root.setProperty("--night", mix(night.night, storm.night, t));
+      root.setProperty("--ink-line", mix(night.inkLine, storm.inkLine, t));
+      root.setProperty("--trail", mix(night.trail, storm.trail, t));
+      root.setProperty("--text", mix(night.text, storm.text, textT));
+      root.setProperty("--text-soft", mix(night.textSoft, storm.textSoft, textT));
+      root.setProperty("--grey", mix(night.grey, storm.grey, textT));
+      root.setProperty("--aqua", mix(night.aqua, storm.aqua, textT));
+      root.setProperty("--line", "rgba(235, 238, 240, " + (0.12 + t * 0.04).toFixed(3) + ")");
+      root.setProperty("--age", t.toFixed(3));
+      // the stars fade out as the mist comes in
+      document.getElementById("stars").style.opacity = (1 - t * 0.9).toFixed(3);
+      document.documentElement.style.colorScheme = "dark";
+    }
+
+    // ~~~ Contact form ~~~
+    // no server, it builds an email with what they typed and opens their mail app
+    const contactForm = document.getElementById("contactForm");
+    contactForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const data = new FormData(contactForm);
+      const subject = "Hello from " + data.get("name");
+      const body = data.get("message") + "\n\n" + data.get("name") + "\n" + data.get("email");
+      // TODO: swap in my real email
+      window.location.href = "mailto:hello@example.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    });
+
+    let journeyQueued = false;
+    window.addEventListener("scroll", function () {
+      if (journeyQueued) return;
+      journeyQueued = true;
+      requestAnimationFrame(function () {
+        journeyQueued = false;
+        updateJourney();
+      });
+    }, { passive: true });
+    window.addEventListener("resize", updateJourney);
+    window.addEventListener("hashchange", () => requestAnimationFrame(updateJourney));
+    updateJourney();
+
+    // if three.js fails to load for any reason, still show the text so the page works
+    if (!window.THREE) {
+      showHeroText();
+    } else {
+      // every three.js project needs these three things: a scene, a camera, and a renderer
+      const canvas = document.getElementById("stars");
+      // alpha so the deep navy gradient behind the canvas (in the CSS) shows through
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
+      camera.position.z = 60;
+
+      // star images are drawn on small hidden canvases, no image files needed.
+      // drawn big (128-512px) so they stay sharp on retina screens
+      function canvasTexture(size, draw) {
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        draw(c.getContext("2d"), size);
+        const texture = new THREE.CanvasTexture(c);
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        return texture;
+      }
+
+      // background stars: a crisp bright point with a faint halo, not a blurry blob
+      const starTexture = canvasTexture(128, function (ctx, size) {
+        const half = size / 2;
+        const glow = ctx.createRadialGradient(half, half, 0, half, half, half);
+        glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+        glow.addColorStop(0.08, "rgba(255, 255, 255, 1)");
+        glow.addColorStop(0.22, "rgba(255, 255, 255, 0.45)");
+        glow.addColorStop(0.5, "rgba(255, 255, 255, 0.08)");
+        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+      });
+
+      // bright stars (Matariki, project stars): wider glow plus the thin
+      // four-point spikes you see on bright stars in telescope photos
+      const brightTexture = canvasTexture(256, function (ctx, size) {
+        const half = size / 2;
+        const glow = ctx.createRadialGradient(half, half, 0, half, half, half);
+        glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+        glow.addColorStop(0.05, "rgba(255, 255, 255, 1)");
+        glow.addColorStop(0.15, "rgba(255, 255, 255, 0.5)");
+        glow.addColorStop(0.4, "rgba(255, 255, 255, 0.1)");
+        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.globalCompositeOperation = "lighter";
+        [0, Math.PI / 2].forEach(function (angle) {
+          ctx.save();
+          ctx.translate(half, half);
+          ctx.rotate(angle);
+          const spike = ctx.createLinearGradient(-half, 0, half, 0);
+          spike.addColorStop(0, "rgba(255, 255, 255, 0)");
+          spike.addColorStop(0.5, "rgba(255, 255, 255, 0.55)");
+          spike.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = spike;
+          ctx.fillRect(-half, -1, size, 2);
+          ctx.restore();
+        });
+      });
+
+      // the haze around Matariki: lots of soft overlapping blobs so it looks
+      // like a cloud rather than a perfect circle
+      const hazeTexture = canvasTexture(512, function (ctx, size) {
+        for (let i = 0; i < 26; i++) {
+          const x = size * (0.3 + Math.random() * 0.4);
+          const y = size * (0.3 + Math.random() * 0.4);
+          const rad = size * (0.12 + Math.random() * 0.2);
+          const blob = ctx.createRadialGradient(x, y, 0, x, y, rad);
+          blob.addColorStop(0, "rgba(255, 255, 255, 0.09)");
+          blob.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = blob;
+          ctx.fillRect(0, 0, size, size);
+        }
+      });
+
+      // ~~~ Starfield ~~~
+      // fewer stars on phones so it doesn't lag
+      const starCount = window.innerWidth < 600 ? 1800 : 4500;
+      const starPositions = new Float32Array(starCount * 3); // x, y, z for every star
+      const starColours = new Float32Array(starCount * 3);   // r, g, b for every star
+
+      // white, pale blue, pale aqua and pale violet, so it's not all plain white
+      const tints = [[1, 1, 1], [0.85, 0.9, 1], [0.75, 0.95, 0.92], [0.85, 0.8, 1]];
+
+      for (let i = 0; i < starCount; i++) {
+        // scatter each star somewhere in a big box in front of the camera
+        starPositions[i * 3] = (Math.random() - 0.5) * 320;
+        starPositions[i * 3 + 1] = (Math.random() - 0.5) * 220;
+        starPositions[i * 3 + 2] = -400 + Math.random() * 450;
+
+        // random brightness, tinted one of the four colours above
+        const tint = tints[i % 4];
+        // cubed so most stars are faint and only a few are bright, like a real sky
+        const brightness = 0.22 + Math.random() ** 3 * 0.9;
+        starColours[i * 3] = tint[0] * brightness;
+        starColours[i * 3 + 1] = tint[1] * brightness;
+        starColours[i * 3 + 2] = tint[2] * brightness;
+      }
+
+      const starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+      starGeometry.setAttribute("color", new THREE.BufferAttribute(starColours, 3));
+
+      const starMaterial = new THREE.PointsMaterial({
+        size: 1.4,
+        map: starTexture,
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending // overlapping stars glow brighter instead of covering each other
+      });
+
+      const starGroup = new THREE.Group();
+      starGroup.add(new THREE.Points(starGeometry, starMaterial));
+      scene.add(starGroup);
+
+      // ~~~ Shared star sprites ~~~
+      // bright stars are sprites so each can have its own size and hover
+      function makeStar(colour, texture) {
+        const material = new THREE.SpriteMaterial({
+          map: texture || brightTexture,
+          color: colour,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        return new THREE.Sprite(material);
+      }
+
+      // ~~~ Matariki ~~~
+      // Te iwa o Matariki, the nine stars, at their real positions in the sky.
+      // ra/dec are the actual sky coordinates (degrees), mag is brightness
+      // (smaller = brighter). the names and what each star is connected to are
+      // from Te Papa and the Science Learning Hub. no lines between them on
+      // purpose, connecting stars with lines is a Western constellation thing
+      const matariki = MATARIKI;
+
+      // turn sky coordinates into flat x/y around the middle of the cluster.
+      // flipped both ways because from Aotearoa we see it "upside down"
+      // compared to the northern hemisphere star charts
+      const raMid = 56.75, decMid = 24.25;
+      matariki.forEach(function (star) {
+        star.x = (star.ra - raMid) * Math.cos(star.dec * Math.PI / 180);
+        star.y = -(star.dec - decMid);
+      });
+
+      const matarikiGroup = new THREE.Group();
+      scene.add(matarikiGroup);
+
+      // the soft blue haze the cluster sits in (it really does have one)
+      const haze = makeStar(0x6f9dff, hazeTexture);
+      matarikiGroup.add(haze);
+
+      matariki.forEach(function (star, i) {
+        star.sprite = makeStar(0xdff6ff);
+        star.sprite.userData = { kind: "matariki", index: i };
+        matarikiGroup.add(star.sprite);
+      });
+
+      // ~~~ Project Stars (Projects page) ~~~
+      // click a star, the camera flies to it and the case study opens
+      const projectStars = projects.filter(p => p.sections.length);
+      // a loose arc sweeping over Taranaki, a little uneven like a real one
+      const projectLayout = [
+        [-0.88, -0.08], [-0.6, 0.34], [-0.3, 0.62], [0.03, 0.74],
+        [0.33, 0.6], [0.62, 0.3], [0.9, -0.04], [-0.12, 0.2]
+      ];
+      // only neighbours along the arc are joined, plus one star hanging below it
+      const projectLinks = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [2, 7]];
+
+      const projectGroup = new THREE.Group();
+      scene.add(projectGroup);
+
+      projectStars.forEach(function (project, i) {
+        project.star = makeStar(project.featured ? 0xfaf6ec : 0xe8e6e0);
+        project.star.userData = { kind: "project", index: i };
+        project.layout = projectLayout[i % projectLayout.length];
+        projectGroup.add(project.star);
+      });
+
+      const projectLinePositions = new Float32Array(projectLinks.length * 6);
+      const projectLineGeometry = new THREE.BufferGeometry();
+      projectLineGeometry.setAttribute("position", new THREE.BufferAttribute(projectLinePositions, 3));
+      const projectLineMaterial = new THREE.LineBasicMaterial({
+        color: 0xebe6da,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending
+      });
+      projectGroup.add(new THREE.LineSegments(projectLineGeometry, projectLineMaterial));
+
+      // ~~~ Resize ~~~
+      // fits the canvas to the window and places both star groups for the screen size
+      let unit = 1; // base star size, worked out from the screen
+
+      function resize() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const isMobile = width < 760;
+
+        // capped at 2 (1.5 on phones), higher just eats battery and drops frames
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+
+        // works out how much of the scene the camera can actually see
+        const halfHeight = Math.tan(Math.PI / 6) * 60;
+        const halfWidth = halfHeight * camera.aspect;
+        unit = halfHeight * 0.06;
+
+        // Matariki: right of the text on desktop, above it on phones
+        const mCentreX = isMobile ? 0 : halfWidth * 0.5;
+        const mCentreY = isMobile ? halfHeight * 0.52 : halfHeight * 0.08;
+        const mScale = isMobile ? halfWidth * 1.15 : Math.min(halfWidth * 0.5, halfHeight * 0.85);
+
+        matariki.forEach(function (star) {
+          star.sprite.position.set(mCentreX + star.x * mScale, mCentreY + star.y * mScale, 0);
+          const size = unit * (4.4 - star.mag * 0.5);
+          star.sprite.scale.set(size, size, 1);
+          star.baseSize = size;
+        });
+        // centre the haze on the middle of the stars, not the middle of the sky box
+        const midX = matariki.reduce((sum, star) => sum + star.x, 0) / matariki.length;
+        const midY = matariki.reduce((sum, star) => sum + star.y, 0) / matariki.length;
+        haze.position.set(mCentreX + midX * mScale, mCentreY + midY * mScale, -2);
+        haze.scale.set(mScale * 1.25, mScale * 1.0, 1);
+
+        // project stars: across the sky band at the top of the Work page
+        const pCentreY = halfHeight * (isMobile ? 0.5 : 0.52);
+        const pScaleX = halfWidth * (isMobile ? 0.8 : 0.62);
+        const pScaleY = halfHeight * 0.26;
+
+        projectStars.forEach(function (project) {
+          const [x, y] = project.layout;
+          project.star.position.set(x * pScaleX, pCentreY + y * pScaleY, 0);
+          const size = unit * (project.featured ? 1.9 : 1.4);
+          project.star.scale.set(size, size, 1);
+          project.star.baseSize = size;
+        });
+
+        projectLinks.forEach(function (link, i) {
+          for (let end = 0; end < 2; end++) {
+            const pos = projectStars[link[end]].star.position;
+            projectLinePositions.set([pos.x, pos.y, pos.z], i * 6 + end * 3);
+          }
+        });
+        projectLineGeometry.attributes.position.needsUpdate = true;
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      // ~~~ Hover and Click ~~~
+      // finds the star closest to the pointer on screen (within 28px)
+      const tip = document.getElementById("starTip");
+      let hovered = null;
+      let mouseX = 0;
+      let mouseY = 0;
+      let pointerPx = null;
+
+      function starsYouCanTouch() {
+        if (currentView === "projects" && window.scrollY < window.innerHeight * 0.3) return projectStars.map(p => p.star);
+        return [];
+      }
+
+      const screenPos = new THREE.Vector3();
+      function findStar(px, py) {
+        let best = null, bestDist = 28;
+        starsYouCanTouch().forEach(function (sprite) {
+          sprite.getWorldPosition(screenPos).project(camera);
+          const sx = (screenPos.x + 1) / 2 * window.innerWidth;
+          const sy = (1 - screenPos.y) / 2 * window.innerHeight;
+          const dist = Math.hypot(sx - px, sy - py);
+          if (dist < bestDist) { best = sprite; bestDist = dist; }
+        });
+        return best;
+      }
+
+      function showTip(sprite, px, py) {
+        tip.replaceChildren();
+        const title = document.createElement("b");
+        const sub = document.createElement("span");
+        const body = document.createElement("p");
+
+        {
+          const project = projectStars[sprite.userData.index];
+          title.textContent = project.title;
+          sub.textContent = project.info;
+          body.textContent = project.short + " Click to open.";
+        }
+
+        tip.append(title, sub, body);
+        tip.hidden = false;
+        // keep it on screen near the edges
+        const x = Math.min(px + 18, window.innerWidth - tip.offsetWidth - 12);
+        const y = Math.min(py + 18, window.innerHeight - tip.offsetHeight - 12);
+        tip.style.transform = `translate(${x}px, ${y}px)`;
+      }
+
+      function hideTip() {
+        tip.hidden = true;
+        hovered = null;
+      }
+
+      window.addEventListener("pointermove", function (event) {
+        // a finger dragging around is scrolling, not hovering, so skip the star
+        // search and the tilt for touch. taps still open stars (see the click below)
+        if (event.pointerType === "touch") return;
+        mouseX = event.clientX / window.innerWidth - 0.5;
+        mouseY = event.clientY / window.innerHeight - 0.5;
+        pointerPx = [event.clientX, event.clientY];
+
+        // don't fight with real buttons and links under the pointer
+        if (event.target.closest("a, button, input, .project, .feature-card")) { hideTip(); return; }
+
+        hovered = findStar(event.clientX, event.clientY);
+        if (hovered) showTip(hovered, event.clientX, event.clientY);
+        else hideTip();
+        document.body.style.cursor = hovered && hovered.userData.kind === "project" ? "pointer" : "";
+      });
+
+      window.addEventListener("scroll", hideTip, { passive: true });
+      window.addEventListener("hashchange", hideTip);
+
+      // clicking a project star flies the camera into it, then opens the case study
+      let flight = null;
+
+      window.addEventListener("click", function (event) {
+        if (event.target.closest("a, button, input, .project, .feature-card")) return;
+        const sprite = findStar(event.clientX, event.clientY);
+        if (!sprite) return;
+
+        const project = projectStars[sprite.userData.index];
+        hideTip();
+        if (reduceMotion) { location.hash = project.slug; return; }
+        flight = { start: performance.now(), from: camera.position.clone(), to: sprite.position.clone(), slug: project.slug };
+      });
+
+      // ~~~ Animation ~~~
+      const startTime = performance.now();
+      let textShown = false;
+      let isRunning = true;
+
+      // how visible each group is right now, eased towards where it should be
+      const fade = { matariki: 0, projects: 0, sky: 1 };
+      // Matariki is off for now, it clashed with the mountains. true brings it back
+      const showMatariki = false;
+      const ease = (current, target, amount) => current + (target - current) * amount;
+
+      // stops animating when the tab is hidden, no point drawing stars nobody can see
+      document.addEventListener("visibilitychange", function () {
+        isRunning = !document.hidden;
+        if (isRunning) requestAnimationFrame(animate);
+      });
+
+      function drawFrame(time) {
+        const seconds = (time - startTime) / 1000;
+
+        // warp goes from 1 down to 0 over about 2.5 seconds,
+        // cubed so it starts really fast and eases into a slow drift
+        const warp = Math.max(0, 1 - seconds / 2.6);
+        let speed = reduceMotion ? 0 : 0.08 + warp ** 3 * 9;
+
+        // ~~~ flying into a project star ~~~
+        if (flight) {
+          const t = Math.min(1, (time - flight.start) / 750);
+          const eased = t * t * (3 - 2 * t);
+          camera.position.set(
+            flight.from.x + (flight.to.x - flight.from.x) * eased,
+            flight.from.y + (flight.to.y - flight.from.y) * eased,
+            flight.from.z + (flight.to.z + 6 - flight.from.z) * eased
+          );
+          speed += eased * 6; // the stars streak past like the opening warp
+          if (t === 1) {
+            location.hash = flight.slug;
+            camera.position.set(0, 0, 60);
+            flight = null;
+          }
+        }
+
+        for (let i = 0; i < starCount; i++) {
+          let z = starPositions[i * 3 + 2] + speed;
+          if (z > 60) z -= 450; // star flew past the camera, send it back to the far end
+          starPositions[i * 3 + 2] = z;
+        }
+        starGeometry.attributes.position.needsUpdate = true;
+        starMaterial.size = 1.4 + warp * 1.6 + (flight ? 1 : 0); // bigger stars while warping feels faster
+
+        // ~~~ what each page should show ~~~
+        const intro = reduceMotion ? 1 : Math.min(1, Math.max(0, (seconds - 2.0) / 2.4));
+        const scroll = window.scrollY / window.innerHeight;
+        const amount = reduceMotion ? 1 : 0.08;
+        fade.matariki = ease(fade.matariki, showMatariki && currentView === "home" ? 1 : 0, amount);
+        fade.projects = ease(fade.projects, currentView === "projects" ? Math.max(0, 1 - scroll * 1.6) : 0, amount);
+        fade.sky = ease(fade.sky, currentView === "home" || currentView === "projects" ? 1 : 0.45, amount);
+        starMaterial.opacity = fade.sky;
+
+        // Matariki stars appear one by one after the warp, brightest first
+        matariki.forEach(function (star, i) {
+          const appear = Math.min(1, Math.max(0, intro * 9 - i));
+          const twinkle = 0.85 + Math.sin(seconds * 1.7 + i * 1.3) * 0.15;
+          const lit = hovered === star.sprite ? 1.35 : 1;
+          star.sprite.material.opacity = appear * fade.matariki * twinkle;
+          star.sprite.scale.setScalar(star.baseSize * lit * (0.6 + appear * 0.4));
+        });
+        haze.material.opacity = intro * fade.matariki * 0.55;
+
+        projectStars.forEach(function (project, i) {
+          const lit = hovered === project.star ? 1.4 : 1;
+          const twinkle = 0.88 + Math.sin(seconds * 2 + i) * 0.12;
+          project.star.material.opacity = fade.projects * twinkle;
+          project.star.scale.setScalar(project.star.baseSize * lit);
+        });
+        projectLineMaterial.opacity = fade.projects * 0.16;
+
+        // bring the hero text in once the warp is basically finished
+        if (!textShown && (reduceMotion || seconds > 2.4)) {
+          textShown = true;
+          showHeroText();
+        }
+
+        // ease towards the mouse a little each frame, the bright stars move more
+        // than the background ones which gives it that 3D depth feel
+        [matarikiGroup, projectGroup].forEach(function (group) {
+          group.rotation.y += (mouseX * 0.18 - group.rotation.y) * 0.05;
+          group.rotation.x += (mouseY * 0.12 - group.rotation.x) * 0.05;
+        });
+        starGroup.rotation.y += (mouseX * 0.08 - starGroup.rotation.y) * 0.05;
+        starGroup.rotation.x += (mouseY * 0.05 - starGroup.rotation.x) * 0.05;
+        starGroup.position.y = window.scrollY * 0.01;
+
+        renderer.render(scene, camera);
+      }
+
+      function animate(time) {
+        if (!isRunning) return;
+        drawFrame(time);
+        if (!reduceMotion) requestAnimationFrame(animate);
+      }
+
+      if (reduceMotion) {
+        // reduced motion: draw one finished frame and only redraw when something changes
+        const redraw = () => drawFrame(startTime + 6000);
+        redraw();
+        ["scroll", "resize", "hashchange", "pointermove"].forEach(e => window.addEventListener(e, redraw));
+      } else {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    // little hello for any developers who open the console (:
+    console.log("%c✦ Hey, fellow dev. These stars are plain Three.js, no frameworks. Code's on my GitHub: github.com/Arl-Heb", "color: #7fe3d4; font-size: 13px");
+  }
+  </script>
+</body>
+</html>
