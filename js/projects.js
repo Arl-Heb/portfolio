@@ -86,7 +86,7 @@ function testTable(rows, preview) {
 
 // the testing log on "How I built this site" comes from testing.md in the
 // repo, so adding a row there adds it here. it's a plain markdown table:
-// | Date | Test | Where | What happened | Result |
+// | Date | Test | Where | What happened | Result | ★ |
 const TEST_LOG_URL = "https://github.com/Arl-Heb/portfolio/blob/main/testing.md";
 
 function loadTestLog(box) {
@@ -99,15 +99,19 @@ function loadTestLog(box) {
       const rows = text.split("\n")
         .filter(line => line.trim().startsWith("|"))
         .map(line => line.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim()))
-        .filter(cells => cells.length >= 5 && cells[1] !== "Test" && !/^-+$/.test(cells[0]))
-        .map(cells => [cells[1], cells[2], cells[3], cells[4].toLowerCase()]);
-      box.innerHTML = testTable(rows, 10);
+        .filter(cells => cells.length >= 5 && cells[1] !== "Test" && !/^:?-+:?$/.test(cells[0]));
+      // starred rows are the strongest tests, they go first and are the ones
+      // that show before "Show all". the rest stay in date order after them
+      const starred = rows.filter(cells => (cells[5] || "").includes("★"));
+      const others = rows.filter(cells => !(cells[5] || "").includes("★"));
+      const ordered = starred.concat(others).map(cells => [cells[1], cells[2], cells[3], cells[4].toLowerCase()]);
+      box.innerHTML = testTable(ordered, starred.length || 10);
       const button = box.querySelector(".test-more");
       if (button) button.addEventListener("click", function () {
         const wrap = box.querySelector(".cs-table-wrap");
         const open = wrap.classList.toggle("collapsed") === false;
         button.setAttribute("aria-expanded", open);
-        button.textContent = open ? "Show fewer" : "Show all " + rows.length + " tests";
+        button.textContent = open ? "Show fewer" : "Show all " + ordered.length + " tests";
       });
     })
     .catch(() => {
