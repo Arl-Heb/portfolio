@@ -2299,6 +2299,34 @@
       white-space: nowrap;
     }
 
+    /* long testing log: the rows past the first ten hide until you ask */
+    .cs-table-wrap.collapsed tr.more {
+      display: none;
+    }
+
+    .test-more {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-top: 1px solid color-mix(in srgb, var(--ink-line) 18%, transparent);
+      background: none;
+      color: var(--aqua);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .test-more:hover {
+      background: rgba(127, 227, 212, 0.05);
+    }
+
+    .test-source {
+      color: var(--grey);
+      font-size: 13.5px;
+    }
+
     .badge.test-pass::before { background: var(--aqua); }
     .badge.test-fixed::before { background: #c3b6e8; }
     .badge.test-improved::before { background: #e6b48a; }
@@ -2912,8 +2940,8 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/projects.js?v=14"></script>
-  <script defer src="js/ink.js?v=14"></script>
+  <script defer src="js/projects.js?v=15"></script>
+  <script defer src="js/ink.js?v=15"></script>
 
   <script>
   // waits for the deferred scripts above before running
@@ -3314,6 +3342,9 @@
             <b>${next.title} →</b>
           </a>
         </div>`;
+
+      // testing logs fill themselves in from testing.md
+      caseView.querySelectorAll(".test-log").forEach(loadTestLog);
 
       // the process steps scroll to their section (the address bar is already
       // being used for the page, so these can't be normal #links)

@@ -1,0 +1,34 @@
+# Testing log
+
+Everything I've tested or fixed on this site. The table on the "How I built this site" page is built straight from this file, so adding a row here adds it there. The first 10 rows show on the page, the rest are behind "Show all tests".
+
+Result is `pass`, `fixed` or `improved`.
+
+| Date | Test | Where | What happened | Result |
+| --- | --- | --- | --- | --- |
+| 15 Dec 2026 | Hero on a wide monitor | Desktop, 2560px | The top of the mountains and the dragon were cut off. The landscape now grows with the screen width. | fixed |
+| 16 Dec 2026 | Project spinner on a phone | Phone, 390px | The cards bunched into each other. Phones now get a swipe row, the ring stays on bigger screens. | fixed |
+| 15 Dec 2026 | Project filters on a phone | Phone, 390px | The buttons wrapped onto two lines. They now scroll sideways in one row. | fixed |
+| 16 Dec 2026 | Scrolling About on a slow phone | Phone, CPU slowed 4× | The colour change restyled the whole page on almost every scroll. Fewer steps roughly halved the work, and phones now get one quick fade instead. | improved |
+| 16 Dec 2026 | First paint | Lighthouse, phone | Nothing showed for 5.6s while the scripts loaded. Loading them in the background brought it to 1.5s. | improved |
+| 16 Dec 2026 | Accessibility, best practices, SEO | Lighthouse | Scored 100 in all three, on phone and desktop. | pass |
+| 15 Dec 2026 | Contact form | Live site | A test message arrived in my inbox. | pass |
+| 15 Dec 2026 | Broken link | Live site | Shows the ink 404 page with links back home. | pass |
+| 15 Dec 2026 | Case study images | Desktop | Open full size on click, close with a click or Esc. | pass |
+| 16 Dec 2026 | Back to top button | Phone and desktop | Shows after a screen and a half on long pages, stays hidden on Contact. | pass |
+| 15 Dec 2026 | Hero on a tall tablet | Tablet, 1024 × 1366 | Big empty gap under the text and the dragon was cut off. The landscape is taller on upright tablets and keeps the right side in view. | fixed |
+| 15 Dec 2026 | Hero text over the mountains | Laptop, 1617 × 765 | The intro text sat over the peak lines and was harder to read. The text now sits above the peaks. | fixed |
+| 15 Dec 2026 | Project spinner on a wide monitor | Desktop, 2560px | The cards looked small in all that space. The ring and cards now scale with the screen. | improved |
+| 15 Dec 2026 | Projects title on a phone | Phone, 390px | The sky and Taranaki filled the whole first screen. The sky band is shorter on phones so the title shows straight away. | fixed |
+| 15 Dec 2026 | Project type labels | Desktop | Lost their colours after I cleaned out unused code, the class names are built in code so the check missed them. Restyled as star pills. | fixed |
+| 15 Dec 2026 | White diagrams in case studies | Desktop | Glared on the dark page and some were huge. Capped the size and toned them down, full brightness on hover. | improved |
+| 15 Dec 2026 | Screenshots in a browser frame | Desktop | The image didn't fill its frame. The frame is now capped instead of the image. | fixed |
+| 15 Dec 2026 | Project stars while scrolling | Desktop | The stars stayed still while the page moved, so they slid down onto Taranaki. They now scroll with the page. | fixed |
+| 15 Dec 2026 | Taranaki label | Desktop | Sat on the slope of the mountain. Moved into open sky. | fixed |
+| 16 Dec 2026 | Project stars on a phone | Phone, 390px | Looked fuzzy because they were drawn small and stretched. They now draw at full sharpness with a softer glow. | fixed |
+| 15 Dec 2026 | Spinner smoothness | Desktop | It read the page width every frame, which made the browser redo the layout. It now measures only on resize. | fixed |
+| 15 Dec 2026 | Mist in the drawings | Desktop and phone | Moving blurred mist meant re-blurring every frame. Kept it still, the movement was barely visible. | fixed |
+| 15 Dec 2026 | Updates on the live site | Live site | The browser kept an old copy of the drawing script after an update. The script links now have version numbers. | fixed |
+| 15 Dec 2026 | How I work on About | Desktop | The stages didn't light up when landing straight on About. They now update as soon as the page shows. | fixed |
+| 15 Dec 2026 | How I work column | Desktop | Too tall to stay put while reading. Made it smaller so the whole column stays in view. | fixed |
+| 15 Dec 2026 | Link preview | Live site | The preview image loads, so links shared on LinkedIn or Messenger show the hero art. | pass |
