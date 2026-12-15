@@ -10,7 +10,7 @@
   "use strict";
 
   const NS = "http://www.w3.org/2000/svg";
-  const BG = "#1d1c19";      // has to match the body background so shapes hide the stars behind them
+  const BG = "#151412";      // has to match the body background so shapes hide the stars behind them
   const INK = "#ebe6da";     // warm off white, like chalk or white ink
   const GLOW = "#ffd98a";    // warm gold for the dragon fire and lights
 
@@ -93,6 +93,9 @@
           "stroke-linejoin": "round"
         }, o.into || this.g);
         if (o.opacity) path.setAttribute("stroke-opacity", o.opacity);
+        // only the main lines draw themselves in. thin detail (hatching,
+        // spurs, trees) just fades in, which is much lighter for the browser
+        if ((o.w || 1.2) < 1.1 || (o.opacity && o.opacity < 0.6)) path.classList.add("ink-soft");
         if (o.stroke === GLOW) path.classList.add("gold");
         path.style.setProperty("--at", (o.at || 0).toFixed(2) + "s");
         path.style.setProperty("--dur", (o.dur || 1.4).toFixed(2) + "s");
@@ -1204,7 +1207,15 @@
   }, { threshold: 0.3 });
   document.querySelectorAll("svg[data-vista]").forEach(svg => seen.observe(svg));
 
+  // first visit the hero inks in once the star warp has settled. after that
+  // (same tab) the drawings just show, no point making people watch it again
+  let seenBefore = false;
+  try { seenBefore = sessionStorage.getItem("inked") === "1"; } catch (e) {}
+  if (seenBefore) document.documentElement.classList.add("no-draw");
+
   window.inkLandscape = function () {
-    if (landscape) landscape.classList.add("drawn");
+    if (!landscape) return;
+    setTimeout(() => landscape.classList.add("drawn"), seenBefore ? 0 : 700);
+    try { sessionStorage.setItem("inked", "1"); } catch (e) {}
   };
 })();
