@@ -10,6 +10,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arleia Hebberd portfolio</title>
   <meta name="description" content="Arleia Hebberd - developer, UX/UI designer and business analyst in Christchurch, NZ. Building better systems.">
+  <meta name="theme-color" content="#151412">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- what shows when the link is shared on LinkedIn, Messenger, email etc -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Arleia Hebberd · Building better systems">
+  <meta property="og:description" content="Developer, UX/UI designer and business analyst in Ōtautahi Christchurch. From the problem to the people to working code.">
+  <meta property="og:url" content="https://arl-heb.github.io/portfolio/">
+  <meta property="og:image" content="https://arl-heb.github.io/portfolio/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -2005,6 +2016,11 @@
       cursor: pointer;
     }
 
+    .form-trap {
+      position: absolute;
+      left: -9999px;
+    }
+
     .form-note {
       margin: 0;
       color: var(--grey);
@@ -2050,6 +2066,17 @@
 
     .cs-fig:not(.phone) img:hover {
       filter: none;
+    }
+
+    /* screenshots in a browser frame fill the frame, the frame is capped instead */
+    .cs-fig .frame-browser {
+      max-width: 760px;
+    }
+
+    .cs-fig .frame-browser img {
+      width: 100%;
+      max-width: 100%;
+      max-height: none;
     }
 
     .cs-fig.wide img,
@@ -2579,8 +2606,10 @@
           <label>Your name<input name="name" autocomplete="name" required></label>
           <label>Your email<input name="email" type="email" autocomplete="email" required></label>
           <label>Message<textarea name="message" rows="6" required></textarea></label>
+          <!-- spam trap, hidden from people -->
+          <input class="form-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn-main" type="submit">Send message</button>
-          <p class="form-note">This opens your email app with the message ready to go.</p>
+          <p class="form-note" aria-live="polite">This opens your email app with the message ready to go.</p>
         </form>
       </div>
     </section>
@@ -2603,8 +2632,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=6"></script>
-  <script src="js/ink.js?v=6"></script>
+  <script src="js/projects.js?v=7"></script>
+  <script src="js/ink.js?v=7"></script>
 
   <script>
   {
@@ -3163,15 +3192,45 @@
     }
 
     // ~~~ Contact form ~~~
-    // no server, it builds an email with what they typed and opens their mail app
+    // sends through Formspree once FORM_ENDPOINT is filled in (free, no server
+    // needed). until then, or if it fails, it opens their mail app instead
+    // TODO: paste my Formspree link here, eg "https://formspree.io/f/abcdwxyz"
+    const FORM_ENDPOINT = "";
+    // TODO: swap in my real email
+    const MY_EMAIL = "hello@example.com";
+
     const contactForm = document.getElementById("contactForm");
-    contactForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const data = new FormData(contactForm);
+    const formNote = contactForm.querySelector(".form-note");
+    const formButton = contactForm.querySelector("button");
+    if (FORM_ENDPOINT) formNote.textContent = "Goes straight to my inbox. I'll reply within a couple of days.";
+
+    function openMailApp(data) {
       const subject = "Hello from " + data.get("name");
       const body = data.get("message") + "\n\n" + data.get("name") + "\n" + data.get("email");
-      // TODO: swap in my real email
-      window.location.href = "mailto:hello@example.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      window.location.href = "mailto:" + MY_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    }
+
+    contactForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const data = new FormData(contactForm);
+      // the hidden box only gets filled in by spam bots
+      if (data.get("_gotcha")) return;
+      if (!FORM_ENDPOINT) return openMailApp(data);
+
+      formButton.disabled = true;
+      formButton.textContent = "Sending...";
+      try {
+        const response = await fetch(FORM_ENDPOINT, { method: "POST", body: data, headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error(response.status);
+        contactForm.reset();
+        formNote.textContent = "Thanks, that's sent. I'll be in touch soon.";
+        formButton.textContent = "Sent ✓";
+      } catch (error) {
+        formNote.textContent = "That didn't send, so I've opened your email app instead.";
+        formButton.textContent = "Send message";
+        formButton.disabled = false;
+        openMailApp(data);
+      }
     });
 
     let journeyQueued = false;
@@ -3359,10 +3418,10 @@
       // a loose arc sweeping over Taranaki, a little uneven like a real one
       const projectLayout = [
         [-0.88, -0.08], [-0.6, 0.34], [-0.3, 0.62], [0.03, 0.74],
-        [0.33, 0.6], [0.62, 0.3], [0.9, -0.04], [-0.12, 0.2]
+        [0.33, 0.6], [0.62, 0.3], [0.9, -0.04], [-0.12, 0.2], [0.44, 0.16]
       ];
-      // only neighbours along the arc are joined, plus one star hanging below it
-      const projectLinks = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [2, 7]];
+      // only neighbours along the arc are joined, plus a star hanging below each side
+      const projectLinks = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [2, 7], [4, 8]];
 
       const projectGroup = new THREE.Group();
       scene.add(projectGroup);
