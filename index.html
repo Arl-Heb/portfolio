@@ -45,6 +45,7 @@
       --aqua: #7fe3d4;    /* main accent for links and highlights */
       --gold: #e6b48a;    /* trade-off labels in the case studies */
       --display: Sora, Inter, sans-serif; /* headings */
+      --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q1.2 -1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2 -10 0Q-1.2 -1.2 0 -10Z'/%3E%3C/svg%3E"); /* four point star */
       --flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 26' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16H96M204 16H296'/%3E%3Cpath d='M100 16l5 -4l5 4l-5 4z M190 16l5 -4l5 4l-5 4z'/%3E%3Cpath d='M114 16L124 8L130 12L142 2L152 11L158 7L170 16L180 10L186 16'/%3E%3Cpath d='M136 9l-3 5M146 7l-4 7M163 11l-3 4' stroke-width='0.8'/%3E%3Ccircle cx='150' cy='22' r='1.4' fill='black'/%3E%3C/svg%3E"); /* the little inked ornament between sections */
     }
 
@@ -639,26 +640,35 @@
       padding-bottom: 26px;
     }
 
-    /* glowing dot for each step, like a star */
+    /* a little four point star for each step, same as the ones on the
+       site icon. the top one (what I'm doing now) is teal */
     .timeline li::before {
       content: "";
-      width: 9px;
-      height: 9px;
-      margin-top: 8px;
-      border-radius: 50%;
-      background: var(--aqua);
-      box-shadow: 0 0 10px var(--aqua);
+      width: 14px;
+      height: 14px;
+      margin-top: 5px;
+      background: var(--ink-line);
+      opacity: 0.85;
+      -webkit-mask: var(--star) center / contain no-repeat;
+      mask: var(--star) center / contain no-repeat;
     }
 
-    /* the line joining the dots */
+    .timeline li:first-child::before {
+      background: var(--aqua);
+      opacity: 1;
+      filter: drop-shadow(0 0 6px var(--aqua));
+    }
+
+    /* dotted line joining the stars, like a constellation */
     .timeline li::after {
       content: "";
       position: absolute;
-      left: 4px;
-      top: 22px;
-      bottom: 0;
+      left: 6.5px;
+      top: 26px;
+      bottom: 4px;
       width: 1px;
-      background: var(--line);
+      background: linear-gradient(to bottom, var(--ink-line) 50%, transparent 50%) 0 0 / 1px 6px repeat-y;
+      opacity: 0.35;
     }
 
     .timeline li:last-child::after {
@@ -1855,21 +1865,25 @@
       width: 100%;
       max-width: 420px;
       height: auto;
-      max-height: calc(100svh - 200px);
+      max-height: calc(100svh - 300px); /* small enough that the whole column stays stuck */
       margin-top: 28px;
-      opacity: 0.6; /* quieter, so the words lead and the sketch sits behind them */
+      opacity: 0.85; /* a touch quieter than the text so the words lead */
     }
 
-    .sprint-guide { fill: none; stroke: var(--ink-line); stroke-width: 1; stroke-dasharray: 2 5; stroke-linecap: round; stroke-opacity: 0.4; } /* the whole coil shows faintly from the start */
-    .sprint-hatch { fill: none; stroke: var(--ink-line); stroke-width: 0.6; stroke-opacity: 0.35; }
-    .sprint-trace { fill: none; stroke: var(--ink-line); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1 1.01; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s cubic-bezier(0.25, 0.1, 0.25, 1); }
-    .sprint-stop { opacity: 0.45; transition: opacity 0.8s ease; }
+    /* how I work constellation (drawn in js/ink.js) */
+    .sprint-guide { fill: none; stroke: var(--ink-line); stroke-width: 1; stroke-dasharray: 0.01 6; stroke-linecap: round; stroke-opacity: 0.45; }
+    .sprint-trace { fill: none; stroke: var(--ink-line); stroke-width: 1.2; stroke-linecap: round; stroke-opacity: 0.7; stroke-dasharray: 1 1.01; stroke-dashoffset: 1; transition: stroke-dashoffset 0.5s ease-out; }
+    .sprint-return { stroke-opacity: 0.45; } /* the line back to the start, a bit softer */
+    .sprint-stop { opacity: 0.4; transition: opacity 0.8s ease; }
     .sprint-stop.on { opacity: 1; }
-    .sprint-ring { fill: var(--night); stroke: var(--ink-line); stroke-width: 1.1; transition: stroke 0.6s ease; }
-    .sprint-stop.on .sprint-ring { stroke-width: 1.4; }
+    .sprint-star { fill: var(--ink-line); transform: scale(0.7); transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+    .sprint-stop.on .sprint-star { transform: scale(1); }
+    .sprint-glow { fill: var(--ink-line); opacity: 0; transition: opacity 0.8s ease; }
+    .sprint-stop.on .sprint-glow { opacity: 0.08; }
     .sprint-icon { fill: none; stroke: var(--ink-line); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    .sprint-dust { fill: var(--ink-line); opacity: 0.35; }
 
-    /* on smaller screens the columns stack, so the spiral would push the text away */
+    /* on smaller screens the columns stack, so the constellation would push the text away */
     @media (max-width: 900px) {
       .about-side { position: static; }
       .sprint { display: none; }
@@ -2630,8 +2644,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=7"></script>
-  <script src="js/ink.js?v=7"></script>
+  <script src="js/projects.js?v=8"></script>
+  <script src="js/ink.js?v=8"></script>
 
   <script>
   {
@@ -3656,7 +3670,9 @@
         const amount = reduceMotion ? 1 : 0.08;
         fade.matariki = ease(fade.matariki, showMatariki && currentView === "home" ? 1 : 0, amount);
         fade.projects = ease(fade.projects, currentView === "projects" ? Math.max(0, 1 - scroll * 1.6) : 0, amount);
-        fade.sky = ease(fade.sky, currentView === "home" || currentView === "projects" ? 1 : 0.45, amount);
+        // About keeps more of the sky than contact and case studies
+        const skyGoal = currentView === "home" || currentView === "projects" ? 1 : currentView === "about" ? 0.8 : 0.45;
+        fade.sky = ease(fade.sky, skyGoal, amount);
         starMaterial.opacity = fade.sky;
 
         // Matariki stars appear one by one after the warp, brightest first
@@ -3696,8 +3712,8 @@
         renderer.render(scene, camera);
       }
 
-      // on About, Contact and case studies the stars are faded right back,
-      // so only draw every third frame there. keeps scrolling smooth on phones
+      // on Contact and case studies the stars are faded right back, so only
+      // draw every third frame there. keeps scrolling smooth on phones
       let frameCount = 0;
       // if the device keeps missing frames after the intro, draw the stars at
       // a slightly lower resolution. nobody can tell, but it's much smoother
@@ -3714,7 +3730,7 @@
           }
         }
         lastTime = time;
-        const quietPage = currentView !== "home" && currentView !== "projects" && time - startTime > 6000;
+        const quietPage = currentView !== "home" && currentView !== "projects" && currentView !== "about" && time - startTime > 6000;
         if (!quietPage || frameCount % 3 === 0) drawFrame(time);
         if (!reduceMotion) requestAnimationFrame(animate);
       }
