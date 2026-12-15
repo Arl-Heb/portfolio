@@ -65,19 +65,55 @@ function decision(title, why, tradeoff) {
 }
 
 // a testing table. each row: [what I tested, where, what happened, result]
-// result is "pass", "fixed" or "improved" and gets a little coloured star pill
-function testTable(rows) {
+// result is "pass", "fixed" or "improved" and gets a little coloured star pill.
+// with preview set, only that many rows show and a button reveals the rest
+function testTable(rows, preview) {
   const labels = { pass: "Pass", fixed: "Fixed", improved: "Improved" };
-  const body = rows.map(([test, where, outcome, result]) => `<tr>
+  const body = rows.map(([test, where, outcome, result], i) => `<tr${preview && i >= preview ? ' class="more"' : ""}>
       <th scope="row">${test}</th>
       <td data-label="Where">${where}</td>
       <td data-label="What happened">${outcome}</td>
-      <td data-label="Result"><span class="badge test-${result}">${labels[result]}</span></td>
+      <td data-label="Result"><span class="badge test-${result}">${labels[result] || result}</span></td>
     </tr>`).join("");
-  return `<div class="cs-table-wrap"><table class="cs-table">
+  const more = preview && rows.length > preview
+    ? `<button class="test-more" type="button" aria-expanded="false">Show all ${rows.length} tests</button>`
+    : "";
+  return `<div class="cs-table-wrap${more ? " collapsed" : ""}"><table class="cs-table">
     <thead><tr><th scope="col">Test</th><th scope="col">Where</th><th scope="col">What happened</th><th scope="col">Result</th></tr></thead>
     <tbody>${body}</tbody>
-  </table></div>`;
+  </table>${more}</div>`;
+}
+
+// the testing log on "How I built this site" comes from testing.md in the
+// repo, so adding a row there adds it here. it's a plain markdown table:
+// | Date | Test | Where | What happened | Result |
+const TEST_LOG_URL = "https://github.com/Arl-Heb/portfolio/blob/main/testing.md";
+
+function loadTestLog(box) {
+  fetch(box.dataset.src)
+    .then(response => {
+      if (!response.ok) throw new Error(response.status);
+      return response.text();
+    })
+    .then(text => {
+      const rows = text.split("\n")
+        .filter(line => line.trim().startsWith("|"))
+        .map(line => line.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim()))
+        .filter(cells => cells.length >= 5 && cells[1] !== "Test" && !/^-+$/.test(cells[0]))
+        .map(cells => [cells[1], cells[2], cells[3], cells[4].toLowerCase()]);
+      box.innerHTML = testTable(rows, 10);
+      const button = box.querySelector(".test-more");
+      if (button) button.addEventListener("click", function () {
+        const wrap = box.querySelector(".cs-table-wrap");
+        const open = wrap.classList.toggle("collapsed") === false;
+        button.setAttribute("aria-expanded", open);
+        button.textContent = open ? "Show fewer" : "Show all " + rows.length + " tests";
+      });
+    })
+    .catch(() => {
+      // eg opened as a file on my laptop, where fetch isn't allowed
+      box.innerHTML = `<p><a href="${TEST_LOG_URL}">See the full testing log on GitHub &rarr;</a></p>`;
+    });
 }
 
 window.PROJECTS = [
@@ -277,19 +313,9 @@ window.PROJECTS = [
       {
         title: "Testing",
         html: `
-          <p>I tested on a phone sized screen, a laptop and a very wide monitor, plus Lighthouse and the live site. These are the checks that found something, and a few that confirmed things worked.</p>
-          ${testTable([
-            ["Hero on a wide monitor", "Desktop, 2560px", "The top of the mountains and the dragon were cut off. The landscape now grows with the screen width.", "fixed"],
-            ["Project spinner on a phone", "Phone, 390px", "The cards bunched into each other. Phones now get a swipe row, the ring stays on bigger screens.", "fixed"],
-            ["Project filters on a phone", "Phone, 390px", "The buttons wrapped onto two lines. They now scroll sideways in one row.", "fixed"],
-            ["Scrolling About on a slow phone", "Phone, CPU slowed 4×", "The colour change restyled the whole page on almost every scroll. Fewer steps roughly halved the work, and phones now get one quick fade instead.", "improved"],
-            ["First paint", "Lighthouse, phone", "Nothing showed for 5.6s while the scripts loaded. Loading them in the background brought it to 1.5s.", "improved"],
-            ["Accessibility, best practices, SEO", "Lighthouse", "Scored 100 in all three, on phone and desktop.", "pass"],
-            ["Contact form", "Live site", "A test message arrived in my inbox.", "pass"],
-            ["Broken link", "Live site", "Shows the ink 404 page with links back home.", "pass"],
-            ["Case study images", "Desktop", "Open full size on click, close with a click or Esc.", "pass"],
-            ["Back to top button", "Phone and desktop", "Shows after a screen and a half on long pages, stays hidden on Contact.", "pass"]
-          ])}`
+          <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
+          <div class="test-log" data-src="testing.md"><p>Loading the testing log...</p></div>
+          <p class="test-source">This table is built from <a href="${TEST_LOG_URL}">testing.md</a> in the repo, my running log of every test and fix.</p>`
       }
     ]
   },
