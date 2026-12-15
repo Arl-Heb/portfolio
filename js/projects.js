@@ -10,11 +10,32 @@
 */
 
 // small helpers so the case studies below stay readable
+// images over 1000px wide also have an 800px copy in img/sm for phones.
+// the number is the full size image's width, so the browser can pick
+const BIG_IMAGES = {
+  "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616, "cr-mindmap.webp": 1547,
+  "cr-screens.webp": 2400, "cr-styleguide.webp": 1104, "cr-survey.webp": 1703,
+  "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245, "diego.webp": 2000,
+  "eco-final.webp": 1432, "eco-moodboard.webp": 1600, "eco-persona.webp": 1536,
+  "eco-sitemap.webp": 1571, "eco-sketch.webp": 1195, "eco-work.webp": 1021,
+  "fixit-issue-desk.webp": 2000, "fixit-welcome-desk.webp": 2000, "fx-before-after.webp": 1600,
+  "fx-mainflow.webp": 2000, "fx-split.webp": 1440, "fx-started.webp": 1248,
+  "fx-states.webp": 2400, "nz-employees.webp": 1191, "nz-erd.webp": 1287,
+  "nz-sitemap.webp": 1507, "nz-styleguide.webp": 1110, "nz-trello.webp": 1480,
+  "opshop.webp": 2000, "pf-hero.webp": 1600, "pf-storm.webp": 1600,
+  "pf-taranaki.webp": 1600, "tm.webp": 2000
+};
+
+function imgSet(name, sizes) {
+  if (!BIG_IMAGES[name]) return "";
+  return ` srcset="img/sm/${name} 800w, img/${name} ${BIG_IMAGES[name]}w" sizes="${sizes || "(max-width: 760px) 100vw, 760px"}"`;
+}
+
 // fig() is one image with a caption, pair() is two images side by side
 // size can be "wide", or a frame: "phone" puts it in a phone, "browser" in a
 // browser window. frames make screenshots from different places look like one set
 function fig(src, caption, size) {
-  const img = `<img src="img/${src}" alt="${caption}" loading="lazy" decoding="async">`;
+  const img = `<img src="img/${src}"${imgSet(src)} alt="${caption}" loading="lazy" decoding="async">`;
   const framed = size === "browser"
     ? `<div class="frame-browser"><span class="frame-dots"><i></i><i></i><i></i></span>${img}</div>`
     : size === "phone" ? `<div class="frame-phone">${img}</div>` : img;
@@ -41,6 +62,22 @@ function decision(title, why, tradeoff) {
     <p>${why}</p>
     <p class="cs-trade"><b>Trade-off:</b> ${tradeoff}</p>
   </div>`;
+}
+
+// a testing table. each row: [what I tested, where, what happened, result]
+// result is "pass", "fixed" or "improved" and gets a little coloured star pill
+function testTable(rows) {
+  const labels = { pass: "Pass", fixed: "Fixed", improved: "Improved" };
+  const body = rows.map(([test, where, outcome, result]) => `<tr>
+      <th scope="row">${test}</th>
+      <td data-label="Where">${where}</td>
+      <td data-label="What happened">${outcome}</td>
+      <td data-label="Result"><span class="badge test-${result}">${labels[result]}</span></td>
+    </tr>`).join("");
+  return `<div class="cs-table-wrap"><table class="cs-table">
+    <thead><tr><th scope="col">Test</th><th scope="col">Where</th><th scope="col">What happened</th><th scope="col">Result</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
 }
 
 window.PROJECTS = [
@@ -236,6 +273,23 @@ window.PROJECTS = [
             <li>Screen readers get my full name straight away. The typing effect is only for looks.</li>
             <li>A skip link lets keyboard users jump past the menu, and tabbing to a project card turns the ring to bring it to the front.</li>
           </ul>`
+      },
+      {
+        title: "Testing",
+        html: `
+          <p>I tested on a phone sized screen, a laptop and a very wide monitor, plus Lighthouse and the live site. These are the checks that found something, and a few that confirmed things worked.</p>
+          ${testTable([
+            ["Hero on a wide monitor", "Desktop, 2560px", "The top of the mountains and the dragon were cut off. The landscape now grows with the screen width.", "fixed"],
+            ["Project spinner on a phone", "Phone, 390px", "The cards bunched into each other. Phones now get a swipe row, the ring stays on bigger screens.", "fixed"],
+            ["Project filters on a phone", "Phone, 390px", "The buttons wrapped onto two lines. They now scroll sideways in one row.", "fixed"],
+            ["Scrolling About on a slow phone", "Phone, CPU slowed 4×", "The colour change restyled the whole page on almost every scroll. Fewer steps roughly halved the work, and phones now get one quick fade instead.", "improved"],
+            ["First paint", "Lighthouse, phone", "Nothing showed for 5.6s while the scripts loaded. Loading them in the background brought it to 1.5s.", "improved"],
+            ["Accessibility, best practices, SEO", "Lighthouse", "Scored 100 in all three, on phone and desktop.", "pass"],
+            ["Contact form", "Live site", "A test message arrived in my inbox.", "pass"],
+            ["Broken link", "Live site", "Shows the ink 404 page with links back home.", "pass"],
+            ["Case study images", "Desktop", "Open full size on click, close with a click or Esc.", "pass"],
+            ["Back to top button", "Phone and desktop", "Shows after a screen and a half on long pages, stays hidden on Contact.", "pass"]
+          ])}`
       }
     ]
   },
