@@ -1187,7 +1187,16 @@
       trace.style.strokeDashoffset = (1 - progress).toFixed(4);
       nodes.forEach(n => n.node.classList.toggle("on", progress >= n.t - 0.01));
     }
-    window.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    // one update per frame at most, scroll can fire several times a frame
+    let queued = false;
+    window.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        update();
+      });
+    }, { passive: true });
     window.addEventListener("hashchange", () => setTimeout(update, 60));
     update();
   }
@@ -1206,6 +1215,13 @@
     });
   }, { threshold: 0.3 });
   document.querySelectorAll("svg[data-vista]").forEach(svg => seen.observe(svg));
+
+  // "live" while on screen, so the CSS can pause the dragon and fire when
+  // nobody can see them
+  const onScreen = new IntersectionObserver(function (entries) {
+    entries.forEach(entry => entry.target.classList.toggle("live", entry.isIntersecting));
+  });
+  document.querySelectorAll("svg[data-vista], #landscape").forEach(svg => onScreen.observe(svg));
 
   // first visit the hero inks in once the star warp has settled. after that
   // (same tab) the drawings just show, no point making people watch it again
