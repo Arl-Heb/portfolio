@@ -16,21 +16,20 @@ const NOW = "Finishing my Bachelor of IT and my UX and business analysis diploma
 // images over 1000px wide also have an 800px copy in img/sm for phones.
 // the number is the full size image's width, so the browser can pick
 const BIG_IMAGES = {
-  "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616, "cr-mindmap.webp": 1547,
-  "cr-screens.webp": 2400, "cr-styleguide.webp": 1104, "cr-survey.webp": 1703,
-  "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245, "diego-clip-poster.webp": 1280,
-  "diego.webp": 2000, "eco-final.webp": 1432, "eco-moodboard.webp": 1600,
-  "eco-persona.webp": 1536, "eco-sitemap.webp": 1571, "eco-sketch.webp": 1195,
-  "eco-work.webp": 1021, "fixit-issue-desk.webp": 2000, "fixit-welcome-desk.webp": 2000,
-  "fx-before-after.webp": 1600, "fx-mainflow.webp": 2000, "fx-split.webp": 1440,
-  "fx-started.webp": 1248, "fx-states.webp": 2400, "nz-employees.webp": 1191,
-  "nz-erd.webp": 1287, "nz-sitemap.webp": 1507, "nz-styleguide.webp": 1110,
-  "nz-trello.webp": 1480, "opshop.webp": 2000, "pf-hero.webp": 1600,
-  "pf-storm.webp": 1600, "pf-taranaki.webp": 1600, "tm.webp": 2000,
-  "tu-brief.webp": 1400, "tu-compare.webp": 1600, "tu-cover.webp": 1067,
-  "tu-flow.webp": 2000, "tu-help-ba.webp": 2000, "tu-hmw.webp": 1400,
-  "tu-journey.webp": 1400, "tu-listing-ba.webp": 2000, "tu-problem.webp": 1400,
-  "tu-themes.webp": 1400
+  "ci-cover.webp": 1067, "ci-flow.webp": 2000, "ci-help-ba.webp": 2000,
+  "ci-journey.webp": 1390, "ci-kit-garage.webp": 2400, "ci-kit-standard.webp": 2400,
+  "ci-listing-ba.webp": 2000, "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616,
+  "cr-mindmap.webp": 1547, "cr-screens.webp": 2400, "cr-styleguide.webp": 1104,
+  "cr-survey.webp": 1703, "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245,
+  "diego-clip-poster.webp": 1280, "diego.webp": 2000, "eco-final.webp": 1432,
+  "eco-moodboard.webp": 1600, "eco-persona.webp": 1536, "eco-sitemap.webp": 1571,
+  "eco-sketch.webp": 1195, "eco-work.webp": 1021, "fixit-issue-desk.webp": 2000,
+  "fixit-welcome-desk.webp": 2000, "fx-before-after.webp": 1600, "fx-mainflow.webp": 2000,
+  "fx-split.webp": 1440, "fx-started.webp": 1248, "fx-states.webp": 2400,
+  "nz-employees.webp": 1191, "nz-erd.webp": 1287, "nz-sitemap.webp": 1507,
+  "nz-styleguide.webp": 1110, "nz-trello.webp": 1480, "opshop.webp": 2000,
+  "pf-hero.webp": 1600, "pf-storm.webp": 1600, "pf-taranaki.webp": 1600,
+  "tm.webp": 2000
 };
 
 function imgSet(name, sizes) {
@@ -808,58 +807,71 @@ window.PROJECTS = [
   },
 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // the dealer car insurance
+  // Online car insurance (a Mission Ready brief from a used car dealer,
+  // kept unnamed and with their logos blurred for copyright)
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
-    slug: "turners",
-    tldr: { problem: "the dealer only sold car insurance in person at the car yards, often after a 20 to 40 minute wait for the one finance person.", role: "Researcher and designer, in a team of three for research and paired with a teammate for testing", did: "Interviewed a customer, mapped her journey, designed the online flow, ran a moderated usability test and fixed what it found.", result: "Every task completed with a SUS score of 95. Two major problems found and fixed in the hi-fi design." },
-    short: "Selling car insurance online, from a customer interview to usability tested hi-fi screens.",
+    slug: "car-insurance",
+    tldr: { problem: "A national used car dealer only sold car insurance in person at its yards, often after a 20 to 40 minute wait for the one finance person.", role: "Researcher and designer in a group of three, then lead on my own design and test session", did: "Researched the problem as a group, designed the online flow, ran a full moderated usability test, and fixed what it found in hi-fi.", result: "Every task completed with a SUS score of 95. Two major problems found and fixed, with a UI kit for the whole design." },
+    short: "Selling car insurance online for a used car dealer, from research to a usability tested design and UI kit.",
     types: ["design", "ba"],
-    title: "the dealer car insurance",
+    title: "Online car insurance",
     info: "UX research and design · usability testing",
-    summary: "the dealer couldn't sell car insurance online, so buyers had to sort it out at the car yard. With my group I researched why that hurts, then designed an online flow from car listing to covered, tested it with a real user, and fixed the problems the test found.",
-    tags: ["Interviews", "Journey mapping", "Usability testing", "SUS", "Figma"],
-    cover: "tu-cover.webp",
+    summary: "A national used car dealer couldn't sell car insurance online, so buyers had to sort it out at the yard. With my group I researched why that hurts. I then designed an online flow from car listing to covered, ran a full usability test on it, and fixed the problems it found.",
+    tags: ["Interviews", "Journey mapping", "Usability testing", "SUS", "UI kit", "Figma"],
+    cover: "ci-cover.webp",
     facts: [
-      ["My role", "Research with my group, my own wireframes and hi-fi, test facilitator and note taker"],
-      ["Team", "Research with a teammate and a teammate, testing with CK"],
+      ["My role", "Group research, then my own flow, hi-fi design, UI kit and test session"],
+      ["Testing", "I ran the full session as facilitator, with a teammate taking notes"],
       ["Methods", "Customer interview, journey map, persona, HMW, moderated usability testing, SEQ, SUS, severity ratings"],
-      ["Context", "Mission Ready, Missions 2 to 4"]
+      ["Context", "Mission Ready, a real client brief. The dealer isn't named and its logos are blurred"]
     ],
     links: [],
     sections: [
       {
         title: "The brief",
         html: `
-          ${fig("tu-brief.webp", "From our findings presentation: the brief in three numbers", "wide")}
-          <p>the dealer couldn't sell car insurance online. Every policy was sold in person at a car yard, and buyers could wait 20 to 40 minutes to see the one finance person at each branch. Our job was to understand the problem from both sides, the customer's and the business's, before designing anything.</p>`
+          <p>The dealer couldn't sell car insurance online. Every policy was sold face to face at a car yard, usually right after someone had agreed to buy a car.</p>
+          ${stats([["100%", "of their insurance sold in person at the yards"], ["20 to 40", "minute wait to see the one finance person at each branch"], ["2 sides", "customer and business, understood before designing anything"]])}
+          <p>Before sketching anything, my group of three set out to understand the problem from both sides. We planned the work in sprints on a Jira board and checked in with standups.</p>`
       },
       {
         title: "What we heard",
         html: `
-          <p>We interviewed a customer who had just bought a car from the dealer, then pulled the interview apart as a group. Five themes kept coming up.</p>
-          ${fig("tu-themes.webp", "Five themes from the interview, each backed by a quote and timestamp", "wide")}
-          <p class="cs-callout">"I literally hadn't even thought about insuring the car."</p>
-          <p>Her journey map showed the low point clearly. Everything went well until the moment of buying, when insurance was offered on the spot, she felt pressured, and she had to come back to the branch to finish.</p>
-          ${fig("tu-journey.webp", "Current state journey map: it dips at the point of buying", "wide")}`
+          <p>We interviewed a customer who had just bought a car from the dealer, then pulled the interview apart together. Five themes kept coming up:</p>
+          <ol class="cs-themes">
+            <li><b>Insurance was an afterthought</b><q>It sort of just feels like maybe it's a... bit of an upsell at the end.</q></li>
+            <li><b>She felt put on the spot</b><q>It does make you feel kind of like you've been put on the spot.</q></li>
+            <li><b>Having to come back in</b><q>If I hadn't had the next morning off, I definitely wouldn't have gone back in.</q></li>
+            <li><b>Insurance is confusing</b><q>Without having to read like a 16-page PDF of terms and conditions.</q></li>
+            <li><b>She wants to buy online</b><q>If I could have just bought it online, it would have been the best.</q></li>
+          </ol>
+          <p>A staff member backed this up: customers who take a quote home often end up buying from a competitor instead.</p>
+          <p>Her journey went smoothly until the moment of buying. Insurance was offered on the spot, she felt pressured, and she had to go back to the branch to finish.</p>
+          ${fig("ci-journey.webp", "Current state journey map: it dips at the point of buying", "wide")}`
       },
       {
         title: "Defining the problem",
         html: `
-          ${pair("tu-problem.webp", "Problem statement", "tu-hmw.webp", "How might we questions and jobs to be done")}
-          <p>Car buyers struggle to understand and compare insurance before they commit. That gave us three questions to design for: how might we help buyers think about insurance before they reach the yard, compare policies without reading long documents, and decide in their own time?</p>`
+          <p class="cs-callout">Car buyers struggle to understand and compare insurance before they commit.</p>
+          <p>Unclear cover and long policy documents make value hard to judge. Insurance offered unexpectedly at the yard leaves people feeling pressured, and going back to the branch to finish adds hassle that can put buyers off. That gave us three questions to design for:</p>
+          <ul>
+            <li>How might we help car buyers think about insurance before they arrive at the dealership?</li>
+            <li>How might we make it easier to compare policies without reading long documents?</li>
+            <li>How might we help customers decide on insurance in their own time?</li>
+          </ul>`
       },
       {
         title: "Designing the flow",
         html: `
-          ${fig("tu-flow.webp", "My lo-fi flow in Figma, from car listing to covered", "wide")}
-          <p>I designed the whole path in lo-fi: insurance starts on the car listing, then explains the types of cover, compares them, and walks through a step by step quote. For questions there's an AI helper with ready-made answers, and a way to talk to a real person by call back, email or a booked time.</p>
-          <p>I added extra screens beyond the main path so the prototype would feel real if someone wandered off it during testing.</p>`
+          ${fig("ci-flow.webp", "My lo-fi flow in Figma, from car listing to covered", "wide")}
+          <p>I designed the whole path in lo-fi. Insurance starts right on the car listing, then explains the types of cover, compares them side by side, and walks through a step by step quote. For questions there's an AI helper with ready-made answers, and a way to talk to a real person by call back, email or a booked time.</p>
+          <p>I added extra screens beyond the main path so the prototype would still feel real if someone wandered off it during testing.</p>`
       },
       {
         title: "Testing it",
         html: `
-          <p>A teammate and I each ran a session while the other took notes. Sessions were online on Teams: the participant shared their screen and thought out loud through four tasks, and we only stepped in if they were stuck. We measured task completion, ease of each task (SEQ, 1 to 7), overall usability (SUS, out of 100), and rated every problem on Jakob Nielsen's 0 to 4 severity scale.</p>
+          <p>I ran the full usability session as facilitator, with a teammate taking notes. It was moderated and online on Teams: the participant shared their screen and thought out loud through four tasks, and I only stepped in if they were stuck. I measured task completion, the ease of each task (SEQ, 1 to 7) and overall usability (SUS, out of 100), and rated every problem on Jakob Nielsen's 0 to 4 severity scale.</p>
           ${testTable([
             ["Find insurance for a car", "Task 1", "Completed. Ease 5 to 6 out of 7, he had to look around first.", "pass"],
             ["Compare the types of cover", "Task 2", "Completed. Ease 6 to 7 out of 7, but he wasn't sure where the full cover details were.", "pass"],
@@ -870,9 +882,9 @@ window.PROJECTS = [
           <p class="cs-callout">"The website flows well from step to step. There's enough information to continue to the next step confidently." · Participant 1</p>`
       },
       {
-        title: "What we found",
+        title: "What I found",
         html: `
-          <p>The flow worked, but two problems stood out. We rated each one separately, then compared and agreed. Both came out as 3, major: high priority, fix soon.</p>
+          <p>The flow worked, but two problems stood out. My teammate and I rated each one separately, then compared and agreed. Both came out as 3, major: high priority, fix soon.</p>
           ${testTable([
             ["Cover details hard to find", "Task 2 · severity 3", "He wasn't sure where to find the full details for each type of cover. Every cover card now has a Learn more link, so the details are one click away.", "fixed"],
             ["AI helper hard to notice", "Task 3 · severity 3", "It looked like a plain outline button. The helper now has a name and a face, Diego, in a coloured button that sits in the same spot on every page.", "fixed"],
@@ -882,21 +894,19 @@ window.PROJECTS = [
       {
         title: "The redesign",
         html: `
-          ${fig("tu-listing-ba.webp", "Car listing, lo-fi before and hi-fi after: insurance sits right in the price panel", "wide")}
-          ${fig("tu-help-ba.webp", "What you need to know, before and after: Learn more on every cover card, and Diego in place of the plain AI button", "wide")}
+          ${fig("ci-listing-ba.webp", "Car listing, lo-fi before and hi-fi after: insurance sits right in the price panel", "wide")}
+          ${fig("ci-help-ba.webp", "What you need to know, before and after: Learn more on every cover card, and Diego in place of the plain AI button", "wide")}
           <p>The helper became Diego, the owl from my Three.js project, so it has a face people notice. The in-page Ask Diego button greys out while the chat is open, so it never shows twice.</p>
-          ${pair("tu-listing-phone.webp", "Car listing on mobile", "tu-diego-phone.webp", "On mobile, Diego's chat opens full screen", "phone")}
-          <p>Mobile wasn't part of the test, but I designed a mobile version of every screen too.</p>
-          ${fig("tu-compare.webp", "How my hi-fi design compares with the current the dealer website", "wide")}`
+          ${pair("ci-listing-phone.webp", "Car listing on mobile", "ci-diego-phone.webp", "On mobile, Diego's chat opens full screen", "phone")}
+          <p>Mobile wasn't part of the test, but I designed a mobile version of every screen too.</p>`
       },
       {
-        title: "What I'd do differently",
+        title: "Style guide and UI kit",
         html: `
-          <ul>
-            <li><b>Share the prototype from Present view.</b> Our participant's first link opened the editor and didn't work.</li>
-            <li><b>Send a short setup email first,</b> with the link and what to expect, so the session starts on time.</li>
-            <li><b>Test with more people.</b> One or two sessions are a starting point, not proof, and I'd retest the fixes to check they work.</li>
-          </ul>`
+          <p>Everything in the hi-fi design comes from one UI kit: colours, type scale, icons, buttons, forms, cover and quote cards, Diego's chat pieces, the header and footer, and shadows, each shown for computer and phone.</p>
+          ${fig("ci-kit-standard.webp", "The UI kit, laid out as a reference sheet", "wide")}
+          <p>I also laid the same kit out as a garage, with colours on the paint shelf, fonts on the book shelf, icons on the pegboard and page parts on the racks. It's the same system, just more fun to browse, and Diego gets employee of the month.</p>
+          ${fig("ci-kit-garage.webp", "The same UI kit as a garage, click to see it full size", "wide")}`
       }
     ]
   }

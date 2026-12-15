@@ -1077,6 +1077,45 @@
       margin: 28px 0;
     }
 
+    /* interview themes: numbered cards with the quote under each */
+    .cs-body ol.cs-themes {
+      list-style: none;
+      padding: 0;
+      margin: 24px 0;
+      counter-reset: theme;
+      display: grid;
+      gap: 12px;
+    }
+
+    .cs-themes li {
+      counter-increment: theme;
+      margin: 0;
+      padding: 16px 18px 16px 56px;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .cs-themes li::before {
+      content: counter(theme, decimal-leading-zero);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      font-family: var(--display);
+      color: var(--aqua);
+    }
+
+    .cs-themes b {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .cs-themes q {
+      font-style: italic;
+      color: var(--text-soft);
+    }
+
     .cs-fig img {
       display: block;
       max-width: 100%;
@@ -3054,8 +3093,8 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/projects.js?v=19"></script>
-  <script defer src="js/ink.js?v=19"></script>
+  <script defer src="js/projects.js?v=20"></script>
+  <script defer src="js/ink.js?v=20"></script>
 
   <script>
   // waits for the deferred scripts above before running
@@ -3803,6 +3842,33 @@
         });
       });
 
+      // project stars: same spikes but a tight core, the glow drops off
+      // fast so there's no fuzzy halo round them
+      const crispTexture = canvasTexture(256, function (ctx, size) {
+        const half = size / 2;
+        const glow = ctx.createRadialGradient(half, half, 0, half, half, half);
+        glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+        glow.addColorStop(0.035, "rgba(255, 255, 255, 1)");
+        glow.addColorStop(0.08, "rgba(255, 255, 255, 0.25)");
+        glow.addColorStop(0.16, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.globalCompositeOperation = "lighter";
+        [0, Math.PI / 2].forEach(function (angle) {
+          ctx.save();
+          ctx.translate(half, half);
+          ctx.rotate(angle);
+          const spike = ctx.createLinearGradient(-half, 0, half, 0);
+          spike.addColorStop(0.1, "rgba(255, 255, 255, 0)");
+          spike.addColorStop(0.5, "rgba(255, 255, 255, 0.7)");
+          spike.addColorStop(0.9, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = spike;
+          ctx.fillRect(-half, -1, size, 2);
+          ctx.restore();
+        });
+      });
+
       // the haze around Matariki: lots of soft overlapping blobs so it looks
       // like a cloud rather than a perfect circle
       const hazeTexture = canvasTexture(512, function (ctx, size) {
@@ -3916,15 +3982,15 @@
 
       projectStars.forEach(function (project, i) {
         project.sky = byBrightness[i % byBrightness.length];
-        project.star = makeStar(0xeef6ff);
+        project.star = makeStar(0xeef6ff, crispTexture);
         project.star.userData = { kind: "project", index: i };
         projectGroup.add(project.star);
       });
 
-      // the soft blue haze the cluster sits in, so it blends like the real one
-      const projectHaze = makeStar(0x6f9dff, hazeTexture);
-      projectHaze.renderOrder = -1;
-      projectGroup.add(projectHaze);
+      // took the blue haze off here, looked blurry. still on Matariki up top
+      // const projectHaze = makeStar(0x6f9dff, hazeTexture);
+      // projectHaze.renderOrder = -1;
+      // projectGroup.add(projectHaze);
 
       // ~~~ Resize ~~~
       // fits the canvas to the window and places both star groups for the screen size
@@ -3981,10 +4047,6 @@
           project.star.scale.set(size, size, 1);
           project.star.baseSize = size;
         });
-        const hazeX = projectStars.reduce((sum, p) => sum + p.sky.x, 0) / projectStars.length;
-        const hazeY = projectStars.reduce((sum, p) => sum + p.sky.y, 0) / projectStars.length;
-        projectHaze.position.set(pCentreX + hazeX * pScale, pCentreY + hazeY * pScale, -2);
-        projectHaze.scale.set(pScale * 1.8, pScale * 1.35, 1);
       }
 
       resize();
@@ -4162,7 +4224,6 @@
           project.star.material.opacity = fade.projects * twinkle;
           project.star.scale.setScalar(project.star.baseSize * lit);
         });
-        projectHaze.material.opacity = fade.projects * (isMobile ? 0.26 : 0.38);
 
         // bring the hero text in once the warp is basically finished
         if (!textShown && (reduceMotion || seconds > 2.4)) {

@@ -8,9 +8,12 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 2026-12-16 | Project stars, no haze | Projects page, desktop | Took the blue haze off and tightened each star's glow, stars now sharp with fine spikes, no halos. | improved |  |
+| 2026-12-16 | Car insurance case study rename | Every page | No dealer name or teammate names left anywhere on the site, logos blurred on every image. | pass | ★ |
+| 2026-12-16 | Interview themes as text | Case study, phone | Swapped slide images for numbered theme cards with the quotes, easy to read at 390px. | improved |  |
 | 16 Dec 2026 | Phone screenshots in case studies | Desktop and phone | An earlier image size change squashed phone screens into a wide box. Phone frames now keep their own shape. | fixed |  |
 | 16 Dec 2026 | Demo clip on the Diego page | Desktop and phone | Didn't start on its own when opening the page. Setting muted in code lets it play, and it shows controls instead if motion is turned down. | fixed |  |
-| 16 Dec 2026 | the dealer case study | Desktop and phone | All 12 images load as you scroll, the phone versions load the smaller copies. | pass |  |
+| 16 Dec 2026 | Car insurance case study | Desktop and phone | All images load as you scroll, the phone versions load the smaller copies. | pass |  |
 | 16 Dec 2026 | First paint | Lighthouse, phone | Nothing showed for 5.6s while the scripts loaded. Loading them in the background brought it to 1.5s. | improved | ★ |
 | 16 Dec 2026 | Scrolling About on a slow phone | Phone, CPU slowed 4× | The colour change restyled the whole page on almost every scroll. Fewer steps roughly halved the work, and phones now get one quick fade instead. | improved | ★ |
 | 16 Dec 2026 | Accessibility, best practices, SEO | Lighthouse | Scored 100 in all three, on phone and desktop. | pass | ★ |
