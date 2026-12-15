@@ -291,12 +291,14 @@
 
     /* ~~~ Hero Section ~~~ */
     .hero {
-      --scene-h: clamp(250px, 36vw, 60vh); /* how tall the landscape is */
+      /* how tall the landscape is. 36.25vw keeps the drawing's shape so wide
+         screens don't crop the top (the dragon and Aoraki) */
+      --scene-h: clamp(250px, 36.25vw, 72vh);
       min-height: calc(100svh - 64px);
       display: flex;
       align-items: flex-start;
       padding-top: clamp(36px, 8vh, 96px);
-      padding-bottom: calc(var(--scene-h) * 0.58);
+      padding-bottom: calc(var(--scene-h) * 0.7); /* keeps the text above the peaks */
       overflow: hidden;
     }
 
@@ -1702,6 +1704,13 @@
       }
     }
 
+    /* tall tablets: a bigger landscape so there's no empty gap under the text */
+    @media (min-width: 601px) and (orientation: portrait) {
+      .hero {
+        --scene-h: clamp(250px, 58vw, 52vh);
+      }
+    }
+
     @media (max-width: 600px) {
       .skill-groups {
         grid-template-columns: minmax(0, 1fr);
@@ -2481,7 +2490,7 @@
       return `
         <li class="project drift" data-types="${project.types.join(" ")}">
           ${project.cover
-            ? `<img class="project-thumb" src="img/${project.cover}" alt="" loading="lazy">`
+            ? `<img class="project-thumb" src="img/${project.cover}" alt="" loading="lazy" decoding="async">`
             : `<div class="project-thumb project-thumb-empty">${project.tags[0]}</div>`}
           <div>
             <h3>${titleHTML}</h3>
@@ -2798,11 +2807,21 @@
 
     // adds "loaded" to the body, which fades the hero text in (see the CSS),
     // then types my name out one letter at a time and inks in the landscape
+    // wait for the fonts (or 1.5s max) so the name doesn't jump when Sora swaps in
+    const fontsReady = Promise.race([
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      new Promise(r => setTimeout(r, 1500))
+    ]);
+
     let typingStarted = false;
     function showHeroText() {
-      document.body.classList.add("loaded");
       if (typingStarted) return;
       typingStarted = true;
+      fontsReady.then(startHero);
+    }
+
+    function startHero() {
+      document.body.classList.add("loaded");
       if (window.inkLandscape) window.inkLandscape();
 
       const nameEl = document.getElementById("typedName");

@@ -13,7 +13,7 @@
 // size can be "wide", or a frame: "phone" puts it in a phone, "browser" in a
 // browser window. frames make screenshots from different places look like one set
 function fig(src, caption, size) {
-  const img = `<img src="img/${src}" alt="${caption}" loading="lazy">`;
+  const img = `<img src="img/${src}" alt="${caption}" loading="lazy" decoding="async">`;
   const framed = size === "browser"
     ? `<div class="frame-browser"><span class="frame-dots"><i></i><i></i><i></i></span>${img}</div>`
     : size === "phone" ? `<div class="frame-phone">${img}</div>` : img;
