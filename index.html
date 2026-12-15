@@ -26,7 +26,7 @@
       --text-soft: #cfcabe;
       --grey: #a29d92;
       --line: rgba(235, 230, 218, 0.12);
-      --night: #1d1c19;   /* the background, the drawings use it too so keep them matching */
+      --night: #151412;   /* the background, the drawings use it too so keep them matching */
       --ink-line: #ebe6da; /* line colour for the drawings */
       --trail: #ffd98a;   /* gold, for the dragon fire */
       --mint: #7fe3d4;    /* main buttons */
@@ -126,6 +126,7 @@
       max-width: 62ch;
       margin: 14px 0 0;
       color: var(--grey);
+      font-size: clamp(16px, 1.2vw, 18px);
     }
 
     /* ~~~ Star Background ~~~ */
@@ -182,7 +183,7 @@
       z-index: 2;
       pointer-events: none;
       background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .9 0 0 0 0 .85 1.4 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.09'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .9 0 0 0 0 .85 1.4 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.06'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
         radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
       /* the cloudy layer is stretched to the screen instead of tiled, tiling left seams */
@@ -589,6 +590,7 @@
     .about p {
       margin: 0 0 16px;
       color: var(--text-soft);
+      font-size: clamp(16px, 1.2vw, 18px);
     }
 
     .about h3 {
@@ -645,7 +647,7 @@
 
     .timeline span {
       color: var(--grey);
-      font-size: 15px;
+      font-size: 16px;
     }
 
     /* ~~~ Skills Section ~~~ */
@@ -779,6 +781,34 @@
       margin-top: 18px;
       color: var(--grey);
       font-size: 15px;
+    }
+
+    /* the short sign off at the bottom of home */
+    .hello-strip {
+      padding-top: 8px;
+      padding-bottom: clamp(56px, 7vw, 96px);
+      text-align: center;
+    }
+
+    .hello-strip h2 {
+      margin: 0 0 22px;
+      font-size: clamp(24px, 3.2vw, 36px);
+    }
+
+    .hello-strip .buttons {
+      justify-content: center;
+    }
+
+    /* home vistas are short breathers, not whole screens */
+    #homeView .vista svg {
+      height: clamp(170px, 19vw, 300px);
+    }
+
+    /* the About teaser sits over the bottom of the valley */
+    #homeView .about-teaser {
+      margin-top: clamp(-90px, -5vw, -30px);
+      padding-top: 0;
+      z-index: 2;
     }
 
     /* card titles link to their case study */
@@ -959,7 +989,7 @@
     .cs-body p,
     .cs-body li {
       max-width: 68ch;
-      color: var(--text-soft);
+      color: var(--text-soft);      font-size: clamp(16px, 1.15vw, 17.5px);
     }
 
     .cs-body ul,
@@ -1559,7 +1589,7 @@
     .project-thumb-empty {
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.2), transparent 60%), #1d1c19;
+      background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.2), transparent 60%), #151412;
       color: var(--aqua);
       font-family: var(--display);
       font-size: 26px;
@@ -1712,6 +1742,36 @@
     }
 
     @media (max-width: 600px) {
+      /* shorter sky on phones so the Projects title is on the first screen */
+      .view .sky-band {
+        height: 36vh;
+        min-height: 260px;
+      }
+
+      /* filters scroll sideways instead of wrapping onto two lines */
+      .filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        max-width: 100%;
+        scrollbar-width: none;
+      }
+
+      .filters::-webkit-scrollbar {
+        display: none;
+      }
+
+      .filters button {
+        flex: none;
+        padding: 0 14px;
+      }
+
+      /* logos in two columns so Skills isn't one long list */
+      .stack-groups ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 12px;
+      }
+
       .skill-groups {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -1798,10 +1858,10 @@
       opacity: 0.6; /* quieter, so the words lead and the sketch sits behind them */
     }
 
-    .sprint-guide { fill: none; stroke: var(--ink-line); stroke-width: 1; stroke-dasharray: 0.01 5; stroke-linecap: round; stroke-opacity: 0.3; }
+    .sprint-guide { fill: none; stroke: var(--ink-line); stroke-width: 1; stroke-dasharray: 2 5; stroke-linecap: round; stroke-opacity: 0.4; } /* the whole coil shows faintly from the start */
     .sprint-hatch { fill: none; stroke: var(--ink-line); stroke-width: 0.6; stroke-opacity: 0.35; }
     .sprint-trace { fill: none; stroke: var(--ink-line); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1 1.01; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s cubic-bezier(0.25, 0.1, 0.25, 1); }
-    .sprint-stop { opacity: 0.25; transition: opacity 0.8s ease; }
+    .sprint-stop { opacity: 0.45; transition: opacity 0.8s ease; }
     .sprint-stop.on { opacity: 1; }
     .sprint-ring { fill: var(--night); stroke: var(--ink-line); stroke-width: 1.1; transition: stroke 0.6s ease; }
     .sprint-stop.on .sprint-ring { stroke-width: 1.4; }
@@ -1942,6 +2002,59 @@
       outline-offset: 5px;
     }
 
+    /* case study images: a calm max size, toned down a touch so white
+       diagrams don't glare on the dark page. click one to see it full size */
+    .cs-fig:not(.phone) img {
+      width: auto;
+      max-width: min(100%, 760px);
+      max-height: 520px;
+      cursor: zoom-in;
+      filter: brightness(0.86);
+      transition: filter 0.3s ease;
+    }
+
+    .cs-fig:not(.phone) img:hover {
+      filter: none;
+    }
+
+    .cs-fig.wide img,
+    .cs-pair .cs-fig img,
+    .cs-trio .cs-fig img {
+      max-width: 100%;
+    }
+
+    .cs-pair .cs-fig img,
+    .cs-trio .cs-fig img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+    }
+
+    /* full size image viewer */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 4vw, 56px);
+      background: rgba(10, 10, 9, 0.9);
+      cursor: zoom-out;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 4px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+
     .cs-section + .cs-section::before {
       content: "";
       display: block;
@@ -2024,6 +2137,21 @@
     .drawn .ink {
       stroke-dashoffset: 0;
       opacity: 1;
+    }
+
+    /* thin detail fades in instead of drawing, way less work per frame */
+    .ink.ink-soft {
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+      transition: opacity 1.2s ease calc(var(--at) + var(--dur) * 0.4);
+    }
+
+    /* seen it already this visit, so it just shows */
+    .no-draw .ink,
+    .no-draw .ink-dots,
+    .no-draw .ink-glow,
+    .no-draw .ink-label {
+      transition: none !important;
     }
 
     .drawn .ink-dots,
@@ -2213,18 +2341,15 @@
     <!-- below is an ink vista, it fades in between sections. js/ink.js draws it -->
     <div class="vista" aria-hidden="true"><svg data-vista="coast"></svg></div>
 
-    <section class="section contact" id="say-hello">
+    <!-- short sign off, the full contact details are on the Contact page -->
+    <section class="section hello-strip" id="say-hello">
       <div class="container">
         <div class="flourish" aria-hidden="true"></div>
-        <h2>Let's talk</h2>
-        <p class="intro-text">Looking for developer, UX/UI and business analyst roles and internships. Happy to chat any time.</p>
+        <h2>Got a role or a project in mind?</h2>
         <div class="buttons">
-          <a class="btn btn-main" href="mailto:hello@example.com">Email me</a>
+          <a class="btn btn-main" href="#contact">Get in touch &rarr;</a>
           <a class="btn btn-second" href="https://www.linkedin.com/in/arleia-hebberd-a33014194/">LinkedIn</a>
-          <a class="btn btn-second" href="https://github.com/Arl-Heb">GitHub</a>
         </div>
-        <!-- TODO: swap in my real email here and in the button above -->
-        <span class="email-text">hello@example.com</span>
       </div>
     </section>
     </div>
@@ -2440,8 +2565,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=3"></script>
-  <script src="js/ink.js?v=3"></script>
+  <script src="js/projects.js?v=4"></script>
+  <script src="js/ink.js?v=4"></script>
 
   <script>
   {
@@ -2679,6 +2804,28 @@
     // Case Study Pages
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+    // ~~~ Image viewer ~~~
+    // click a case study image to see it full size. click or Esc closes it
+    document.addEventListener("click", function (e) {
+      const img = e.target.closest(".cs-fig:not(.phone) img");
+      if (!img) return;
+      const box = document.createElement("div");
+      box.className = "lightbox";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-label", img.alt || "Image");
+      box.innerHTML = `<img src="${img.src}" alt="${img.alt}">`;
+      document.body.appendChild(box);
+      requestAnimationFrame(() => box.classList.add("open"));
+      const close = () => {
+        box.classList.remove("open");
+        setTimeout(() => box.remove(), 250);
+        document.removeEventListener("keydown", onKey);
+      };
+      const onKey = ev => { if (ev.key === "Escape") close(); };
+      box.addEventListener("click", close);
+      document.addEventListener("keydown", onKey);
+    });
+
     // each case study is at #slug (eg #clash-hub). hash pages so the stars
     // keep running instead of restarting on every click
     const homeView = document.getElementById("homeView");
@@ -2870,7 +3017,7 @@
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // the page goes from night to a stormy slate near the bottom
 
-    const night = { night: "#1d1c19", inkLine: "#ebe6da", trail: "#ffd98a", text: "#efebe2", textSoft: "#cfcabe", grey: "#a29d92", aqua: "#7fe3d4" };
+    const night = { night: "#151412", inkLine: "#ebe6da", trail: "#ffd98a", text: "#efebe2", textSoft: "#cfcabe", grey: "#a29d92", aqua: "#7fe3d4" };
     // text stays light the whole way so it doesn't feel like a jump
     const storm = { night: "#3d474f", inkLine: "#e9eef1", trail: "#ffd98a", text: "#f3f5f6", textSoft: "#d6dde1", grey: "#b3bdc4", aqua: "#86ece0" };
 
@@ -3198,9 +3345,10 @@
         haze.scale.set(mScale * 1.25, mScale * 1.0, 1);
 
         // project stars: across the sky band at the top of the Work page
-        const pCentreY = halfHeight * (isMobile ? 0.5 : 0.52);
+        // phones have a shorter sky band, so the stars sit higher and flatter
+        const pCentreY = halfHeight * (isMobile ? 0.62 : 0.52);
         const pScaleX = halfWidth * (isMobile ? 0.8 : 0.62);
-        const pScaleY = halfHeight * 0.26;
+        const pScaleY = halfHeight * (isMobile ? 0.18 : 0.26);
 
         projectStars.forEach(function (project) {
           const [x, y] = project.layout;
@@ -3404,9 +3552,14 @@
         renderer.render(scene, camera);
       }
 
+      // on About, Contact and case studies the stars are faded right back,
+      // so only draw every third frame there. keeps scrolling smooth on phones
+      let frameCount = 0;
       function animate(time) {
         if (!isRunning) return;
-        drawFrame(time);
+        frameCount++;
+        const quietPage = currentView !== "home" && currentView !== "projects" && time - startTime > 6000;
+        if (!quietPage || frameCount % 3 === 0) drawFrame(time);
         if (!reduceMotion) requestAnimationFrame(animate);
       }
 

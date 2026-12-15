@@ -581,7 +581,7 @@ window.PROJECTS = [
     info: "Console app · C++",
     summary: "A 2,800-line C++ app for managing students, teachers, courses and grades, with admin and teacher logins, masked password entry and student reports. Planned with UML first and built around object-oriented design.",
     tags: ["C++", "OOP", "UML", "Reports"],
-    cover: "",
+    cover: "cpp-ink.svg",
     facts: [
       ["My role", "Solo: analysis, UML design, build and review"],
       ["Stack", "C++"],
@@ -619,7 +619,7 @@ window.PROJECTS = [
     info: "UX research · car buying",
     summary: "Planned and ran moderated usability tests on a car-buying experience with a research partner, taking turns facilitating and note-taking, then turned the findings into recommendations.",
     tags: ["Usability testing", "Research synthesis", "Presenting"],
-    cover: "",
+    cover: "turners-ink.svg",
     facts: [],
     links: [],
     sections: []

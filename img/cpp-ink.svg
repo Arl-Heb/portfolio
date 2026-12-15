@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <!-- cover for the C++ student system: a console window and the UML behind it -->
+  <rect width="800" height="500" fill="#151412"/>
+  <g fill="none" stroke="#ebe6da" stroke-linecap="round" stroke-linejoin="round">
+    <!-- console window -->
+    <path d="M90 120 Q88 112 98 111 L440 109 Q450 110 450 120 L452 392 Q451 402 441 401 L99 403 Q89 402 90 392 Z" stroke-width="2"/>
+    <path d="M91 146 L450 144" stroke-width="1.4" stroke-opacity=".7"/>
+    <circle cx="112" cy="128" r="5" stroke-width="1.3" stroke-opacity=".7"/>
+    <circle cx="130" cy="128" r="5" stroke-width="1.3" stroke-opacity=".7"/>
+    <circle cx="148" cy="128" r="5" stroke-width="1.3" stroke-opacity=".7"/>
+    <path d="M118 180 l12 9 l-12 9" stroke="#7fe3d4" stroke-width="2.2"/>
+    <path d="M144 189 h150" stroke-width="2" stroke-dasharray="1 9" stroke-opacity=".9"/>
+    <path d="M118 226 h220 M118 252 h170 M118 278 h240 M118 304 h120" stroke-width="1.6" stroke-opacity=".55"/>
+    <path d="M118 340 l12 9 l-12 9" stroke="#7fe3d4" stroke-width="2.2"/>
+    <path d="M144 360 h16" stroke="#7fe3d4" stroke-width="2.4"/>
+    <!-- UML: Person with Student and Teacher under it -->
+    <path d="M530 92 h150 v92 h-150 z M530 120 h150" stroke-width="1.8"/>
+    <path d="M546 142 h80 M546 162 h100" stroke-width="1.2" stroke-opacity=".5"/>
+    <path d="M500 300 h120 v80 h-120 z M500 326 h120" stroke-width="1.6"/>
+    <path d="M640 300 h120 v80 h-120 z M640 326 h120" stroke-width="1.6"/>
+    <path d="M514 346 h70 M514 362 h50 M654 346 h80 M654 362 h56" stroke-width="1.2" stroke-opacity=".5"/>
+    <path d="M560 300 V246 H700 V300 M605 246 V198" stroke-width="1.4" stroke-opacity=".8"/>
+    <path d="M594 198 L605 186 L616 198 Z" stroke-width="1.6"/>
+  </g>
+  <text x="605" y="111" fill="#ebe6da" font-family="Inter, Arial, sans-serif" font-size="15" letter-spacing="3" text-anchor="middle">PERSON</text>
+  <text x="560" y="319" fill="#ebe6da" fill-opacity=".8" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle">STUDENT</text>
+  <text x="700" y="319" fill="#ebe6da" fill-opacity=".8" font-family="Inter, Arial, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle">TEACHER</text>
+  <text x="440" y="460" fill="#7fe3d4" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600" text-anchor="middle" letter-spacing="2">C++</text>
+</svg>
