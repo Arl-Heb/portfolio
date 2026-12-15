@@ -8,6 +8,8 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 2026-12-16 | Place names on wide screens | 2352px, 1440px and 390px wide | Takapō's name was cropped off on a very wide screen. Names now move just inside the visible part of each drawing, all 5 names showing at every width. | fixed | ★ |
+| 2026-12-16 | Drawing speed | Home, Projects, About, Contact | Drawings further down the page ink in about 30% faster and start sooner as you scroll. The hero keeps its pace to match the star warp. | improved |  |
 | 2026-12-16 | Star cursor on the header | Desktop, Chrome | Header shows a small star cursor and the links a bigger glowing one. Off on touch screens, falls back to the normal cursor if the image can't load. | pass |  |
 | 2026-12-16 | Op Shop Guide case study | Desktop and phone | Added the data, design decisions, blog and build story, with a category bar chart and an opening hours chart. Checked every claim against the project's code and commits. | pass |  |
 | 2026-12-16 | Page changes | Every page, desktop and phone | New pages appeared at the old scroll spot then glided to the top. Now they start at the top and fade up in. | fixed | ★ |
