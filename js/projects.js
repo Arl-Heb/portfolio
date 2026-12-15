@@ -9,21 +9,28 @@
   home page.
 */
 
+// what I'm up to right now. shows on the home page and About, change it here
+const NOW = "Finishing my Bachelor of IT and my UX and business analysis diploma at Mission Ready, volunteering as a TechMate Digital Coach, and open to developer, UX/UI and BA roles.";
+
 // small helpers so the case studies below stay readable
 // images over 1000px wide also have an 800px copy in img/sm for phones.
 // the number is the full size image's width, so the browser can pick
 const BIG_IMAGES = {
   "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616, "cr-mindmap.webp": 1547,
   "cr-screens.webp": 2400, "cr-styleguide.webp": 1104, "cr-survey.webp": 1703,
-  "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245, "diego.webp": 2000,
-  "eco-final.webp": 1432, "eco-moodboard.webp": 1600, "eco-persona.webp": 1536,
-  "eco-sitemap.webp": 1571, "eco-sketch.webp": 1195, "eco-work.webp": 1021,
-  "fixit-issue-desk.webp": 2000, "fixit-welcome-desk.webp": 2000, "fx-before-after.webp": 1600,
-  "fx-mainflow.webp": 2000, "fx-split.webp": 1440, "fx-started.webp": 1248,
-  "fx-states.webp": 2400, "nz-employees.webp": 1191, "nz-erd.webp": 1287,
-  "nz-sitemap.webp": 1507, "nz-styleguide.webp": 1110, "nz-trello.webp": 1480,
-  "opshop.webp": 2000, "pf-hero.webp": 1600, "pf-storm.webp": 1600,
-  "pf-taranaki.webp": 1600, "tm.webp": 2000
+  "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245, "diego-clip-poster.webp": 1280,
+  "diego.webp": 2000, "eco-final.webp": 1432, "eco-moodboard.webp": 1600,
+  "eco-persona.webp": 1536, "eco-sitemap.webp": 1571, "eco-sketch.webp": 1195,
+  "eco-work.webp": 1021, "fixit-issue-desk.webp": 2000, "fixit-welcome-desk.webp": 2000,
+  "fx-before-after.webp": 1600, "fx-mainflow.webp": 2000, "fx-split.webp": 1440,
+  "fx-started.webp": 1248, "fx-states.webp": 2400, "nz-employees.webp": 1191,
+  "nz-erd.webp": 1287, "nz-sitemap.webp": 1507, "nz-styleguide.webp": 1110,
+  "nz-trello.webp": 1480, "opshop.webp": 2000, "pf-hero.webp": 1600,
+  "pf-storm.webp": 1600, "pf-taranaki.webp": 1600, "tm.webp": 2000,
+  "tu-brief.webp": 1400, "tu-compare.webp": 1600, "tu-cover.webp": 1067,
+  "tu-flow.webp": 2000, "tu-help-ba.webp": 2000, "tu-hmw.webp": 1400,
+  "tu-journey.webp": 1400, "tu-listing-ba.webp": 2000, "tu-problem.webp": 1400,
+  "tu-themes.webp": 1400
 };
 
 function imgSet(name, sizes) {
@@ -118,6 +125,35 @@ function loadTestLog(box) {
       // eg opened as a file on my laptop, where fetch isn't allowed
       box.innerHTML = `<p><a href="${TEST_LOG_URL}">See the full testing log on GitHub &rarr;</a></p>`;
     });
+}
+
+// a SUS score drawn as a half dial in the site's ink style. 68 is the
+// average score, so that gets a small tick for comparison
+function susGauge(score, label) {
+  const angle = Math.PI * (1 - score / 100);
+  const x = (100 + Math.cos(angle) * 80).toFixed(1);
+  const y = (100 - Math.sin(angle) * 80).toFixed(1);
+  const avg = Math.PI * (1 - 0.68);
+  const ax = (100 + Math.cos(avg) * 72).toFixed(1), ay = (100 - Math.sin(avg) * 72).toFixed(1);
+  const bx = (100 + Math.cos(avg) * 90).toFixed(1), by = (100 - Math.sin(avg) * 90).toFixed(1);
+  return `<figure class="cs-gauge">
+    <svg viewBox="0 0 200 118" role="img" aria-label="SUS score ${score} out of 100, ${label}">
+      <path d="M20 100A80 80 0 0 1 180 100" class="gauge-track"/>
+      <path d="M20 100A80 80 0 0 1 ${x} ${y}" class="gauge-fill"/>
+      <path d="M${ax} ${ay}L${bx} ${by}" class="gauge-avg"/>
+      <text x="100" y="88" class="gauge-score">${score}</text>
+      <text x="100" y="108" class="gauge-label">out of 100</text>
+    </svg>
+    <figcaption><b>${label}</b> · the tick marks 68, the average SUS score</figcaption>
+  </figure>`;
+}
+
+// a short looping screen recording, muted so it can play on its own
+function clip(src, caption, poster) {
+  return `<figure class="cs-fig wide cs-clip">
+    <video src="img/${src}"${poster ? ` poster="img/${poster}"` : ""} autoplay muted loop playsinline preload="metadata"></video>
+    <figcaption>${caption}</figcaption>
+  </figure>`;
 }
 
 window.PROJECTS = [
@@ -320,6 +356,15 @@ window.PROJECTS = [
           <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
           <div class="test-log" data-src="testing.md"><p>Loading the testing log...</p></div>
           <p class="test-source">This table is built from <a href="${TEST_LOG_URL}">testing.md</a> in the repo, my running log of every test and fix.</p>`
+      },
+      {
+        title: "What I'd do differently",
+        html: `
+          <ul>
+            <li><b>Test on a real phone from day one.</b> Most of the smoothness work came after the site already felt laggy on mine. Checking early would have caught it sooner.</li>
+            <li><b>Settle the art direction before the detail.</b> I built and then dropped a few directions, like a full map and travellers walking down the page, before landing on the ink scenes.</li>
+            <li><b>Start the testing log at the beginning.</b> I pieced the early rows together from my commits. Logging as I go keeps it complete.</li>
+          </ul>`
       }
     ]
   },
@@ -716,7 +761,7 @@ window.PROJECTS = [
       {
         title: "How he's made",
         html: `
-          ${fig("diego.webp", "Diego in his cherry-tree scene", "browser")}
+          ${clip("diego-clip.mp4", "Diego turning on his branch, recorded from the live build", "diego-clip-poster.webp")}
           <p>Everything you see is plain shapes. Two stretched spheres for the body and head. Layered discs for the round owl face. Stacked spheres for eyes, with a tiny bright dot to make them glossy. Lots of small flattened balls wrapped around the body like scales on a pinecone for feathers.</p>
           <p>The trees further away get a lighter, hazier colour so they read as distant. Soft clouds drift, specks float in the air, and Diego gently bobs like he's breathing and blinks every so often, so he feels alive even when nobody's touching the screen.</p>`
       }
@@ -763,19 +808,96 @@ window.PROJECTS = [
   },
 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // the dealer - no page yet, card only
+  // the dealer car insurance
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "the client",
-    short: "Moderated usability testing on a car-buying experience.",
-    types: ["design"],
-    title: "the dealer usability testing",
-    info: "UX research · car buying",
-    summary: "Planned and ran moderated usability tests on a car-buying experience with a research partner, taking turns facilitating and note-taking, then turned the findings into recommendations.",
-    tags: ["Usability testing", "Research synthesis", "Presenting"],
-    cover: "the client-ink.svg",
-    facts: [],
+    tldr: { problem: "the dealer only sold car insurance in person at the car yards, often after a 20 to 40 minute wait for the one finance person.", role: "Researcher and designer, in a team of three for research and paired with a teammate for testing", did: "Interviewed a customer, mapped her journey, designed the online flow, ran a moderated usability test and fixed what it found.", result: "Every task completed with a SUS score of 95. Two major problems found and fixed in the hi-fi design." },
+    short: "Selling car insurance online, from a customer interview to usability tested hi-fi screens.",
+    types: ["design", "ba"],
+    title: "the dealer car insurance",
+    info: "UX research and design · usability testing",
+    summary: "the dealer couldn't sell car insurance online, so buyers had to sort it out at the car yard. With my group I researched why that hurts, then designed an online flow from car listing to covered, tested it with a real user, and fixed the problems the test found.",
+    tags: ["Interviews", "Journey mapping", "Usability testing", "SUS", "Figma"],
+    cover: "tu-cover.webp",
+    facts: [
+      ["My role", "Research with my group, my own wireframes and hi-fi, test facilitator and note taker"],
+      ["Team", "Research with a teammate and a teammate, testing with CK"],
+      ["Methods", "Customer interview, journey map, persona, HMW, moderated usability testing, SEQ, SUS, severity ratings"],
+      ["Context", "Mission Ready, Missions 2 to 4"]
+    ],
     links: [],
-    sections: []
+    sections: [
+      {
+        title: "The brief",
+        html: `
+          ${fig("tu-brief.webp", "From our findings presentation: the brief in three numbers", "wide")}
+          <p>the dealer couldn't sell car insurance online. Every policy was sold in person at a car yard, and buyers could wait 20 to 40 minutes to see the one finance person at each branch. Our job was to understand the problem from both sides, the customer's and the business's, before designing anything.</p>`
+      },
+      {
+        title: "What we heard",
+        html: `
+          <p>We interviewed a customer who had just bought a car from the dealer, then pulled the interview apart as a group. Five themes kept coming up.</p>
+          ${fig("tu-themes.webp", "Five themes from the interview, each backed by a quote and timestamp", "wide")}
+          <p class="cs-callout">"I literally hadn't even thought about insuring the car."</p>
+          <p>Her journey map showed the low point clearly. Everything went well until the moment of buying, when insurance was offered on the spot, she felt pressured, and she had to come back to the branch to finish.</p>
+          ${fig("tu-journey.webp", "Current state journey map: it dips at the point of buying", "wide")}`
+      },
+      {
+        title: "Defining the problem",
+        html: `
+          ${pair("tu-problem.webp", "Problem statement", "tu-hmw.webp", "How might we questions and jobs to be done")}
+          <p>Car buyers struggle to understand and compare insurance before they commit. That gave us three questions to design for: how might we help buyers think about insurance before they reach the yard, compare policies without reading long documents, and decide in their own time?</p>`
+      },
+      {
+        title: "Designing the flow",
+        html: `
+          ${fig("tu-flow.webp", "My lo-fi flow in Figma, from car listing to covered", "wide")}
+          <p>I designed the whole path in lo-fi: insurance starts on the car listing, then explains the types of cover, compares them, and walks through a step by step quote. For questions there's an AI helper with ready-made answers, and a way to talk to a real person by call back, email or a booked time.</p>
+          <p>I added extra screens beyond the main path so the prototype would feel real if someone wandered off it during testing.</p>`
+      },
+      {
+        title: "Testing it",
+        html: `
+          <p>A teammate and I each ran a session while the other took notes. Sessions were online on Teams: the participant shared their screen and thought out loud through four tasks, and we only stepped in if they were stuck. We measured task completion, ease of each task (SEQ, 1 to 7), overall usability (SUS, out of 100), and rated every problem on Jakob Nielsen's 0 to 4 severity scale.</p>
+          ${testTable([
+            ["Find insurance for a car", "Task 1", "Completed. Ease 5 to 6 out of 7, he had to look around first.", "pass"],
+            ["Compare the types of cover", "Task 2", "Completed. Ease 6 to 7 out of 7, but he wasn't sure where the full cover details were.", "pass"],
+            ["Get help with a question", "Task 3", "Completed. Didn't notice the AI helper at first, easy once he found it.", "pass"],
+            ["Get a quote and buy", "Task 4", "Completed. The step by step flow was clear, and he liked being able to email or save his quote.", "pass"]
+          ])}
+          ${susGauge(95, "Excellent")}
+          <p class="cs-callout">"The website flows well from step to step. There's enough information to continue to the next step confidently." · Participant 1</p>`
+      },
+      {
+        title: "What we found",
+        html: `
+          <p>The flow worked, but two problems stood out. We rated each one separately, then compared and agreed. Both came out as 3, major: high priority, fix soon.</p>
+          ${testTable([
+            ["Cover details hard to find", "Task 2 · severity 3", "He wasn't sure where to find the full details for each type of cover. Every cover card now has a Learn more link, so the details are one click away.", "fixed"],
+            ["AI helper hard to notice", "Task 3 · severity 3", "It looked like a plain outline button. The helper now has a name and a face, Diego, in a coloured button that sits in the same spot on every page.", "fixed"],
+            ["Step by step quote flow", "Task 4", "Clear and easy to follow, along with the email and save quote options. Kept as it was.", "pass"]
+          ])}`
+      },
+      {
+        title: "The redesign",
+        html: `
+          ${fig("tu-listing-ba.webp", "Car listing, lo-fi before and hi-fi after: insurance sits right in the price panel", "wide")}
+          ${fig("tu-help-ba.webp", "What you need to know, before and after: Learn more on every cover card, and Diego in place of the plain AI button", "wide")}
+          <p>The helper became Diego, the owl from my Three.js project, so it has a face people notice. The in-page Ask Diego button greys out while the chat is open, so it never shows twice.</p>
+          ${pair("tu-listing-phone.webp", "Car listing on mobile", "tu-diego-phone.webp", "On mobile, Diego's chat opens full screen", "phone")}
+          <p>Mobile wasn't part of the test, but I designed a mobile version of every screen too.</p>
+          ${fig("tu-compare.webp", "How my hi-fi design compares with the current the dealer website", "wide")}`
+      },
+      {
+        title: "What I'd do differently",
+        html: `
+          <ul>
+            <li><b>Share the prototype from Present view.</b> Our participant's first link opened the editor and didn't work.</li>
+            <li><b>Send a short setup email first,</b> with the link and what to expect, so the session starts on time.</li>
+            <li><b>Test with more people.</b> One or two sessions are a starting point, not proof, and I'd retest the fixes to check they work.</li>
+          </ul>`
+      }
+    ]
   }
 ];
