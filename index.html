@@ -1316,34 +1316,6 @@
       line-height: 1.45;
     }
 
-    /* names under the project stars, small spaced capitals like the map labels */
-    .star-labels {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0;
-    }
-
-    .star-labels span {
-      position: absolute;
-      left: 0;
-      top: 0;
-      color: var(--text-soft);
-      font-size: 10.5px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      opacity: 0.6;
-      transition: opacity 0.3s ease, color 0.3s ease;
-    }
-
-    .star-labels span.lit {
-      color: var(--aqua);
-      opacity: 1;
-    }
-
     /* ~~~ Work page sky band ~~~ */
     /* left see-through on purpose, the project stars sit in this space */
     .view .sky-band {
@@ -2505,7 +2477,7 @@
       <div class="sky-band">
         <!-- below is Taranaki Maunga under the project stars, js/ink.js draws it -->
         <svg class="sky-scene" data-vista="taranaki" aria-hidden="true"></svg>
-        <p><span class="on-wide">Each star is a project. Click one to fly in.</span><span class="on-narrow">Tap a star to open a project.</span></p>
+        <p><span class="on-wide">Each star is a project, placed like Matariki. Hover to see which, click to fly in.</span><span class="on-narrow">Tap a star to open a project.</span></p>
       </div>
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <!-- Project list                                  -->
@@ -2709,8 +2681,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=9"></script>
-  <script src="js/ink.js?v=9"></script>
+  <script src="js/projects.js?v=10"></script>
+  <script src="js/ink.js?v=10"></script>
 
   <script>
   {
@@ -3387,30 +3359,6 @@
         });
       });
 
-      // project stars: the same four point star as the rest of the site
-      // (icon, timeline, about page) with a soft glow round it
-      const inkStarTexture = canvasTexture(256, function (ctx, size) {
-        const half = size / 2;
-        const glow = ctx.createRadialGradient(half, half, 0, half, half, half);
-        glow.addColorStop(0, "rgba(255, 255, 255, 0.55)");
-        glow.addColorStop(0.18, "rgba(255, 255, 255, 0.16)");
-        glow.addColorStop(0.5, "rgba(255, 255, 255, 0.03)");
-        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, size, size);
-        const s = size * 0.3;
-        const k = s * 0.12;
-        ctx.translate(half, half);
-        ctx.beginPath();
-        ctx.moveTo(0, -s);
-        ctx.quadraticCurveTo(k, -k, s, 0);
-        ctx.quadraticCurveTo(k, k, 0, s);
-        ctx.quadraticCurveTo(-k, k, -s, 0);
-        ctx.quadraticCurveTo(-k, -k, 0, -s);
-        ctx.fillStyle = "#fff";
-        ctx.fill();
-      });
-
       // the haze around Matariki: lots of soft overlapping blobs so it looks
       // like a cloud rather than a perfect circle
       const hazeTexture = canvasTexture(512, function (ctx, size) {
@@ -3514,71 +3462,25 @@
       // ~~~ Project Stars (Projects page) ~~~
       // click a star, the camera flies to it and the case study opens
       const projectStars = projects.filter(p => p.sections.length);
-      // a loose arc sweeping over Taranaki, a little uneven like a real one
-      const projectLayout = [
-        [-0.88, -0.08], [-0.6, 0.34], [-0.3, 0.62], [0.03, 0.74],
-        [0.33, 0.6], [0.62, 0.3], [0.9, -0.04], [-0.12, 0.2], [0.2, 0.3]
-      ];
-      // only neighbours along the arc are joined, plus a star hanging below each side
-      const projectLinks = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [2, 7], [4, 8]];
+      // the nine project stars sit where Matariki's nine stars are, as seen
+      // from Aotearoa. brightest star for the first project, and so on down.
+      // no lines between them, same as Matariki above
+      const byBrightness = [...matariki].sort((a, b) => a.mag - b.mag);
 
       const projectGroup = new THREE.Group();
       scene.add(projectGroup);
 
       projectStars.forEach(function (project, i) {
-        project.star = makeStar(project.featured ? 0xfaf6ec : 0xe8e6e0, inkStarTexture);
+        project.sky = byBrightness[i % byBrightness.length];
+        project.star = makeStar(0xeef6ff);
         project.star.userData = { kind: "project", index: i };
-        project.layout = projectLayout[i % projectLayout.length];
         projectGroup.add(project.star);
       });
 
-      // ~~~ Star names ~~~
-      // a small label under each project star (desktop only), kept lined up
-      // with the star every frame so they move together with the mouse tilt
-      const labelLayer = document.createElement("div");
-      labelLayer.className = "star-labels";
-      labelLayer.setAttribute("aria-hidden", "true");
-      document.body.appendChild(labelLayer);
-      projectStars.forEach(function (project) {
-        project.label = document.createElement("span");
-        project.label.textContent = project.starName || project.title;
-        labelLayer.appendChild(project.label);
-      });
-      const labelPos = new THREE.Vector3();
-      let labelsShown = false;
-      function placeStarLabels() {
-        const show = fade.projects > 0.02 && window.innerWidth >= 760;
-        if (!show) {
-          if (labelsShown) { labelLayer.style.opacity = 0; labelsShown = false; }
-          return;
-        }
-        labelsShown = true;
-        labelLayer.style.opacity = fade.projects.toFixed(3);
-        const w = window.innerWidth / 2;
-        const h = window.innerHeight / 2;
-        projectStars.forEach(function (project) {
-          project.star.getWorldPosition(labelPos).project(camera);
-          const x = labelPos.x * w + w;
-          const y = -labelPos.y * h + h;
-          project.label.style.transform = "translate(" + x.toFixed(1) + "px, " + (y + 14).toFixed(1) + "px) translateX(-50%)";
-          project.label.classList.toggle("lit", hovered === project.star);
-        });
-      }
-
-      const projectLinePositions = new Float32Array(projectLinks.length * 6);
-      const projectLineGeometry = new THREE.BufferGeometry();
-      projectLineGeometry.setAttribute("position", new THREE.BufferAttribute(projectLinePositions, 3));
-      // dotted lines, like the constellation on the About page
-      const projectLineMaterial = new THREE.LineDashedMaterial({
-        color: 0xebe6da,
-        transparent: true,
-        opacity: 0,
-        dashSize: 0.25,
-        gapSize: 0.55,
-        blending: THREE.AdditiveBlending
-      });
-      const projectLines = new THREE.LineSegments(projectLineGeometry, projectLineMaterial);
-      projectGroup.add(projectLines);
+      // the soft blue haze the cluster sits in, so it blends like the real one
+      const projectHaze = makeStar(0x6f9dff, hazeTexture);
+      projectHaze.renderOrder = -1;
+      projectGroup.add(projectHaze);
 
       // ~~~ Resize ~~~
       // fits the canvas to the window and places both star groups for the screen size
@@ -3619,28 +3521,22 @@
         haze.position.set(mCentreX + midX * mScale, mCentreY + midY * mScale, -2);
         haze.scale.set(mScale * 1.25, mScale * 1.0, 1);
 
-        // project stars: across the sky band at the top of the Work page
-        // phones have a shorter sky band, so the stars sit higher and flatter
-        const pCentreY = halfHeight * (isMobile ? 0.62 : 0.52);
-        const pScaleX = halfWidth * (isMobile ? 0.8 : 0.62);
-        const pScaleY = halfHeight * (isMobile ? 0.18 : 0.26);
+        // project stars: the Matariki cluster up in the sky band. on desktop it
+        // sits over the left shoulder of the mountain, on phones in the middle
+        const pScale = isMobile ? halfWidth * 0.95 : Math.min(halfWidth * 0.6, halfHeight * 0.68);
+        const pCentreX = isMobile ? 0 : -halfWidth * 0.26;
+        const pCentreY = halfHeight * (isMobile ? 0.56 : 0.46);
 
         projectStars.forEach(function (project) {
-          const [x, y] = project.layout;
-          project.star.position.set(x * pScaleX, pCentreY + y * pScaleY, 0);
-          const size = unit * (project.featured ? 2 : 1.6);
+          project.star.position.set(pCentreX + project.sky.x * pScale, pCentreY + project.sky.y * pScale, 0);
+          const size = unit * (4.2 - project.sky.mag * 0.5);
           project.star.scale.set(size, size, 1);
           project.star.baseSize = size;
         });
-
-        projectLinks.forEach(function (link, i) {
-          for (let end = 0; end < 2; end++) {
-            const pos = projectStars[link[end]].star.position;
-            projectLinePositions.set([pos.x, pos.y, pos.z], i * 6 + end * 3);
-          }
-        });
-        projectLineGeometry.attributes.position.needsUpdate = true;
-        projectLines.computeLineDistances();
+        const hazeX = projectStars.reduce((sum, p) => sum + p.sky.x, 0) / projectStars.length;
+        const hazeY = projectStars.reduce((sum, p) => sum + p.sky.y, 0) / projectStars.length;
+        projectHaze.position.set(pCentreX + hazeX * pScale, pCentreY + hazeY * pScale, -2);
+        projectHaze.scale.set(pScale * 1.8, pScale * 1.35, 1);
       }
 
       resize();
@@ -3814,12 +3710,11 @@
 
         projectStars.forEach(function (project, i) {
           const lit = hovered === project.star ? 1.4 : 1;
-          const twinkle = 0.88 + Math.sin(seconds * 2 + i) * 0.12;
+          const twinkle = 0.85 + Math.sin(seconds * 1.7 + i * 1.3) * 0.15;
           project.star.material.opacity = fade.projects * twinkle;
           project.star.scale.setScalar(project.star.baseSize * lit);
         });
-        projectLineMaterial.opacity = fade.projects * 0.4;
-        placeStarLabels();
+        projectHaze.material.opacity = fade.projects * 0.38;
 
         // bring the hero text in once the warp is basically finished
         if (!textShown && (reduceMotion || seconds > 2.4)) {

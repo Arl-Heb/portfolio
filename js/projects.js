@@ -5,8 +5,8 @@
   new slug (that's its #address, letters and dashes only), and fill it in.
   Leave "sections" empty and it shows as a card with no case study page.
   "short" is the one line on the Projects page, "summary" is the intro on the
-  project's own page, "starName" is the short label under its star, and
-  featured: true puts it on the home page.
+  project's own page, and featured: true puts it on the
+  home page.
 */
 
 // small helpers so the case studies below stay readable
@@ -50,7 +50,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "clash-hub",
-    starName: "Clash Hub", // short name under its star on the Projects page
     tldr: { problem: "Players had to open the full game just to check stats, and in-game clan search barely filters.", role: "Lead UX/UI designer and developer", did: "Mapped purposes to features, A/B tested two wireframe sets, designed in Figma, built the app and a serverless API proxy.", result: "63% preferred the tested layout. A live app that works on any network with no API key exposed, after around 40 test cases." },
     featured: true,
     short: "Live Clash Royale stats on your phone, taken from A/B-tested wireframes to a deployed app.",
@@ -177,7 +176,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "this-site",
-    starName: "This site",
     tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "A hand-drawn feeling site with no image files for the art, hosted on GitHub Pages." },
     short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
     types: ["dev", "design"],
@@ -247,7 +245,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "trade-me-checker",
-    starName: "Trade Me checker",
     tldr: { problem: "Listings use real brand photos and hide \"generic\" in the title, and the seller stays legally covered.", role: "Solo: idea, design and build", did: "A rules engine that catches common tells for free, with an AI second opinion only when the rules are unsure.", result: "Working end to end, tested, rate limited and locked to localhost so it can never run up a surprise bill." },
     featured: true,
     short: "Spots scam and knockoff patterns in Trade Me listings, with AI only as a fallback.",
@@ -317,7 +314,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "fixit",
-    starName: "FixIt",
     tldr: { problem: "Council reports often miss the exact location, and the same issue can be reported 20 times.", role: "UX/UI and front end for the core flow, plus the repo and shared styles", did: "Merged three designs into one system, designed and built five screens, and logged every design-to-build change with a reason.", result: "Shipped and presented at Show and Tell, with a live map, address suggestions and 44 commits from me." },
     featured: true,
     short: "Report a street issue to the council in about two minutes.",
@@ -438,7 +434,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "ecoliving",
-    starName: "EcoLiving",
     tldr: { problem: "A sustainability consultancy's site was dated, hard to navigate and didn't explain its services.", role: "Research, strategy, design and build, with one partner", did: "Business and competitor analysis, personas, a sitemap and style guide, sketches tested with five people, then a coded site.", result: "A multi-page site built around what users said they needed: simple, credible, actionable." },
     short: "A sustainability consultancy site, from business strategy to a coded build.",
     types: ["design", "ba", "dev"],
@@ -499,7 +494,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "nzftc",
-    starName: "NZFTC HR system",
     tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and developer", did: "Ran four weekly sprints on Trello, spotted and fixed a tooling risk early, and worked on the WPF build.", result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets." },
     short: "An HR system for payroll, leave and training, run as Scrum Master.",
     types: ["dev", "ba"],
@@ -566,7 +560,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "op-shop-guide",
-    starName: "Op Shop Guide",
     tldr: { problem: "Finding op shops meant Reddit threads and typing every shop into a map, one by one.", role: "Solo: research, design and build", did: "An interactive map with search, category and day filters, and an \"Open today\" button built on a free-text hours parser.", result: "60 Christchurch op shops in one place, each one tap from directions." },
     short: "A searchable map of 60 Christchurch op shops, with 'Open today'.",
     types: ["dev", "design"],
@@ -621,7 +614,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "diego",
-    starName: "Diego",
     tldr: { problem: "I wanted a game character without needing 3D modelling software.", role: "Solo", did: "Built an owl entirely from basic Three.js shapes, with breathing, blinking and a hazy scene.", result: "A living 3D character, deployed on Vercel and headed for a game." },
     short: "A 3D owl built entirely from basic Three.js shapes.",
     types: ["dev", "design"],
@@ -652,7 +644,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "student-management",
-    starName: "C++ system",
     tldr: { problem: "A school needed to manage students, teachers, courses and grades with different access levels.", role: "Solo", did: "Analysed requirements, designed UML class diagrams, then built it in C++ around OOP.", result: "A 2,800-line working app with admin and teacher logins and student reports." },
     short: "A C++ student and grades system, designed in UML first.",
     types: ["dev"],
@@ -692,7 +683,6 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "the client",
-    starName: "the dealer",
     short: "Moderated usability testing on a car-buying experience.",
     types: ["design"],
     title: "the dealer usability testing",
