@@ -1,0 +1,164 @@
+// charts for the case studies, drawn in code instead of screenshots so
+// they stay sharp at any size and match the site. data comes from my
+// Figma files and test report
+
+// ~~~ Journey map ~~~
+// the emotion curve from my current state journey map. stages along the
+// top, a face for how she felt, and what happened at each stage under it
+function journeyChart(stages) {
+  const w = 900, top = 70, happy = 92, flat = 172;
+  const xs = stages.map((s, i) => 90 + i * 180);
+  const ys = stages.map(s => s.mood === "happy" ? happy : flat);
+
+  // smooth curve through the faces
+  let path = `M${xs[0]} ${ys[0]}`;
+  for (let i = 1; i < xs.length; i++) {
+    const mid = (xs[i - 1] + xs[i]) / 2;
+    path += ` C${mid} ${ys[i - 1]} ${mid} ${ys[i]} ${xs[i]} ${ys[i]}`;
+  }
+
+  const face = (x, y, mood) => `
+    <g transform="translate(${x} ${y})">
+      <circle r="17" class="jc-face ${mood}"/>
+      <circle cx="-6" cy="-4" r="1.8" class="jc-eye"/><circle cx="6" cy="-4" r="1.8" class="jc-eye"/>
+      ${mood === "happy"
+        ? `<path d="M-7 4 Q0 11 7 4" class="jc-mouth"/>`
+        : `<path d="M-7 6 H7" class="jc-mouth"/>`}
+    </g>`;
+
+  const svg = `<svg viewBox="0 0 ${w} 220" class="jc-svg" role="img" aria-label="Emotion curve: happy at awareness and consideration, drops at acquisition and service, back up at loyalty">
+    <defs><linearGradient id="jcLine" x1="0" x2="1">
+      <stop offset="0" stop-color="#7fe3d4"/><stop offset="0.5" stop-color="#ffd98a"/><stop offset="1" stop-color="#7fe3d4"/>
+    </linearGradient></defs>
+    ${xs.map(x => `<line x1="${x}" x2="${x}" y1="${top - 10}" y2="210" class="jc-grid"/>`).join("")}
+    <text x="8" y="${happy + 4}" class="jc-axis">Happy</text>
+    <text x="8" y="${flat + 4}" class="jc-axis">Unsure</text>
+    ${stages.map((s, i) => `<text x="${xs[i]}" y="30" text-anchor="middle" class="jc-stage">${s.name}</text>`).join("")}
+    <path d="${path}" class="jc-curve"/>
+    ${stages.map((s, i) => face(xs[i], ys[i], s.mood)).join("")}
+  </svg>`;
+
+  const notes = stages.map(s => `<div class="jc-note ${s.mood}"><b>${s.name}</b>${s.note}</div>`).join("");
+  return `<div class="cs-chart jc">${svg}<div class="jc-notes">${notes}</div></div>`;
+}
+
+// ~~~ Sitemap ~~~
+// information architecture as a tree. each page is [name, flags, children]
+// flags: "changed", "new", "stack" (many pages, same layout)
+// features (not pages) and shortcut links hang off a page too
+function iaChart(root, sections, legend) {
+  const page = (p, level) => {
+    const [name, flags, kids, extra] = p;
+    const cls = ["ia-node", "l" + level].concat((flags || "").split(" ").filter(Boolean)).join(" ");
+    const marker = (flags || "").includes("new") ? `<i class="ia-new" aria-label="new page"></i>` : "";
+    return `<li><span class="${cls}">${name}${marker}</span>${extra || ""}${kids && kids.length
+      ? `<ul>${kids.map(k => page(k, level + 1)).join("")}</ul>` : ""}</li>`;
+  };
+  const cols = sections.map(([name, kids]) => `<div class="ia-col">
+      <span class="ia-node l1">${name}</span>
+      <ul>${kids.map(k => page(k, 2)).join("")}</ul>
+    </div>`).join("");
+  return `<div class="cs-chart ia">
+    <div class="ia-root"><span class="ia-node l0">${root}</span><span class="ia-feature">Header and footer on every page</span></div>
+    <div class="ia-cols">${cols}</div>
+    <div class="chart-key">${legend}</div>
+  </div>`;
+}
+
+// little bits that hang off a page in the sitemap
+const iaFeature = text => `<span class="ia-feature">${text}</span>`;
+const iaShortcut = text => `<span class="ia-shortcut">${text}</span>`;
+
+// ~~~ User flow ~~~
+// drawn top to bottom so it fits the page and reads on a phone.
+// main path down the middle, side paths left and right
+function flowChart(nodes, links) {
+  const W = 760, colX = { L: 118, C: 380, R: 642 }, pitch = 84, top = 46;
+  const boxW = 212, boxH = 54, dW = 206, dH = 80;
+  const pos = {};
+  nodes.forEach(n => { pos[n.id] = { x: colX[n.col], y: top + n.row * pitch, n }; });
+  const H = top + Math.max(...nodes.map(n => n.row)) * pitch + 50;
+
+  // wrap text to lines that fit the shape
+  const wrap = (text, max) => {
+    const words = text.split(" "), lines = [];
+    let line = "";
+    words.forEach(w => {
+      if ((line + " " + w).trim().length > max) { lines.push(line); line = w; }
+      else line = (line + " " + w).trim();
+    });
+    lines.push(line);
+    return lines;
+  };
+  const label = (x, y, text, max, cls) => {
+    const lines = wrap(text, max);
+    return `<text x="${x}" y="${y - (lines.length - 1) * 8 + 4.5}" text-anchor="middle" class="${cls}">${lines.map((l, i) =>
+      `<tspan x="${x}" dy="${i ? 16 : 0}">${l}</tspan>`).join("")}</text>`;
+  };
+
+  // edge points of each shape
+  const half = n => n.type === "decision" ? { w: dW / 2, h: dH / 2 } : { w: boxW / 2, h: (n.type === "end" ? 44 : boxH) / 2 };
+  const side = (id, s) => {
+    const p = pos[id], h = half(p.n);
+    return s === "top" ? [p.x, p.y - h.h] : s === "bottom" ? [p.x, p.y + h.h]
+      : s === "left" ? [p.x - h.w, p.y] : [p.x + h.w, p.y];
+  };
+
+  const shapes = nodes.map(n => {
+    const { x, y } = pos[n.id];
+    if (n.type === "decision") {
+      return `<path d="M${x} ${y - dH / 2} L${x + dW / 2} ${y} L${x} ${y + dH / 2} L${x - dW / 2} ${y} Z" class="fc-decision"/>
+        ${label(x, y, n.text, 16, "fc-dtext")}`;
+    }
+    const h = n.type === "end" ? 44 : boxH;
+    return `<rect x="${x - boxW / 2}" y="${y - h / 2}" width="${boxW}" height="${h}" rx="${n.type === "end" ? h / 2 : 10}" class="fc-${n.type}"/>
+      ${label(x, y, n.text, 27, n.type === "end" ? "fc-etext" : "fc-text")}`;
+  }).join("");
+
+  // each link: [from, fromSide, to, toSide, label, via] via = extra corner points
+  const arrows = links.map(([a, as, b, bs, text, via]) => {
+    const p1 = side(a, as), p2 = side(b, bs);
+    let pts = [p1].concat(via || []);
+    // square corners: go across then down, or down then across
+    if (!via) {
+      if (p1[0] !== p2[0] && p1[1] !== p2[1]) {
+        pts.push(as === "top" || as === "bottom" ? [p1[0], p2[1]] : [p2[0], p1[1]]);
+      }
+    }
+    pts.push(p2);
+    const d = "M" + pts.map(p => p.join(" ")).join(" L");
+    let tag = "";
+    if (text) {
+      const [lx, ly] = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+      // short drops get the label beside the line, sideways links get a pill
+      tag = pts[0][0] === pts[1][0]
+        ? `<g class="fc-tag"><text x="${lx + 9}" y="${ly + 4}">${text}</text></g>`
+        : `<g class="fc-tag"><rect x="${lx - 17}" y="${ly - 10}" width="34" height="20" rx="10"/><text x="${lx}" y="${ly + 4}" text-anchor="middle">${text}</text></g>`;
+    }
+    return `<path d="${d}" class="fc-line" marker-end="url(#fcArrow)"/>${tag}`;
+  }).join("");
+
+  return `<div class="cs-chart fc"><p class="fc-hint">Swipe sideways to see every path →</p><div class="fc-scroll"><svg viewBox="0 0 ${W} ${H}" class="fc-svg" role="img" aria-label="User flow for buying car insurance from a car listing">
+    <defs><marker id="fcArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="fc-head"/></marker></defs>
+    ${arrows}${shapes}
+  </svg></div>
+  <div class="chart-key"><span><i class="k-end"></i>Start or end</span><span><i class="k-action"></i>Action the user takes</span><span><i class="k-decision"></i>Decision</span><span><i class="k-arrow"></i>Direction of the journey</span></div>
+  </div>`;
+}
+
+// ~~~ Severity ~~~
+// Jakob Nielsen's 0 to 4 scale with each problem placed on it
+function severityChart(problems) {
+  const scale = ["Not a problem", "Cosmetic", "Minor", "Major", "Catastrophe"];
+  return `<div class="cs-chart sev">
+    ${problems.map(([name, score]) => `<div class="sev-row">
+      <span class="sev-name">${name}</span>
+      <div class="sev-track" role="img" aria-label="${name}: severity ${score} of 4, ${scale[score]}">
+        ${scale.map((s, i) => `<span class="sev-step${i <= score ? " on" : ""}${i === score ? " hit" : ""}" style="--i:${i}"></span>`).join("")}
+      </div>
+      <b class="sev-score">${score} · ${scale[score]}</b>
+    </div>`).join("")}
+    <div class="sev-row sev-foot"><span></span><div class="sev-scale">${scale.map((s, i) => `<span>${i} ${s}</span>`).join("")}</div><b class="sev-score" aria-hidden="true"></b></div>
+  </div>`;
+}

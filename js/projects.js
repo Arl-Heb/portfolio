@@ -16,9 +16,9 @@ const NOW = "Finishing my Bachelor of IT and my UX and business analysis diploma
 // images over 1000px wide also have an 800px copy in img/sm for phones.
 // the number is the full size image's width, so the browser can pick
 const BIG_IMAGES = {
-  "ci-cover.webp": 1067, "ci-flow.webp": 2000, "ci-help-ba.webp": 2000,
-  "ci-journey.webp": 1390, "ci-kit-garage.webp": 2400, "ci-kit-standard.webp": 2400,
-  "ci-listing-ba.webp": 2000, "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616,
+  "ci-cover.webp": 1067, "ci-flow.webp": 3200, "ci-help-ba.webp": 2400,
+  "ci-kit-garage.webp": 2400, "ci-kit-standard.webp": 2400,
+  "ci-listing-ba.webp": 2400, "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616,
   "cr-mindmap.webp": 1547, "cr-screens.webp": 2400, "cr-styleguide.webp": 1104,
   "cr-survey.webp": 1703, "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245,
   "diego-clip-poster.webp": 1280, "diego.webp": 2000, "eco-final.webp": 1432,
@@ -848,7 +848,14 @@ window.PROJECTS = [
           </ol>
           <p>A staff member backed this up: customers who take a quote home often end up buying from a competitor instead.</p>
           <p>Her journey went smoothly until the moment of buying. Insurance was offered on the spot, she felt pressured, and she had to go back to the branch to finish.</p>
-          ${fig("ci-journey.webp", "Current state journey map: it dips at the point of buying", "wide")}`
+          ${journeyChart([
+            { name: "Awareness", mood: "happy", note: "Didn't know the dealer sold insurance until she was at the yard." },
+            { name: "Consideration", mood: "happy", note: "Choosing the car, feeling good about it." },
+            { name: "Acquisition", mood: "flat", note: "Only thought about insurance after choosing the car." },
+            { name: "Service", mood: "flat", note: "Had to go back in store to sign, not by phone, email or online." },
+            { name: "Loyalty", mood: "happy", note: "No reason or reward to stay, so the policy just rolls over." }
+          ])}
+          <p class="chart-cap">Her current state journey map, redrawn from our FigJam board. It dips at the point of buying.</p>`
       },
       {
         title: "Defining the problem",
@@ -862,9 +869,70 @@ window.PROJECTS = [
           </ul>`
       },
       {
-        title: "Designing the flow",
+        title: "Where insurance fits",
         html: `
-          ${fig("ci-flow.webp", "My lo-fi flow in Figma, from car listing to covered", "wide")}
+          <p>Before drawing screens I mapped the dealer's site to see where insurance should live. It already sat under Finance and Insurance, so I kept it there and changed two things: the car details page got an Insure this car button that jumps straight to car insurance, and car insurance got two new pages under it.</p>
+          ${iaChart("Home", [
+            ["Find a Car", [["Car search results", "", [["Car details page", "changed stack", null, iaFeature("AI helper") + iaShortcut("Insure this car button, jumps to Car insurance")]]]]],
+            ["How to Buy", [["Ways to buy"], ["Book a test drive"], ["How to pay"], ["FAQs about buying"], ["Live online auctions"], ["Website tools"]]],
+            ["Sell your Car", [["Ways to sell"], ["Book an appraisal"], ["FAQs about selling"]]],
+            ["Finance & Insurance", [["Finance information"], ["Finance FAQs"], ["Apply online for finance"], ["Apply online for business finance"],
+              ["Car insurance", "changed", [["Compare cover", "new"], ["Get a quote", "new"]], iaFeature("AI helper, then Talk to a person")]]],
+            ["Mobile Servicing", [["About mobile servicing"]]],
+            ["Auctions", [["All car auctions"], ["Auctions by branch", "stack"], ["Discounted cars"], ["Classic cars"], ["Ex-lease cars"]]],
+            ["More Info", [["General website content", "stack"]]]
+          ], `<span><i class="k-changed"></i>Changed page</span><span><i class="k-new"></i>New page</span><span><i class="k-stack"></i>Many pages, same layout</span><span><i class="k-feature"></i>Feature, not a page</span><span><i class="k-shortcut"></i>Shortcut from another page</span>`)}
+          <p class="chart-cap">Sitemap, three levels deep. Redrawn from my Figma file.</p>
+          ${decision("Kept it to three levels", "Your quote and You are covered are steps inside the quote form, not pages of their own, so they live in the user flow instead. I first planned four levels, but a shallow hierarchy means nothing important gets buried.", "The quote steps don't show on the sitemap, so the sitemap and the flow need to be read together.")}`
+      },
+      {
+        title: "Mapping the flow",
+        html: `
+          <p>Then I mapped every path someone could take from a car listing to being covered, including getting stuck and wanting a real person, and not being ready to buy yet.</p>
+          ${flowChart([
+            { id: "start", col: "C", row: 0, type: "end", text: "Start: looking for a car online" },
+            { id: "open", col: "C", row: 1, type: "action", text: "Opens the car details page" },
+            { id: "q", col: "C", row: 2, type: "decision", text: "Has questions about insurance?" },
+            { id: "insure", col: "C", row: 3, type: "action", text: "Clicks Insure this car next to the price" },
+            { id: "read", col: "C", row: 4, type: "action", text: "Reads the What you need to know page" },
+            { id: "knows", col: "C", row: 5, type: "decision", text: "Knows which cover they want?" },
+            { id: "pick", col: "C", row: 6, type: "action", text: "Picks a type of cover" },
+            { id: "car", col: "C", row: 7, type: "action", text: "Checks their car details, already filled in" },
+            { id: "details", col: "C", row: 8, type: "action", text: "Adds their details and picks an excess" },
+            { id: "quote", col: "C", row: 9, type: "action", text: "Views their quote" },
+            { id: "ready", col: "C", row: 10, type: "decision", text: "Ready to buy now?" },
+            { id: "buy", col: "C", row: 11, type: "action", text: "Buys and signs online" },
+            { id: "confirm", col: "C", row: 12, type: "action", text: "Sees confirmation and gets an email" },
+            { id: "covered", col: "C", row: 13, type: "end", text: "End: covered" },
+            { id: "compare", col: "L", row: 5, type: "action", text: "Compares cover side by side" },
+            { id: "ai", col: "R", row: 2, type: "action", text: "Opens the AI helper" },
+            { id: "ask", col: "R", row: 3, type: "action", text: "Asks a question" },
+            { id: "answered", col: "R", row: 4, type: "decision", text: "Question answered?" },
+            { id: "person", col: "R", row: 5, type: "action", text: "Chooses Talk to a person" },
+            { id: "contact", col: "R", row: 6, type: "action", text: "Picks call back, email or book a time" },
+            { id: "staff", col: "R", row: 7, type: "end", text: "End: staff help them" },
+            { id: "save", col: "R", row: 10, type: "action", text: "Saves or emails their quote" },
+            { id: "later", col: "R", row: 11, type: "end", text: "End: comes back later" }
+          ], [
+            ["start", "bottom", "open", "top"], ["open", "bottom", "q", "top"],
+            ["q", "bottom", "insure", "top", "No"], ["q", "right", "ai", "left", "Yes"],
+            ["insure", "bottom", "read", "top"], ["read", "bottom", "knows", "top"],
+            ["knows", "bottom", "pick", "top", "Yes"], ["knows", "left", "compare", "right", "No"],
+            ["compare", "bottom", "pick", "left", null, [[118, 550]]],
+            ["pick", "bottom", "car", "top"], ["car", "bottom", "details", "top"], ["details", "bottom", "quote", "top"],
+            ["quote", "bottom", "ready", "top"], ["ready", "bottom", "buy", "top", "Yes"], ["ready", "right", "save", "left", "No"],
+            ["buy", "bottom", "confirm", "top"], ["confirm", "bottom", "covered", "top"],
+            ["ai", "bottom", "ask", "top"], ["ask", "bottom", "answered", "top"],
+            ["answered", "left", "insure", "right", "Yes", [[500, 382], [500, 298]]],
+            ["answered", "bottom", "person", "top", "No"], ["person", "bottom", "contact", "top"], ["contact", "bottom", "staff", "top"],
+            ["save", "bottom", "later", "top"]
+          ])}
+          <p class="chart-cap">User flow, from a car listing to covered. Redrawn from my Figma file.</p>`
+      },
+      {
+        title: "Designing the screens",
+        html: `
+          ${fig("ci-flow.webp", "My lo-fi screens in Figma, from car listing to covered", "wide")}
           <p>I designed the whole path in lo-fi. Insurance starts right on the car listing, then explains the types of cover, compares them side by side, and walks through a step by step quote. For questions there's an AI helper with ready-made answers, and a way to talk to a real person by call back, email or a booked time.</p>
           <p>I added extra screens beyond the main path so the prototype would still feel real if someone wandered off it during testing.</p>`
       },
@@ -885,6 +953,7 @@ window.PROJECTS = [
         title: "What I found",
         html: `
           <p>The flow worked, but two problems stood out. My teammate and I rated each one separately, then compared and agreed. Both came out as 3, major: high priority, fix soon.</p>
+          ${severityChart([["Cover details hard to find", 3], ["AI helper hard to notice", 3]])}
           ${testTable([
             ["Cover details hard to find", "Task 2 · severity 3", "He wasn't sure where to find the full details for each type of cover. Every cover card now has a Learn more link, so the details are one click away.", "fixed"],
             ["AI helper hard to notice", "Task 3 · severity 3", "It looked like a plain outline button. The helper now has a name and a face, Diego, in a coloured button that sits in the same spot on every page.", "fixed"],

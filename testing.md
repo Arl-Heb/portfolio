@@ -8,6 +8,10 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 2026-12-16 | Case study charts | Desktop and phone | Journey map, sitemap, user flow and severity charts drawn in code, sharp at any zoom, no console errors. | pass | ★ |
+| 2026-12-16 | User flow on a phone | Case study, 390px | Flow was cut off with no sign it scrolled. Added a swipe hint and a fade on the right edge. | fixed |  |
+| 2026-12-16 | Sitemap rails | Case study, desktop | Rail lines ran past the last page in each column. Moved the rail onto each item so it stops at the last one. | fixed |  |
+| 2026-12-16 | Image sharpness | Case study | Saved screenshots at full size and higher quality, phone screens doubled for retina. | improved |  |
 | 2026-12-16 | Project stars, no haze | Projects page, desktop | Took the blue haze off and tightened each star's glow, stars now sharp with fine spikes, no halos. | improved |  |
 | 2026-12-16 | Car insurance case study rename | Every page | No dealer name or teammate names left anywhere on the site, logos blurred on every image. | pass | ★ |
 | 2026-12-16 | Interview themes as text | Case study, phone | Swapped slide images for numbered theme cards with the quotes, easy to read at 390px. | improved |  |
