@@ -1470,6 +1470,19 @@
       .bar-row { grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 10px; }
     }
 
+    /* a little star cursor on the header, bigger with a glow over the links.
+       mouse only, phones don't have a cursor. falls back to the normal ones */
+    @media (hover: hover) and (pointer: fine) {
+      .navbar {
+        cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2228%22%20height%3D%2228%22%20viewBox%3D%22-14%20-14%2028%2028%22%3E%3Cpath%20d%3D%22M0%20-11Q1.4%20-1.4%2011%200Q1.4%201.4%200%2011Q-1.4%201.4%20-11%200Q-1.4%20-1.4%200%20-11Z%22%20fill%3D%22%237fe3d4%22%20stroke%3D%22%23151412%22%20stroke-width%3D%221.2%22/%3E%3C/svg%3E") 14 14, auto;
+      }
+
+      .navbar a,
+      .navbar button {
+        cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%22-18%20-18%2036%2036%22%3E%3Ccircle%20r%3D%2215%22%20fill%3D%22%237fe3d4%22%20fill-opacity%3D%220.14%22/%3E%3Ccircle%20r%3D%2215%22%20fill%3D%22none%22%20stroke%3D%22%237fe3d4%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M0%20-12Q1.6%20-1.6%2012%200Q1.6%201.6%200%2012Q-1.6%201.6%20-12%200Q-1.6%20-1.6%200%20-12Z%22%20fill%3D%22%237fe3d4%22%20stroke%3D%22%23151412%22%20stroke-width%3D%221.2%22/%3E%3C/svg%3E") 18 18, pointer;
+      }
+    }
+
     /* interview themes: numbered cards with the quote under each */
     .cs-body ol.cs-themes {
       list-style: none;
@@ -3508,9 +3521,9 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/charts.js?v=23"></script>
-  <script defer src="js/projects.js?v=23"></script>
-  <script defer src="js/ink.js?v=23"></script>
+  <script defer src="js/charts.js?v=24"></script>
+  <script defer src="js/projects.js?v=24"></script>
+  <script defer src="js/ink.js?v=24"></script>
 
   <script>
   // waits for the deferred scripts above before running
