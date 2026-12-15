@@ -167,11 +167,21 @@
       inset: -10% -30%;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.0032' numOctaves='5' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .9 0 0 0 0 .93 0 0 0 0 .96 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E") 0 0 / 1600px 1000px repeat;
       opacity: 0.28;
+      /* one tile wider than the screen and slid along by exactly one tile,
+         so it loops with no jump. moving it with transform means the
+         graphics card does it, animating the background repainted every frame */
+      left: -1600px;
+      will-change: transform;
       animation: cloud-drift 140s linear infinite;
     }
 
     @keyframes cloud-drift {
-      to { background-position: 1600px 0; }
+      to { transform: translate3d(1600px, 0, 0); }
+    }
+
+    /* nothing to show at the top of the page, so don't animate it there */
+    .storm.off .storm-cloud {
+      animation-play-state: paused;
     }
 
     /* ~~~ Paper ~~~ */
@@ -205,6 +215,11 @@
       background-size: 100% 100%;
       background-repeat: no-repeat;
       mix-blend-mode: multiply;
+    }
+
+    /* blending a full screen layer costs every frame, so skip it until the storm starts */
+    .no-storm .paper-aged {
+      display: none;
     }
 
     /* ~~~ Navbar ~~~ */
@@ -1773,6 +1788,10 @@
       outline: 1px solid color-mix(in srgb, var(--ink-line) 15%, transparent);
       outline-offset: 5px;
       box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9) !important;
+      /* each card is its own layer so spinning only moves it, no repainting */
+      will-change: transform;
+      backface-visibility: hidden;
+      contain: layout style;
     }
 
     .orbit-card::before,
@@ -2200,13 +2219,13 @@
       fill: var(--ink-line);
     }
 
-    /* mist drifts slowly side to side */
-    .ink-mist {
-      animation: drift var(--drift) ease-in-out infinite alternate;
-    }
+    /* mist stays still. it's blurred, and moving a blurred shape means
+       re-blurring it every frame, which was the main cause of stutter */
 
-    @keyframes drift {
-      to { translate: 60px 0; }
+    /* drawings only animate (dragon, fire) while they're on screen */
+    svg[data-vista]:not(.live) *,
+    .landscape:not(.live) * {
+      animation-play-state: paused !important;
     }
 
     /* the dragon glides up and down, its fire flickers */
@@ -2584,8 +2603,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=5"></script>
-  <script src="js/ink.js?v=5"></script>
+  <script src="js/projects.js?v=6"></script>
+  <script src="js/ink.js?v=6"></script>
 
   <script>
   {
@@ -2672,64 +2691,91 @@
     const orbitPath = document.getElementById("orbitPath");
     const orbitMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let orbitAngle = 0;       // where the whole ring is turned to
-    let orbitSpeed = 0.0025;  // radians per frame, scroll and drag add to this
+    let orbitSpeed = 0.0025;  // radians per 60fps frame, scroll and drag add to this
     let orbitPaused = false;
     let lastScroll = window.scrollY;
 
-    function placeOrbit() {
+    // sizes only change on resize, so they're worked out then and not every
+    // frame. reading clientWidth each frame was making the browser re-layout
+    let radiusX = 0, radiusZ = 0;
+    const step = (Math.PI * 2) / orbitCards.length;
+
+    function sizeOrbit() {
       const width = orbitEl.clientWidth;
       // the ring scales with the screen, so it fills wide monitors too
-      const radiusX = Math.min(960, width * (width < 600 ? 0.3 : 0.38));
-      const radiusZ = Math.max(radiusX * 0.52, 140);
-      orbitEl.style.perspective = Math.max(1100, width * 0.85) + "px";
-      const step = (Math.PI * 2) / orbitCards.length;
-
+      radiusX = Math.min(960, width * (width < 600 ? 0.3 : 0.38));
+      radiusZ = Math.max(radiusX * 0.52, 140);
+      orbitEl.style.perspective = Math.round(Math.max(1100, width * 0.85)) + "px";
       // the path is a flat ellipse the same size as the ring, laid down in 3D
-      orbitPath.style.width = radiusX * 2 + "px";
-      orbitPath.style.height = radiusZ * 2 + "px";
-
-      orbitCards.forEach(function (card, i) {
-        const angle = orbitAngle + i * step;
-        const x = Math.sin(angle) * radiusX;
-        const z = Math.cos(angle) * radiusZ;   // positive = towards you
-        const y = Math.cos(angle) * -18;       // a slight tilt to the ring
-        const depth = (z / radiusZ + 1) / 2;   // 0 at the back, 1 at the front
-        // cards at the sides turn slightly, like they're travelling round the ring
-        const turn = Math.sin(angle) * -28;
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${turn}deg) scale(${0.66 + depth * 0.34})`;
-        // fully solid so back cards never show through the front ones, the
-        // brightness filter below does the dimming instead
-        card.style.opacity = 1;
-        // dimming the back cards with a dark layer's opacity instead of a CSS filter.
-        // filters make the phone repaint every card every frame, opacity doesn't
-        card.shade.style.opacity = (1 - depth) * 0.7;
-        card.classList.toggle("orbit-front", depth > 0.92);
-      });
+      orbitPath.style.width = Math.round(radiusX * 2) + "px";
+      orbitPath.style.height = Math.round(radiusZ * 2) + "px";
     }
 
-    // only spin while the orbit is actually on screen, no point burning
-    // battery on cards nobody can see
-    let orbitOnScreen = false;
-    new IntersectionObserver(entries => orbitOnScreen = entries[0].isIntersecting).observe(orbitEl);
+    function placeOrbit() {
+      for (let i = 0; i < orbitCards.length; i++) {
+        const card = orbitCards[i];
+        const angle = orbitAngle + i * step;
+        const sin = Math.sin(angle);
+        const cos = Math.cos(angle);
+        const depth = (cos + 1) / 2;   // 0 at the back, 1 at the front
+        // cards at the sides turn slightly, like they're travelling round the ring
+        card.style.transform = "translate(-50%, -50%) translate3d(" +
+          (sin * radiusX).toFixed(1) + "px, " + (cos * -18).toFixed(1) + "px, " + (cos * radiusZ).toFixed(1) + "px) rotateY(" +
+          (sin * -28).toFixed(2) + "deg) scale(" + (0.66 + depth * 0.34).toFixed(4) + ")";
+        // back cards get a dark layer over them instead of a filter, much cheaper
+        card.shade.style.opacity = ((1 - depth) * 0.7).toFixed(3);
+        const front = depth > 0.92;
+        if (front !== card.isFront) {
+          card.isFront = front;
+          card.classList.toggle("orbit-front", front);
+        }
+      }
+    }
 
+    // only spin while the orbit is on screen and home is showing. the loop
+    // stops completely otherwise instead of ticking away doing nothing
+    let orbitOnScreen = false;
+    let orbitLoop = false;
+    let lastFrame = 0;
     const baseSpeed = 0.0025;
 
-    function spinOrbit() {
-      if (currentView === "home" && orbitOnScreen) {
-        // scrolling gives the ring a push, which then eases back to the slow spin
-        const scrolled = window.scrollY - lastScroll;
-        lastScroll = window.scrollY;
-        if (!orbitPaused && !dragging) {
-          orbitSpeed += scrolled * 0.00012;
-          orbitSpeed += (baseSpeed - orbitSpeed) * 0.04;
-          orbitAngle += orbitMotion ? orbitSpeed : 0;
-        }
-        placeOrbit();
-      } else {
-        lastScroll = window.scrollY;
+    function spinOrbit(now) {
+      if (currentView !== "home" || !orbitOnScreen) {
+        orbitLoop = false;
+        return;
       }
+      // time based, so it spins the same speed on 60hz and 120hz screens
+      const frames = lastFrame ? Math.min(3, (now - lastFrame) / 16.667) : 1;
+      lastFrame = now;
+      // scrolling gives the ring a push, which then eases back to the slow spin
+      const scrolled = window.scrollY - lastScroll;
+      lastScroll = window.scrollY;
+      if (!orbitPaused && !dragging && orbitMotion) {
+        orbitSpeed += scrolled * 0.00012;
+        orbitSpeed += (baseSpeed - orbitSpeed) * (1 - Math.pow(0.96, frames));
+        orbitAngle += orbitSpeed * frames;
+      }
+      placeOrbit();
       requestAnimationFrame(spinOrbit);
     }
+
+    function startOrbit() {
+      if (orbitLoop || currentView !== "home" || !orbitOnScreen) return;
+      orbitLoop = true;
+      lastFrame = 0;
+      lastScroll = window.scrollY;
+      requestAnimationFrame(spinOrbit);
+    }
+
+    new IntersectionObserver(function (entries) {
+      orbitOnScreen = entries[0].isIntersecting;
+      startOrbit();
+    }).observe(orbitEl);
+    new ResizeObserver(function () {
+      sizeOrbit();
+      placeOrbit();
+    }).observe(orbitEl);
+    window.addEventListener("hashchange", () => setTimeout(startOrbit, 50));
 
     // drag to spin, works with a mouse or a finger. when you let go it keeps
     // the speed you flicked it at and slows back down, like a real spin
@@ -2738,6 +2784,7 @@
 
     orbitEl.addEventListener("pointerdown", function (event) {
       dragging = true;
+      startOrbit();
       dragMoved = false;
       dragStartX = lastX = event.clientX;
       dragStartAngle = orbitAngle;
@@ -2788,8 +2835,10 @@
       card.addEventListener("blur", () => orbitPaused = false);
     });
 
+    sizeOrbit();
     placeOrbit();
-    requestAnimationFrame(spinOrbit);
+    // waits a frame so the page views below are set up first
+    requestAnimationFrame(() => startOrbit());
 
     // ~~~ Cards drifting in ~~~
     // cards start far back and settle in as they scroll into view
@@ -3084,7 +3133,15 @@
       else journeyRunning = false;
     }
 
+    let lastPainted = -1;
     function paintJourney(t) {
+      // only repaint when it's actually changed. each change restyles the
+      // whole page, so skipping the tiny ones keeps scrolling smooth
+      t = Math.round(t * 400) / 400;
+      if (t === lastPainted) return;
+      lastPainted = t;
+      document.querySelector(".storm").classList.toggle("off", t < 0.01);
+      document.documentElement.classList.toggle("no-storm", t < 0.01);
       if (Math.abs(t - lastJourney) < 0.001) return;
       lastJourney = t;
 
@@ -3331,14 +3388,16 @@
       // ~~~ Resize ~~~
       // fits the canvas to the window and places both star groups for the screen size
       let unit = 1; // base star size, worked out from the screen
+      let pixelDrop = 0;
 
       function resize() {
         const width = window.innerWidth;
         const height = window.innerHeight;
         const isMobile = width < 760;
 
-        // capped at 2 (1.5 on phones), higher just eats battery and drops frames
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+        // capped at 2 (1.5 on phones), higher just eats battery and drops frames.
+        // pixelDrop goes up if the device is struggling (see animate below)
+        renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2) - pixelDrop));
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
@@ -3389,7 +3448,16 @@
       }
 
       resize();
-      window.addEventListener("resize", resize);
+      // resize fires loads while dragging a window, once a frame is plenty
+      let resizeQueued = false;
+      window.addEventListener("resize", function () {
+        if (resizeQueued) return;
+        resizeQueued = true;
+        requestAnimationFrame(function () {
+          resizeQueued = false;
+          resize();
+        });
+      });
 
       // ~~~ Hover and Click ~~~
       // finds the star closest to the pointer on screen (within 28px)
@@ -3576,9 +3644,21 @@
       // on About, Contact and case studies the stars are faded right back,
       // so only draw every third frame there. keeps scrolling smooth on phones
       let frameCount = 0;
+      // if the device keeps missing frames after the intro, draw the stars at
+      // a slightly lower resolution. nobody can tell, but it's much smoother
+      let slowFrames = 0, lastTime = 0;
       function animate(time) {
         if (!isRunning) return;
         frameCount++;
+        if (lastTime && time - startTime > 7000 && pixelDrop < 0.75 && !document.hidden) {
+          slowFrames = time - lastTime > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+          if (slowFrames > 40) {
+            pixelDrop += 0.25;
+            slowFrames = 0;
+            resize();
+          }
+        }
+        lastTime = time;
         const quietPage = currentView !== "home" && currentView !== "projects" && time - startTime > 6000;
         if (!quietPage || frameCount % 3 === 0) drawFrame(time);
         if (!reduceMotion) requestAnimationFrame(animate);
