@@ -8,6 +8,7 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 2026-12-16 | Star cursor on the header | Desktop, Chrome | Header shows a small star cursor and the links a bigger glowing one. Off on touch screens, falls back to the normal cursor if the image can't load. | pass |  |
 | 2026-12-16 | Op Shop Guide case study | Desktop and phone | Added the data, design decisions, blog and build story, with a category bar chart and an opening hours chart. Checked every claim against the project's code and commits. | pass |  |
 | 2026-12-16 | Page changes | Every page, desktop and phone | New pages appeared at the old scroll spot then glided to the top. Now they start at the top and fade up in. | fixed | ★ |
 | 2026-12-16 | Images fading in | Case studies and Projects list | Images fade in as they load instead of popping in. Checked none get stuck hidden after scrolling the whole page. | improved |  |
