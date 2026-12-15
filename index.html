@@ -1410,6 +1410,66 @@
       .sev-scale { font-size: 10.5px; }
     }
 
+    /* bar chart */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) 72px;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 0;
+    }
+
+    .bar-name { color: var(--text-soft); font-size: 14px; }
+    .bar-track { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+    .bar-fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, rgba(127, 227, 212, 0.55), var(--aqua)); }
+    .bar-num { color: var(--text); font-size: 14px; text-align: right; }
+    .bar-num small { color: var(--grey); font-weight: 400; font-size: 12px; }
+
+    /* opening hours parser */
+    .hours-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hours-row:last-child { border-bottom: 0; }
+
+    .hours-text {
+      font-size: 12.5px !important;
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 9px !important;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+
+    .hours-days { display: flex; gap: 4px; }
+
+    .hours-days i {
+      width: 34px;
+      padding: 5px 0;
+      border-radius: 6px;
+      text-align: center;
+      font-style: normal;
+      font-size: 11px;
+      color: var(--grey);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .hours-days i.on { color: #0f1f1c; background: var(--aqua); font-weight: 500; }
+    .hours-row.bad .hours-days i.on { background: #ff9b6a; }
+    .hours-row.bad .hours-note { color: #ff9b6a; }
+    .hours-note { color: var(--grey); font-size: 13px; }
+
+    @media (max-width: 760px) {
+      .hours-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .hours-days i { width: auto; flex: 1; }
+      .bar-row { grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 10px; }
+    }
+
     /* interview themes: numbered cards with the quote under each */
     .cs-body ol.cs-themes {
       list-style: none;
@@ -3448,9 +3508,9 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/charts.js?v=22"></script>
-  <script defer src="js/projects.js?v=22"></script>
-  <script defer src="js/ink.js?v=22"></script>
+  <script defer src="js/charts.js?v=23"></script>
+  <script defer src="js/projects.js?v=23"></script>
+  <script defer src="js/ink.js?v=23"></script>
 
   <script>
   // waits for the deferred scripts above before running

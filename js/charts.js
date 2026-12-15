@@ -162,3 +162,29 @@ function severityChart(problems) {
     <div class="sev-row sev-foot"><span></span><div class="sev-scale">${scale.map((s, i) => `<span>${i} ${s}</span>`).join("")}</div><b class="sev-score" aria-hidden="true"></b></div>
   </div>`;
 }
+
+// ~~~ Bar chart ~~~
+// simple horizontal bars, eg how many shops sell each kind of thing
+function barChart(rows, total, label) {
+  const max = Math.max(...rows.map(r => r[1]));
+  return `<div class="cs-chart bars" role="img" aria-label="${label}">
+    ${rows.map(([name, n]) => `<div class="bar-row">
+      <span class="bar-name">${name}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${(n / max) * 100}%"></span></span>
+      <b class="bar-num">${n}<small> of ${total}</small></b>
+    </div>`).join("")}
+  </div>`;
+}
+
+// ~~~ Opening hours ~~~
+// shows the hours text a shop wrote, and the days my parser pulls out of it
+function hoursChart(examples) {
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  return `<div class="cs-chart hours">
+    ${examples.map(([text, open, note, bad]) => `<div class="hours-row${bad ? " bad" : ""}">
+      <code class="hours-text">${text}</code>
+      <span class="hours-days">${days.map(d => `<i class="${open.includes(d) ? "on" : ""}">${d}</i>`).join("")}</span>
+      <span class="hours-note">${note}</span>
+    </div>`).join("")}
+  </div>`;
+}
