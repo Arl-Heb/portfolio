@@ -2203,8 +2203,9 @@
       max-width: 100%;
     }
 
-    .cs-pair .cs-fig img,
-    .cs-trio .cs-fig img {
+    /* phone frames keep their own shape, so they're left out */
+    .cs-pair .cs-fig:not(.phone) img,
+    .cs-trio .cs-fig:not(.phone) img {
       width: 100%;
       max-height: 420px;
       object-fit: contain;
@@ -2327,6 +2328,79 @@
       font-size: 13.5px;
     }
 
+    /* SUS score dial in a case study, ink style with a teal fill */
+    .cs-gauge {
+      max-width: 300px;
+      margin: 28px 0 10px;
+    }
+
+    .cs-gauge svg {
+      display: block;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .gauge-track,
+    .gauge-fill,
+    .gauge-avg {
+      fill: none;
+      stroke-linecap: round;
+    }
+
+    .gauge-track {
+      stroke: color-mix(in srgb, var(--ink-line) 18%, transparent);
+      stroke-width: 10;
+    }
+
+    .gauge-fill {
+      stroke: var(--aqua);
+      stroke-width: 10;
+      filter: drop-shadow(0 0 6px rgba(127, 227, 212, 0.45));
+    }
+
+    .gauge-avg {
+      stroke: var(--ink-line);
+      stroke-width: 2;
+      opacity: 0.7;
+    }
+
+    .gauge-score {
+      fill: var(--text);
+      font-family: var(--display);
+      font-size: 40px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .gauge-label {
+      fill: var(--grey);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-anchor: middle;
+      text-transform: uppercase;
+    }
+
+    .cs-gauge figcaption {
+      margin-top: 8px;
+      color: var(--grey);
+      font-size: 13.5px;
+    }
+
+    .cs-gauge figcaption b {
+      color: var(--aqua);
+      font-weight: 500;
+    }
+
+    /* screen recordings in case studies */
+    .cs-clip video {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      border: 1px solid color-mix(in srgb, var(--ink-line) 22%, transparent);
+      border-radius: 10px;
+      background: #0d0d0c;
+    }
+
     .badge.test-pass::before { background: var(--aqua); }
     .badge.test-fixed::before { background: #c3b6e8; }
     .badge.test-improved::before { background: #e6b48a; }
@@ -2388,6 +2462,44 @@
       justify-self: center;
       -webkit-mask: var(--flourish) center / contain no-repeat;
       mask: var(--flourish) center / contain no-repeat;
+    }
+
+    /* "Now" line: what I'm up to at the moment. the text lives in
+       js/projects.js (NOW) so it only needs changing in one place */
+    .now-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0 8px;
+      max-width: 62ch;
+      margin: 16px 0 22px;
+      color: var(--text-soft);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .now-line b {
+      color: var(--aqua);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .now-dot {
+      position: relative;
+      top: -1px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--aqua);
+      box-shadow: 0 0 0 0 rgba(127, 227, 212, 0.5);
+      animation: now-pulse 2.4s ease-out infinite;
+    }
+
+    @keyframes now-pulse {
+      70% { box-shadow: 0 0 0 7px rgba(127, 227, 212, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(127, 227, 212, 0); }
     }
 
     /* ~~~ Back to top ~~~ */
@@ -2700,6 +2812,7 @@
       <div class="container">
         <div class="flourish" aria-hidden="true"></div>
         <p class="teaser-text">An IT degree plus UX and business analysis training. I start with the problem and the people, then build something that works.</p>
+        <p class="now-line"><span class="now-dot" aria-hidden="true"></span><b>Now</b><span class="now-text"></span></p>
         <a class="project-link" href="#about">More about me →</a>
       </div>
     </section>
@@ -2772,7 +2885,8 @@
         <div class="about-side">
           <h1 class="page-title">About</h1>
           <p class="intro-text">Based in Ōtautahi Christchurch, Aotearoa.</p>
-          <!-- below is the sprint spiral, how I work. js/ink.js draws it -->
+          <p class="now-line"><span class="now-dot" aria-hidden="true"></span><b>Now</b><span class="now-text"></span></p>
+          <!-- below is the how I work constellation. js/ink.js draws it -->
           <svg class="sprint" id="sprintSketch" role="img" aria-label="Ink sketch of a spiral of sprints with small icons for each stage"></svg>
         </div>
         <div>
@@ -2940,8 +3054,8 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/projects.js?v=16"></script>
-  <script defer src="js/ink.js?v=16"></script>
+  <script defer src="js/projects.js?v=19"></script>
+  <script defer src="js/ink.js?v=19"></script>
 
   <script>
   // waits for the deferred scripts above before running
@@ -3234,6 +3348,9 @@
     // Case Study Pages
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+    // the Now line on home and About, from js/projects.js
+    document.querySelectorAll(".now-text").forEach(el => el.textContent = NOW);
+
     // ~~~ Back to top ~~~
     // shows after about a screen and a half, but only on pages long enough to
     // need it. smooth scroll unless they've asked for less motion
@@ -3345,6 +3462,20 @@
 
       // testing logs fill themselves in from testing.md
       caseView.querySelectorAll(".test-log").forEach(loadTestLog);
+
+      // clips play on their own (muted has to be set in code for browsers to
+      // allow that), unless motion is turned down, then they wait with controls
+      const stillPlease = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      caseView.querySelectorAll(".cs-clip video").forEach(function (video) {
+        video.muted = true;
+        if (stillPlease) {
+          video.removeAttribute("autoplay");
+          video.pause();
+          video.controls = true;
+        } else {
+          video.play().catch(() => { video.controls = true; });
+        }
+      });
 
       // the process steps scroll to their section (the address bar is already
       // being used for the page, so these can't be normal #links)
