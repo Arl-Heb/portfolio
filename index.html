@@ -783,34 +783,6 @@
       font-size: 15px;
     }
 
-    /* the short sign off at the bottom of home */
-    .hello-strip {
-      padding-top: 8px;
-      padding-bottom: clamp(56px, 7vw, 96px);
-      text-align: center;
-    }
-
-    .hello-strip h2 {
-      margin: 0 0 22px;
-      font-size: clamp(24px, 3.2vw, 36px);
-    }
-
-    .hello-strip .buttons {
-      justify-content: center;
-    }
-
-    /* home vistas are short breathers, not whole screens */
-    #homeView .vista svg {
-      height: clamp(170px, 19vw, 300px);
-    }
-
-    /* the About teaser sits over the bottom of the valley */
-    #homeView .about-teaser {
-      margin-top: clamp(-90px, -5vw, -30px);
-      padding-top: 0;
-      z-index: 2;
-    }
-
     /* card titles link to their case study */
     .project h3 a {
       text-decoration: none;
@@ -1367,7 +1339,7 @@
 
     .orbit {
       position: relative;
-      height: clamp(380px, 52vw, 520px);
+      height: clamp(380px, 38vw, 820px);
       margin-top: 8px;
       perspective: 1100px;
       cursor: grab;
@@ -1411,7 +1383,7 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: clamp(150px, 24vw, 270px);
+      width: clamp(150px, 19vw, 400px); /* grows on big screens */
       overflow: hidden;
       border-radius: 18px;
       border: 1px solid transparent;
@@ -1871,6 +1843,50 @@
     @media (max-width: 900px) {
       .about-side { position: static; }
       .sprint { display: none; }
+
+      /* title block gets a little ornament under it so it reads as a header */
+      .about-side {
+        padding-bottom: 26px;
+        margin-bottom: 6px;
+      }
+
+      .about-side::after {
+        content: "";
+        display: block;
+        width: 150px;
+        height: 14px;
+        margin-top: 22px;
+        background: var(--ink-line);
+        opacity: 0.45;
+        -webkit-mask: var(--flourish) left center / contain no-repeat;
+        mask: var(--flourish) left center / contain no-repeat;
+      }
+
+      /* experience sits in a thin ink frame like the contact form */
+      .about .timeline {
+        padding: 24px 20px 4px;
+        border: 1px solid color-mix(in srgb, var(--ink-line) 30%, transparent);
+        outline: 1px solid color-mix(in srgb, var(--ink-line) 10%, transparent);
+        outline-offset: 5px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--night) 60%, transparent);
+      }
+
+      .timeline li {
+        gap: 14px;
+        padding-bottom: 22px;
+      }
+
+      .about h3 {
+        margin-top: 40px;
+      }
+    }
+
+    /* the first line of the bio is the lead, a bit bigger and brighter */
+    .about .about-side + div > p:first-of-type {
+      color: var(--text);
+      font-size: clamp(18px, 1.5vw, 21px);
+      line-height: 1.55;
     }
 
     /* ~~~ Contact Page ~~~ */
@@ -2341,15 +2357,18 @@
     <!-- below is an ink vista, it fades in between sections. js/ink.js draws it -->
     <div class="vista" aria-hidden="true"><svg data-vista="coast"></svg></div>
 
-    <!-- short sign off, the full contact details are on the Contact page -->
-    <section class="section hello-strip" id="say-hello">
+    <section class="section contact" id="say-hello">
       <div class="container">
         <div class="flourish" aria-hidden="true"></div>
-        <h2>Got a role or a project in mind?</h2>
+        <h2>Let's talk</h2>
+        <p class="intro-text">Looking for developer, UX/UI and business analyst roles and internships. Happy to chat any time.</p>
         <div class="buttons">
-          <a class="btn btn-main" href="#contact">Get in touch &rarr;</a>
+          <a class="btn btn-main" href="mailto:hello@example.com">Email me</a>
           <a class="btn btn-second" href="https://www.linkedin.com/in/arleia-hebberd-a33014194/">LinkedIn</a>
+          <a class="btn btn-second" href="https://github.com/Arl-Heb">GitHub</a>
         </div>
+        <!-- TODO: swap in my real email here and in the button above -->
+        <span class="email-text">hello@example.com</span>
       </div>
     </section>
     </div>
@@ -2565,8 +2584,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=4"></script>
-  <script src="js/ink.js?v=4"></script>
+  <script src="js/projects.js?v=5"></script>
+  <script src="js/ink.js?v=5"></script>
 
   <script>
   {
@@ -2659,8 +2678,10 @@
 
     function placeOrbit() {
       const width = orbitEl.clientWidth;
-      const radiusX = Math.min(520, width * (width < 600 ? 0.3 : 0.38));
-      const radiusZ = Math.max(radiusX * 0.55, 140);
+      // the ring scales with the screen, so it fills wide monitors too
+      const radiusX = Math.min(960, width * (width < 600 ? 0.3 : 0.38));
+      const radiusZ = Math.max(radiusX * 0.52, 140);
+      orbitEl.style.perspective = Math.max(1100, width * 0.85) + "px";
       const step = (Math.PI * 2) / orbitCards.length;
 
       // the path is a flat ellipse the same size as the ring, laid down in 3D
