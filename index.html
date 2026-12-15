@@ -2607,7 +2607,7 @@
           <!-- spam trap, hidden from people -->
           <input class="form-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn-main" type="submit">Send message</button>
-          <p class="form-note" aria-live="polite">This opens your email app with the message ready to go.</p>
+          <p class="form-note" aria-live="polite">Goes straight to my inbox. I'll reply within a couple of days.</p>
         </form>
       </div>
     </section>
@@ -3190,10 +3190,9 @@
     }
 
     // ~~~ Contact form ~~~
-    // sends through Formspree once FORM_ENDPOINT is filled in (free, no server
-    // needed). until then, or if it fails, it opens their mail app instead
-    // TODO: paste my Formspree link here, eg "https://formspree.io/f/abcdwxyz"
-    const FORM_ENDPOINT = "";
+    // sends through Formspree (free, no server needed) straight to my inbox.
+    // if that ever fails it opens their mail app instead
+    const FORM_ENDPOINT = "https://formspree.io/f/maejjpdj";
     const MY_EMAIL = "arleia.hebberd@outlook.com";
 
     const contactForm = document.getElementById("contactForm");
