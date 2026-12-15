@@ -551,7 +551,7 @@
     }
 
     .project .project-thumb {
-      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease;
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease, opacity 0.6s ease;
     }
 
     .project:hover .project-thumb {
@@ -2551,7 +2551,7 @@
       max-height: 520px;
       cursor: zoom-in;
       filter: brightness(0.86);
-      transition: filter 0.3s ease;
+      transition: filter 0.3s ease, opacity 0.6s ease;
     }
 
     .cs-fig:not(.phone) img:hover {
@@ -3062,6 +3062,28 @@
       to { opacity: 1; }
     }
 
+    /* ~~~ Page changes ~~~ */
+    .page-in {
+      animation: page-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* images fade in once they've loaded (class added in code) */
+    .cs-fig img,
+    .project-thumb {
+      opacity: 0;
+      transition: opacity 0.6s ease, filter 0.3s ease;
+    }
+
+    .cs-fig img.loaded,
+    .project-thumb.loaded {
+      opacity: 1;
+    }
+
     /* turns off animations for anyone whose device is set to reduce motion */
     @media (prefers-reduced-motion: reduce) {
       *,
@@ -3426,9 +3448,9 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/charts.js?v=21"></script>
-  <script defer src="js/projects.js?v=21"></script>
-  <script defer src="js/ink.js?v=21"></script>
+  <script defer src="js/charts.js?v=22"></script>
+  <script defer src="js/projects.js?v=22"></script>
+  <script defer src="js/ink.js?v=22"></script>
 
   <script>
   // waits for the deferred scripts above before running
@@ -3871,10 +3893,42 @@
     // links that point at a section inside a page, eg #skills lives on About
     const sectionPages = { skills: "about", "say-hello": "home" };
 
+    // new pages start at the top straight away. the site scrolls smoothly
+    // everywhere else, which made a new page glide up from the old spot
+    function jumpToTop() {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // the page you land on fades and rises in, instead of just switching.
+    // skipped on first load and for anyone who has motion turned down
+    let firstView = true;
+    const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     function showView(name) {
       Object.entries(views).forEach(([key, el]) => el.hidden = key !== name);
+      const el = views[name];
+      if (!firstView && !calmMotion) {
+        el.classList.remove("page-in");
+        void el.offsetWidth; // restarts the animation if it's the same page, eg next project
+        el.classList.add("page-in");
+        el.addEventListener("animationend", () => el.classList.remove("page-in"), { once: true });
+      }
+      firstView = false;
       currentView = name;
       document.body.dataset.view = name;
+      fadeImages(el);
+    }
+
+    // images fade in as they load instead of popping in
+    function fadeImages(root) {
+      root.querySelectorAll("img:not(.loaded)").forEach(function (img) {
+        const done = () => img.classList.add("loaded");
+        if (img.complete && img.naturalWidth) done();
+        else {
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        }
+      });
     }
 
     // looks at the address and shows the right page
@@ -3887,17 +3941,17 @@
         renderCase(project);
         showView("case");
         document.title = project.title + " · Arleia Hebberd";
-        window.scrollTo(0, 0);
+        jumpToTop();
       } else if (views[slug] && slug !== "case") {
         showView(slug);
         document.title = (slug === "home" ? "" : slug[0].toUpperCase() + slug.slice(1) + " · ") + "Arleia Hebberd";
-        window.scrollTo(0, 0);
+        jumpToTop();
       } else {
         showView(sectionPages[slug] || "home");
         document.title = "Arleia Hebberd portfolio";
         const target = slug && document.getElementById(slug);
         if (target) requestAnimationFrame(() => target.scrollIntoView());
-        else window.scrollTo(0, 0);
+        else jumpToTop();
       }
     }
 

@@ -156,7 +156,90 @@ function clip(src, caption, poster) {
 }
 
 window.PROJECTS = [
-
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // This site
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "this-site",
+    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "A hand-drawn feeling site with no image files for the art, hosted on GitHub Pages." },
+    short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
+    types: ["dev", "design"],
+    title: "How I built this site",
+    info: "Portfolio · SVG, Three.js",
+    summary: "I wanted my portfolio to feel like an old hand-drawn map of home, not a template. Every mountain, river and pine on this site is drawn by JavaScript as it loads, the stars are Three.js, and there are no frameworks. This is how it works and the decisions behind it.",
+    tags: ["JavaScript", "SVG", "Three.js", "Performance", "Accessibility"],
+    cover: "pf-hero.webp",
+    facts: [
+      ["My role", "Solo: design and build"],
+      ["Stack", "HTML, CSS, JavaScript, SVG, Three.js"],
+      ["Hosting", "GitHub Pages"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/portfolio"]],
+    sections: [
+      {
+        title: "The idea",
+        html: `
+          ${fig("pf-hero.webp", "The home page: Kā Tiritiri o te Moana, the Southern Alps, with Aoraki and the plains of Waitaha", "browser")}
+          <p>I wanted something that felt personal and local. The art is real places in Aotearoa with their te reo names: the Southern Alps behind my name, the Waimakariri, the coast, and Taranaki Maunga on the Projects page. White ink on a dark page, like an old engraved map.</p>`
+      },
+      {
+        title: "Drawing with code",
+        html: `
+          <p>None of the art is an image file. Each scene is built as SVG by <code>js/ink.js</code> when the page loads, so it stays sharp on any screen and weighs almost nothing.</p>
+          <ul>
+            <li><b>Seeded random:</b> the mountains use a small random number generator with a fixed seed. They look hand drawn, but come out exactly the same every load.</li>
+            <li><b>Noise and curves:</b> smooth noise wobbles the lines like a real pen, and points are joined with curves so ridges flow instead of looking ruled.</li>
+            <li><b>Ink in:</b> every main line has a path length of 1, so CSS can draw it from 0 to 1 with a small delay each. The fine shading fades in after.</li>
+          </ul>`
+      },
+      {
+        title: "Night to storm",
+        html: `
+          ${fig("pf-storm.webp", "The bottom of the home page, after the change to storm slate", "browser")}
+          <p>As you reach the bottom of a page the colours shift from night to a stormy slate, with clouds drifting in. The change is tied to the last drawing on the page, so it happens over art and never over text. Each frame eases a little closer to where it should be, so even a fast flick of the scroll wheel turns it smoothly.</p>`
+      },
+      {
+        title: "Stars and projects",
+        html: `
+          ${fig("pf-taranaki.webp", "The Projects page: each star above Taranaki is a case study", "browser")}
+          <p>The starfield is Three.js. It warps in, slows down, and on the Projects page the stars above Taranaki are the projects themselves. Click one and the camera flies to it. On the home page the projects spin in a ring made with CSS 3D transforms, which you can drag and flick.</p>`
+      },
+      {
+        title: "Making it smooth",
+        html: `
+          <p>The first version looked right but stuttered on my phone. I found the causes and fixed them without changing the look.</p>
+          ${decision("Still mist instead of moving mist", "The mist is blurred, and moving a blurred shape means the browser re-blurs it every frame. Keeping it still removed the biggest cause of stutter.", "The mist no longer drifts, which was barely noticeable anyway.")}
+          ${decision("Measure once, not every frame", "The spinner used to read the page width every frame, which forces the browser to redo the layout. Now it measures only when the window changes size.", "A little more code to keep the sizes in sync.")}
+          ${decision("Let slow devices drop resolution", "If a device keeps missing frames after the intro, the stars draw at a slightly lower resolution.", "Stars are a touch softer on older devices, in exchange for smooth scrolling.")}
+          <p>Animations also pause when they're off screen, and anything tied to scrolling updates at most once per frame.</p>`
+      },
+      {
+        title: "Accessibility",
+        html: `
+          <ul>
+            <li>If your device is set to reduce motion, you get a still sky and the drawings simply appear.</li>
+            <li>Screen readers get my full name straight away. The typing effect is only for looks.</li>
+            <li>A skip link lets keyboard users jump past the menu, and tabbing to a project card turns the ring to bring it to the front.</li>
+          </ul>`
+      },
+      {
+        title: "Testing",
+        html: `
+          <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
+          <div class="test-log" data-src="testing.md"><p>Loading the testing log...</p></div>
+          <p class="test-source">This table is built from <a href="${TEST_LOG_URL}">testing.md</a> in the repo, my running log of every test and fix.</p>`
+      },
+      {
+        title: "What I'd do differently",
+        html: `
+          <ul>
+            <li><b>Test on a real phone from day one.</b> Most of the smoothness work came after the site already felt laggy on mine. Checking early would have caught it sooner.</li>
+            <li><b>Settle the art direction before the detail.</b> I built and then dropped a few directions, like a full map and travellers walking down the page, before landing on the ink scenes.</li>
+            <li><b>Start the testing log at the beginning.</b> I pieced the early rows together from my commits. Logging as I go keeps it complete.</li>
+          </ul>`
+      }
+    ]
+  },
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Clash Hub
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -282,530 +365,6 @@ window.PROJECTS = [
       }
     ]
   },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // This site
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "this-site",
-    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "A hand-drawn feeling site with no image files for the art, hosted on GitHub Pages." },
-    short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
-    types: ["dev", "design"],
-    title: "How I built this site",
-    info: "Portfolio · SVG, Three.js",
-    summary: "I wanted my portfolio to feel like an old hand-drawn map of home, not a template. Every mountain, river and pine on this site is drawn by JavaScript as it loads, the stars are Three.js, and there are no frameworks. This is how it works and the decisions behind it.",
-    tags: ["JavaScript", "SVG", "Three.js", "Performance", "Accessibility"],
-    cover: "pf-hero.webp",
-    facts: [
-      ["My role", "Solo: design and build"],
-      ["Stack", "HTML, CSS, JavaScript, SVG, Three.js"],
-      ["Hosting", "GitHub Pages"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/portfolio"]],
-    sections: [
-      {
-        title: "The idea",
-        html: `
-          ${fig("pf-hero.webp", "The home page: Kā Tiritiri o te Moana, the Southern Alps, with Aoraki and the plains of Waitaha", "browser")}
-          <p>I wanted something that felt personal and local. The art is real places in Aotearoa with their te reo names: the Southern Alps behind my name, the Waimakariri, the coast, and Taranaki Maunga on the Projects page. White ink on a dark page, like an old engraved map.</p>`
-      },
-      {
-        title: "Drawing with code",
-        html: `
-          <p>None of the art is an image file. Each scene is built as SVG by <code>js/ink.js</code> when the page loads, so it stays sharp on any screen and weighs almost nothing.</p>
-          <ul>
-            <li><b>Seeded random:</b> the mountains use a small random number generator with a fixed seed. They look hand drawn, but come out exactly the same every load.</li>
-            <li><b>Noise and curves:</b> smooth noise wobbles the lines like a real pen, and points are joined with curves so ridges flow instead of looking ruled.</li>
-            <li><b>Ink in:</b> every main line has a path length of 1, so CSS can draw it from 0 to 1 with a small delay each. The fine shading fades in after.</li>
-          </ul>`
-      },
-      {
-        title: "Night to storm",
-        html: `
-          ${fig("pf-storm.webp", "The bottom of the home page, after the change to storm slate", "browser")}
-          <p>As you reach the bottom of a page the colours shift from night to a stormy slate, with clouds drifting in. The change is tied to the last drawing on the page, so it happens over art and never over text. Each frame eases a little closer to where it should be, so even a fast flick of the scroll wheel turns it smoothly.</p>`
-      },
-      {
-        title: "Stars and projects",
-        html: `
-          ${fig("pf-taranaki.webp", "The Projects page: each star above Taranaki is a case study", "browser")}
-          <p>The starfield is Three.js. It warps in, slows down, and on the Projects page the stars above Taranaki are the projects themselves. Click one and the camera flies to it. On the home page the projects spin in a ring made with CSS 3D transforms, which you can drag and flick.</p>`
-      },
-      {
-        title: "Making it smooth",
-        html: `
-          <p>The first version looked right but stuttered on my phone. I found the causes and fixed them without changing the look.</p>
-          ${decision("Still mist instead of moving mist", "The mist is blurred, and moving a blurred shape means the browser re-blurs it every frame. Keeping it still removed the biggest cause of stutter.", "The mist no longer drifts, which was barely noticeable anyway.")}
-          ${decision("Measure once, not every frame", "The spinner used to read the page width every frame, which forces the browser to redo the layout. Now it measures only when the window changes size.", "A little more code to keep the sizes in sync.")}
-          ${decision("Let slow devices drop resolution", "If a device keeps missing frames after the intro, the stars draw at a slightly lower resolution.", "Stars are a touch softer on older devices, in exchange for smooth scrolling.")}
-          <p>Animations also pause when they're off screen, and anything tied to scrolling updates at most once per frame.</p>`
-      },
-      {
-        title: "Accessibility",
-        html: `
-          <ul>
-            <li>If your device is set to reduce motion, you get a still sky and the drawings simply appear.</li>
-            <li>Screen readers get my full name straight away. The typing effect is only for looks.</li>
-            <li>A skip link lets keyboard users jump past the menu, and tabbing to a project card turns the ring to bring it to the front.</li>
-          </ul>`
-      },
-      {
-        title: "Testing",
-        html: `
-          <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
-          <div class="test-log" data-src="testing.md"><p>Loading the testing log...</p></div>
-          <p class="test-source">This table is built from <a href="${TEST_LOG_URL}">testing.md</a> in the repo, my running log of every test and fix.</p>`
-      },
-      {
-        title: "What I'd do differently",
-        html: `
-          <ul>
-            <li><b>Test on a real phone from day one.</b> Most of the smoothness work came after the site already felt laggy on mine. Checking early would have caught it sooner.</li>
-            <li><b>Settle the art direction before the detail.</b> I built and then dropped a few directions, like a full map and travellers walking down the page, before landing on the ink scenes.</li>
-            <li><b>Start the testing log at the beginning.</b> I pieced the early rows together from my commits. Logging as I go keeps it complete.</li>
-          </ul>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // Trade Me Listing Checker
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "trade-me-checker",
-    tldr: { problem: "Listings use real brand photos and hide \"generic\" in the title, and the seller stays legally covered.", role: "Solo: idea, design and build", did: "A rules engine that catches common tells for free, with an AI second opinion only when the rules are unsure.", result: "Working end to end, tested, rate limited and locked to localhost so it can never run up a surprise bill." },
-    featured: true,
-    short: "Spots scam and knockoff patterns in Trade Me listings, with AI only as a fallback.",
-    types: ["dev", "design"],
-    title: "Trade Me Listing Checker",
-    info: "Personal project · Node.js tool",
-    summary: "A tool that flags counterfeit and scam patterns in Trade Me listings before you buy. Free local rules run first, and an AI second opinion is only called when the rules are unsure, which keeps it fast, cheap and safe to run.",
-    tags: ["Node.js", "Express", "API integration", "Testing", "Security"],
-    cover: "tm.webp",
-    facts: [
-      ["My role", "Solo: idea, design, back end, front end, testing"],
-      ["Stack", "Node.js, Express, plain HTML, CSS and JavaScript"],
-      ["Built for", "NZ buyers checking a listing before they bid"],
-      ["Status", "Working end to end, runs locally"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/trademe-listing-checker"]],
-    sections: [
-      {
-        title: "Why I built it",
-        html: `
-          <p>I bought a supplement online where the listing used the real brand's product photos, but the title said "Generic". What arrived was a random knockoff powder. When I tried to dispute it, the seller was covered, because the word "Generic" was technically disclosed.</p>
-          <p class="cs-callout">That's the loophole: branded photos catch your eye, and one buried disclaimer word keeps the seller legally in the clear.</p>
-          <p>So this tool isn't just a scam keyword search. It looks for the <em>gap</em> between what a listing shows and what it says, before you buy rather than after.</p>`
-      },
-      {
-        title: "How it works",
-        html: `
-          ${fig("tm.webp", "Paste a listing, or import it from a link, and get a report", "browser")}
-          <ol class="cs-steps">
-            <li><b>Free local rules first.</b> Pattern checks run on your machine and catch the obvious tells.</li>
-            <li><b>AI only when it's unsure.</b> If the rules are inconclusive, the listing text goes to an AI model with a narrow, factual prompt: point out specific things grounded in the text, no speculation.</li>
-            <li><b>A clear report.</b> A low, medium or high risk level, which rules triggered and why, and the second opinion's notes if one was needed.</li>
-          </ol>
-          <p>The rules currently cover:</p>
-          <ul>
-            <li><b>Hedge language</b> around brand names: "compatible with", "inspired by", "generic".</li>
-            <li><b>Vague sourcing:</b> "overseas warehouse" or "direct import" with nothing about condition or local stock.</li>
-            <li><b>Templated or thin descriptions.</b></li>
-            <li><b>Seller feedback that doesn't fit the price:</b> a new account with few reviews selling a high-value item.</li>
-          </ul>`
-      },
-      {
-        title: "Decisions",
-        html: `
-          ${decision("Rules first, AI second", "Most of these tells are patterns and don't need a model at all. Running free rules first keeps the common case instant and costs nothing.", "The rules need maintaining as new tricks appear, so adding a rule is documented in the rules file itself.")}
-          ${decision("One place decides the risk", "All the risk logic lives in one service, kept out of the web route on purpose, so it can be reused from a script or a test without dragging Express along.", "One more layer to follow, but each part has one job.")}
-          ${decision("Locked to my own machine", "The check endpoint can trigger a paid API call. It binds to localhost by default, has rate limiting as a second layer, and the key lives in a .env file the front end never touches.", "It isn't a public service, deliberately, because an unwatched paid endpoint is how a demo turns into a surprise bill.")}
-          ${decision("Import from a link", "Typing everything in is tedious, so you can paste a listing link and it fills the form, with every field still editable. Trade Me pages render in the browser, so this uses a headless browser on the server.", "It only accepts Trade Me listing URLs and is rate limited much more tightly, because starting a browser per request is expensive.")}`
-      },
-      {
-        title: "Design",
-        html: `
-          <p>Dark ocean blue with warm coral as the single accent colour. I kept the coral deliberately separate from the red, amber and green used for risk levels, so a button never reads like a verdict. Space Grotesk for headings, Work Sans for body text, and the results screen is styled as an actual report rather than an alert box.</p>`
-      },
-      {
-        title: "Testing and what's next",
-        html: `
-          <p>Unit tests cover the pattern rules and the link importer. The rules are plain functions with no network calls, so they're the cheapest part to test and the part most likely to break as rules are added.</p>
-          <p>Next up: more pattern rules and general polish.</p>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // FixIt
-  // details from my commits, our Trello board and the Mission X Figma file
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "fixit",
-    tldr: { problem: "Council reports often miss the exact location, and the same issue can be reported 20 times.", role: "UX/UI and front end for the core flow, plus the repo and shared styles", did: "Merged three designs into one system, designed and built five screens, and logged every design-to-build change with a reason.", result: "Shipped and presented at Show and Tell, with a live map, address suggestions and 44 commits from me." },
-    featured: true,
-    short: "Report a street issue to the council in about two minutes.",
-    types: ["design", "ba", "dev"],
-    title: "FixIt",
-    info: "Team project · council reporting app",
-    summary: "A mobile-first way to report potholes, graffiti and broken streetlights to the council. Three of us merged three separate designs into one design system, then built it. I designed and built the core flow, from opening the app to pinning the exact location, and set up the repo, shared styles and header every page uses.",
-    tags: ["Figma", "Leaflet", "Geolocation", "Accessibility", "Team"],
-    cover: "fixit-welcome-desk.webp",
-    facts: [
-      ["My role", "UX/UI and front end for the core flow: splash, welcome, log in, pick an issue, add location"],
-      ["Team", "Three designer-developers, one Figma file, one repo"],
-      ["Tools", "Figma, Trello, GitHub, Vercel, HTML, CSS, JavaScript, Leaflet"],
-      ["Context", "Mission Ready, Missions 3 to X. A student concept, not affiliated with Auckland Council"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/FixItGroupProject"]],
-    sections: [
-      {
-        title: "The problem",
-        html: `
-          <p>When people spot a pothole, a broken streetlight or dumped rubbish, reporting it to the council should be quick. In practice, reports often arrive without the one thing the crew needs most: exactly where the problem is.</p>
-          <p>The council also told us the same problem can be reported 20 times, and they can't update everyone who reported it.</p>
-          <p class="cs-callout">How might we make reporting an issue take about two minutes on a phone, and make the location impossible to get wrong?</p>`
-      },
-      {
-        title: "Three designs into one",
-        html: `
-          <p>Each of us had designed our own version in Mission 3. Mine was light with blue buttons, Georgia's was light with green accents, and Bradley's was dark navy with lots of depth.</p>
-          ${fig("fx-started.webp", "Where we started: my design (light, blue buttons), Georgia's (light, green accents) and Bradley's (dark navy)", "wide")}
-          <p>Instead of picking favourites, we went back through the class feedback on all three, listed every feature that was praised, and kept those. We compared the three files feature by feature, and most big decisions were already unanimous: all three had a step-by-step progress bar and a "Use my current location" button.</p>
-          <ul>
-            <li><b>From me, the shape of the flow:</b> the logo and the colours matched to it, buttons at the bottom in thumb reach (feedback: "clear that you've designed for mobile"), Continue with Google, the loading and success screens, and "Use my current location".</li>
-            <li><b>From Georgia, the parts you type into:</b> her component library, the four-step flow, the issue list, the urgent help box and much of the wording.</li>
-            <li><b>From Bradley, the look:</b> the wave background, the navy header and an icon for every issue type. He and I made the splash screen together.</li>
-          </ul>
-          ${decision("Blue, not green", "Two of the three designs were already blue, and it's the colour Auckland Council uses across its services. It also freed green to mean success, red to mean errors and amber to mean in progress.", "Georgia's green accents didn't carry over, but her component library stayed at the heart of the build, just recoloured.")}
-          ${decision("Dark edges, light forms", "Bradley's navy and wave became the splash, welcome screen and header, but every screen you type on stays light, because it's easier to read outside on a phone.", "His dark look now frames the app rather than filling every screen.")}
-          ${decision("Menu on the right", "I moved the menu from the left to the right, so it opens from the same side as the button you tap.", "Breaks from my original Mission 3 layout.")}
-          ${fig("fx-before-after.webp", "My screens before (Mission 3) and after merging (Mission 4)", "wide")}`
-      },
-      {
-        title: "Planning the work",
-        html: `
-          <p>We all had different schedules, so everything had to work through Teams, one shared Figma file and one GitHub repo. Teams held the decisions and who owned which page, with polls when we couldn't agree.</p>
-          ${fig("fx-trello.webp", "My cards on our Trello board, colour-labelled by requirement")}
-          <ul>
-            <li><b>A card for every feature</b>, with my name, a due date for Show and Tell, and one colour for each requirement: JS interaction, accessibility, Web API and responsive.</li>
-            <li><b>A clear flow:</b> To Do, In Development, Code Review, then Completed. Nothing counted as done until a teammate had reviewed it. The team finished 40 cards.</li>
-            <li><b>Already done went straight to Completed</b>, so I could see what was actually still missing.</li>
-          </ul>`
-      },
-      {
-        title: "Setting up the build",
-        html: `
-          <p>I set up the GitHub repo and the structure the three of us built inside: a folder per person and page, a shared <code>base.css</code> turning our design system into one set of colours, buttons and forms, and a shared header and menu written once so a fix happens in one place.</p>
-          ${stats([["44", "commits from me to our shared repo"], ["5", "screens I designed and built"], ["1", "set of shared styles for every page"]])}
-          <p>I also left comments showing where each design choice came from, for example which buttons were Georgia's, so teammates could find their way around my code.</p>`
-      },
-      {
-        title: "The final design",
-        html: `
-          ${fig("fx-mainflow.webp", "The main flow I designed: splash, welcome, log in, pick an issue and add location", "wide")}
-          <p>Every screen has its loading, success and error moments designed too, not just the happy path.</p>
-          ${fig("fx-states.webp", "What happens when: signed in, wrong email, logging in, issue picked, finding location, location found, location turned off and 'Other' picked", "wide")}`
-      },
-      {
-        title: "Design vs build",
-        html: `
-          <p>Building it taught us things the design couldn't. I logged every change in the Figma file next to the screen it affected, with the reason.</p>
-          <div class="cs-trio">
-            ${fig("fixit-splash.webp", "Splash", "phone")}
-            ${fig("fixit-issue.webp", "Pick an issue", "phone")}
-            ${fig("fixit-loc.webp", "Add location, with a live map", "phone")}
-          </div>
-          ${decision("Shorter splash", "It moves on after 1.2 seconds, and there's a Continue link to skip it. Nothing is actually loading, so there's no reason to keep people waiting.", "Less time to show off the brand.")}
-          ${decision("'Takes about two minutes'", "Added under the welcome intro, because people are more likely to start a form when they know how long it takes.", "A promise the rest of the flow has to keep.")}
-          ${decision("A real map instead of a placeholder", "Exact location is the detail most often missing from reports. The live map starts on Auckland, you can move the pin by dragging, tapping or using the arrow keys, and it warns you if the pin is outside Auckland.", "More to load and test than a static image.")}
-          ${decision("Address suggestions while you type", "Typing a full address on a phone is slow, and one typo meant the pin couldn't be found. The map's own search only allows one lookup a second, so I used Photon for suggestions instead.", "A second service to depend on.")}
-          ${decision("'Location is turned off' in blue, not red", "Blocking location isn't an error, it's a choice. The message is calm, and the cursor jumps to the address box so people can just type instead.", "One more state to design and test.")}
-          <div class="cs-pair">
-            ${fig("fixit-other.webp", "'Other' opens a second list of issue types", "phone")}
-            ${fig("fixit-login.webp", "Log in, with real sign-in behind it", "phone")}
-          </div>
-          ${fig("fixit-welcome-desk.webp", "Welcome on desktop, built with media queries for phone, tablet and desktop", "browser")}`
-      },
-      {
-        title: "Interactions, APIs and security",
-        html: `
-          <ul>
-            <li><b>Pick an issue:</b> the card you pick gets a tick and a highlight, and it works with a mouse, touch or the arrow keys, because the cards are real radio buttons underneath. "Other" opens more options, and "Something else" opens a text box with a character counter.</li>
-            <li><b>Forms that explain themselves:</b> a missing answer shows a message, moves focus to the problem, and clears as soon as you fix it. Log in shows "Signing in...", locks both buttons so they can't be pressed twice, then confirms you're signed in.</li>
-            <li><b>Web APIs:</b> Geolocation is only requested when you tap "Use my current location", and it retries with a less exact position if the signal is weak. Leaflet and OpenStreetMap are open source, with no API key needed. Answers are saved between steps with sessionStorage, so nothing is lost when you go back.</li>
-            <li><b>Accessibility:</b> a hidden skip link for keyboard users, clear focus outlines, proper labels and alt text, animations that turn off if the device asks, and layouts that keep clear of notches and browser bars.</li>
-            <li><b>Security:</b> the map library is loaded with an integrity hash, so the browser refuses it if the file is ever changed. Passwords are handled by Firebase and never touch my code, which only remembers the email to show who's signed in. Anything a user types is shown as plain text, so it can never run as code.</li>
-          </ul>`
-      },
-      {
-        title: "Reviewing each other's work",
-        html: `
-          <p>Every finished card went into Code Review before it counted as done. I reviewed my teammates' cards as soon as they were placed, left feedback on Trello, and did at least three design reviews per person in Figma.</p>
-          <p>When I made small fixes in someone else's code, like a screen reader label or a missing link, I left a comment they could find by searching "Arleia" or "Peer Review", and listed the changes for the team on Teams.</p>`
-      },
-      {
-        title: "What I learned and what's next",
-        html: `
-          <ul>
-            <li><b>Phones expose what desktops hide.</b> My menu kept stuttering on phones. Waiting two animation frames before sliding it in fixed it.</li>
-            <li><b>Constraints lead to workarounds.</b> The map search's one-lookup-a-second limit is why address suggestions use Photon.</li>
-            <li><b>Team deployment has rules.</b> On Vercel's free plan, only the repo owner's commits go live, which changed how we merged and deployed.</li>
-          </ul>
-          <p class="cs-callout">Next: show existing reports as pins on the map, so people can see if an issue has already been reported before adding a 21st report.</p>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // EcoLiving
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "ecoliving",
-    tldr: { problem: "A sustainability consultancy's site was dated, hard to navigate and didn't explain its services.", role: "Research, strategy, design and build, with one partner", did: "Business and competitor analysis, personas, a sitemap and style guide, sketches tested with five people, then a coded site.", result: "A multi-page site built around what users said they needed: simple, credible, actionable." },
-    short: "A sustainability consultancy site, from business strategy to a coded build.",
-    types: ["design", "ba", "dev"],
-    title: "EcoLiving Solutions",
-    info: "Website redesign · strategy to build",
-    summary: "A website for a sustainability consultancy whose old site was outdated and hard to navigate. Taken from understanding the business through strategy, personas, sketches and user feedback to a coded multi-page site.",
-    tags: ["UX strategy", "Personas", "User feedback", "Style guide", "HTML and CSS"],
-    cover: "eco-final.webp",
-    facts: [
-      ["My role", "Research, strategy, my own sketch direction, design and build"],
-      ["Team", "Two of us, each sketching a separate direction"],
-      ["Tools", "Figma, HTML, CSS, JavaScript"],
-      ["Context", "Yoobee, UX Principles I"]
-    ],
-    links: [],
-    sections: [
-      {
-        title: "Understanding the business",
-        html: `
-          <p>EcoLiving Solutions is a consultancy helping homes, businesses and communities live more sustainably, through energy audits, lifestyle coaching and education. Their existing site didn't explain their main service, looked dated, and was hard to navigate.</p>
-          <p class="cs-callout">The business goal: build brand recognition and become a trusted authority in a space where competitors had a weak online presence.</p>
-          <p>Looking at competitors, ClimateTick had structured services but little visual engagement, and Genless Inc. was strong on education but didn't connect it to what they sold. Sites like Earth911 and Patagonia showed how education, a strong brand and interactivity keep people coming back.</p>`
-      },
-      {
-        title: "Who it's for",
-        html: `
-          <p>Educated professionals, homeowners and business owners aged 25 to 55 who actively look for sustainability advice and want it simple, credible and actionable. Their main frustration was outdated, difficult-to-navigate websites.</p>
-          ${fig("eco-persona.webp", "One of our personas: Kim, retired, keen to go green but not confident with technology", "wide")}
-          <p>Kim doesn't have much technology experience and might give up after one bad experience. Personas like hers were a reminder that navigation had to be obvious.</p>`
-      },
-      {
-        title: "Structure and style",
-        html: `
-          ${fig("eco-sitemap.webp", "Sitemap for the new site", "wide")}
-          <p>One change came straight from feedback: "Book a consultation" became <b>"Get in touch"</b>, which felt less like a commitment.</p>
-          ${fig("eco-moodboard.webp", "Mood board and style guide", "wide")}
-          <p>Montserrat for headings, Open Sans for body text: clean, modern and approachable. Four greens from dark (<code>#2E7D32</code>) to pale sage, because green signals nature, health and calm.</p>`
-      },
-      {
-        title: "Sketches and feedback",
-        html: `
-          ${pair("eco-sketch.webp", "My sketch direction (A)", "eco-lofi.webp", "Digital lo-fi wireframe")}
-          <p>We each sketched our own direction, then showed both to five people. We asked which they preferred and why, and whether they could tell what each screen was for, all recorded in their own words.</p>
-          <p>Opinions were split. Some people liked the bolder, more visually striking direction, others preferred the cleaner, more structured one, and their reasons fed into the lo-fi and hi-fi designs.</p>`
-      },
-      {
-        title: "The final site",
-        html: `
-          ${pair("eco-about.webp", "About page with video and customer stories", "eco-work.webp", "Work with us, with impact stats", "browser")}
-          ${fig("eco-final.webp", "Interactive impact section", "browser")}
-          <p>The coded site includes Home and Family, For Business, About, Work With Us, Register and Sign In pages, a help chat button, and an impact chart.</p>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // NZFTC
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "nzftc",
-    tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and developer", did: "Ran four weekly sprints on Trello, spotted and fixed a tooling risk early, and worked on the WPF build.", result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets." },
-    short: "An HR system for payroll, leave and training, run as Scrum Master.",
-    types: ["dev", "ba"],
-    title: "NZFTC employee management system",
-    info: "Desktop app · C# and WPF · Scrum Master",
-    summary: "An HR system with separate admin, employee and trainer logins, covering payroll, leave, grievances, training and holidays. I ran the project as Scrum Master and worked on the build, and we finished the requirements early enough to add extras.",
-    tags: ["C#", "WPF", "Entity Framework", "Scrum", "Role-based access"],
-    cover: "nz-payroll.webp",
-    facts: [
-      ["My role", "Scrum Master and developer"],
-      ["Team", "Two of us, over four weekly sprints"],
-      ["Tools", "C#, WPF, MaterialDesignXAML, Entity Framework, Trello, GitHub"],
-      ["Context", "Yoobee, Integrated Studio II"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/Project-1-Comprehensive-Employee-Management-System-for-NZFTC"]],
-    sections: [
-      {
-        title: "The brief",
-        html: `
-          <p>NZFTC needed one system for everything HR: employee records, payroll and payslips, leave requests, grievances, training records, departments and company holidays. Different people needed to see different things, so the system has three logins: admin, employee and trainer.</p>
-          ${fig("nz-sitemap.webp", "Sitemap: every screen and how they connect", "wide")}`
-      },
-      {
-        title: "Running it with Scrum",
-        html: `
-          <p>As Scrum Master I ran sprint planning, five-minute daily check-ins, reviews and retros, tracked everything on Trello, and kept us inside each sprint's scope.</p>
-          ${fig("nz-trello.webp", "Weekly scrum meeting template, tracked on Trello", "wide")}
-          <ul>
-            <li><b>Sprint 1:</b> plan and design. Scheduled around Labour Day.</li>
-            <li><b>Sprint 2:</b> wireframes and lo-fi done. We agreed not to start major development until hi-fi was final, so the build wouldn't drift from the design. Spotted a risk: we were on different Visual Studio versions, so we aligned them before it caused problems.</li>
-            <li><b>Sprint 3:</b> hi-fi, UML and ER diagrams signed off, styling and back-end testing under way.</li>
-            <li><b>Sprint 4:</b> polish and testing. Because we'd finished the main requirements early, we added features that weren't required, like CSV exports in more places and dashboard widgets.</li>
-          </ul>`
-      },
-      {
-        title: "Design",
-        html: `
-          ${pair("nz-wireframe.webp", "My lo-fi wireframe for the employee dashboard", "nz-styleguide.webp", "Style guide")}
-          <p>I sketched my own set of lo-fi wireframes, including the dashboard. My teammate's strength was Figma, so he led the hi-fi designs. Having one clear prototype meant we never argued about what we were building.</p>`
-      },
-      {
-        title: "The build",
-        html: `
-          ${fig("nz-payroll.webp", "Payroll management: generate weekly payslips and export them", "browser")}
-          ${fig("nz-employees.webp", "Employee management: view, edit, add and export staff", "browser")}
-          <ul>
-            <li><b>Admins</b> manage employees, departments, holidays (including recurring ones), payroll, leave approvals, grievances and training, and can export most things to CSV.</li>
-            <li><b>Employees</b> see their own training, payslips, holidays and leave, and apply for leave.</li>
-            <li>Passwords are hashed, and data is handled through Entity Framework.</li>
-          </ul>
-          ${fig("nz-erd.webp", "ER diagram for the database", "wide")}`
-      },
-      {
-        title: "What I'd do differently",
-        html: `
-          <p>I brought in a UI library (MaterialDesignXAML) before talking it through with my teammate. I explained it and showed him how to use it, and he was happy, but the decision wasn't truly shared when it was made. In a different team, that could have caused real friction, so now I raise tools before I add them.</p>
-          <p>I'm naturally fast-paced, so I deliberately slowed how I communicated: smaller, clearer updates, only moving Trello cards once my teammate was ready, and commit messages linked to the matching user story. That's a habit I've kept.</p>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // Op Shop Guide
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "op-shop-guide",
-    tldr: { problem: "Finding op shops meant Reddit threads and typing every shop into a map, one by one.", role: "Solo: research, design and build", did: "An interactive map with search, category and day filters, and an \"Open today\" button built on a free-text hours parser.", result: "60 Christchurch op shops in one place, each one tap from directions." },
-    short: "A searchable map of 60 Christchurch op shops, with 'Open today'.",
-    types: ["dev", "design"],
-    title: "Christchurch Op Shop Guide",
-    info: "Web app · maps and filtering",
-    summary: "I was finding op shops through Reddit threads and typing each one into a map. So I built the guide I wanted: search, filter by category or day, tap 'Open today', and go straight to directions.",
-    tags: ["JavaScript", "Leaflet", "OpenStreetMap", "Responsive"],
-    cover: "opshop.webp",
-    facts: [
-      ["My role", "Solo: research, design and build"],
-      ["Stack", "Plain HTML, CSS and JavaScript, Leaflet, OpenStreetMap"],
-      ["Data", "60 Christchurch op shops, each with its own source link"],
-      ["Context", "Mission Ready, Mission 2"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/mission-2-op-shop-website"]],
-    sections: [
-      {
-        title: "The problem",
-        html: `
-          <p>When I wanted to go op shopping, I'd end up on Reddit threads to find which Christchurch shops were still around and worth visiting, because that's where the up-to-date lists were. Then I'd copy each shop name and type it into a map, one by one, to see where it was and whether it was open. Not fun.</p>
-          <p>The guides that did exist were usually a screenshot of a map, so you were still searching every address yourself.</p>
-          <p class="cs-callout">What if finding an op shop near you, that's open today, took one tap instead of a Reddit thread and ten map searches?</p>
-          ${fig("opshop.webp", "The guide's home page", "browser")}`
-      },
-      {
-        title: "What it does",
-        html: `
-          <ul>
-            <li>An interactive map of op shops across Christchurch.</li>
-            <li>Search by shop name or suburb.</li>
-            <li>Filter by category: clothing, furniture, books, homewares and more.</li>
-            <li>Filter by day, with a one-tap "Open today".</li>
-            <li>A shop list that stays in sync with the map markers, each with a Google Maps directions link.</li>
-            <li>A responsive layout with a hamburger menu on small screens.</li>
-          </ul>`
-      },
-      {
-        title: "The tricky bit: opening hours",
-        html: `
-          <p>Shops write their hours however they like: "Mon–Fri 9am–4:30pm; Sat 10am–3pm", "Daily 9am–5pm", "closed Sun". To make "Open today" work, I wrote a parser that turns that free text into actual open days, including day ranges and the word "daily".</p>
-          <p>It had a real bug at first. A trailing "closed Sun" dragged a whole comma-joined clause down with it and wiped out the valid days too. Splitting on both commas and semicolons fixed it, and I left a comment in the code explaining why.</p>`
-      },
-      {
-        title: "What's next",
-        html: `<p>The shop data lives in the JavaScript for now, which is the simplest way to get it working. I've also saved it as JSON and GeoJSON so it can move to loading with <code>fetch</code> later.</p>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // Diego
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "diego",
-    tldr: { problem: "I wanted a game character without needing 3D modelling software.", role: "Solo", did: "Built an owl entirely from basic Three.js shapes, with breathing, blinking and a hazy scene.", result: "A living 3D character, deployed on Vercel and headed for a game." },
-    short: "A 3D owl built entirely from basic Three.js shapes.",
-    types: ["dev", "design"],
-    title: "Diego the owl",
-    info: "3D character · Three.js",
-    summary: "A 3D owl built entirely from basic shapes, with no models or artwork. He breathes, blinks and sits on a branch in a hazy cherry-tree scene you can spin and zoom.",
-    tags: ["Three.js", "3D", "Animation"],
-    cover: "diego.webp",
-    facts: [
-      ["My role", "Solo"],
-      ["Stack", "Three.js, deployed on Vercel"],
-      ["Future", "Headed for a game"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/diego-the-owl"]],
-    sections: [
-      {
-        title: "How he's made",
-        html: `
-          ${clip("diego-clip.mp4", "Diego turning on his branch, recorded from the live build", "diego-clip-poster.webp")}
-          <p>Everything you see is plain shapes. Two stretched spheres for the body and head. Layered discs for the round owl face. Stacked spheres for eyes, with a tiny bright dot to make them glossy. Lots of small flattened balls wrapped around the body like scales on a pinecone for feathers.</p>
-          <p>The trees further away get a lighter, hazier colour so they read as distant. Soft clouds drift, specks float in the air, and Diego gently bobs like he's breathing and blinks every so often, so he feels alive even when nobody's touching the screen.</p>`
-      }
-    ]
-  },
-
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // Student management system
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "student-management",
-    tldr: { problem: "A school needed to manage students, teachers, courses and grades with different access levels.", role: "Solo", did: "Analysed requirements, designed UML class diagrams, then built it in C++ around OOP.", result: "A 2,800-line working app with admin and teacher logins and student reports." },
-    short: "A C++ student and grades system, designed in UML first.",
-    types: ["dev"],
-    title: "Student management system",
-    info: "Console app · C++",
-    summary: "A 2,800-line C++ app for managing students, teachers, courses and grades, with admin and teacher logins, masked password entry and student reports. Planned with UML first and built around object-oriented design.",
-    tags: ["C++", "OOP", "UML", "Reports"],
-    cover: "cpp-ink.svg",
-    facts: [
-      ["My role", "Solo: analysis, UML design, build and review"],
-      ["Stack", "C++"],
-      ["Context", "Yoobee, Development Principles II"]
-    ],
-    links: [],
-    sections: [
-      {
-        title: "Design first",
-        html: `<p>Before writing code, I worked through the requirements, identified where OOP concepts fit, and drew UML class diagrams. The build then followed the design rather than the other way round.</p>`
-      },
-      {
-        title: "How it's built",
-        html: `
-          <ul>
-            <li><b>Inheritance:</b> Student and Teacher both inherit from a Person base class.</li>
-            <li><b>Polymorphism:</b> each person reports their own role through a shared interface.</li>
-            <li><b>Aggregation:</b> a Course points to its Teacher without owning them.</li>
-            <li><b>Reports:</b> a StudentReport builds on a general Report class.</li>
-            <li><b>Logins:</b> admins can create teacher accounts, and passwords are masked as you type.</li>
-            <li><b>Cross-platform details:</b> console colours and safe time handling on both Windows and other systems.</li>
-          </ul>`
-      }
-    ]
-  },
-
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Online car insurance (a Mission Ready brief from a used car dealer,
   // kept unnamed and with their logos blurred for copyright)
@@ -965,9 +524,7 @@ window.PROJECTS = [
         html: `
           ${fig("ci-listing-ba.webp", "Car listing, lo-fi before and hi-fi after: insurance sits right in the price panel", "wide")}
           ${fig("ci-help-ba.webp", "What you need to know, before and after: Learn more on every cover card, and Diego in place of the plain AI button", "wide")}
-          <p>The helper became Diego, the owl from my Three.js project, so it has a face people notice. The in-page Ask Diego button greys out while the chat is open, so it never shows twice.</p>
-          ${pair("ci-listing-phone.webp", "Car listing on mobile", "ci-diego-phone.webp", "On mobile, Diego's chat opens full screen", "phone")}
-          <p>Mobile wasn't part of the test, but I designed a mobile version of every screen too.</p>`
+          <p>The helper became Diego, the owl from my Three.js project, so it has a face people notice. The in-page Ask Diego button greys out while the chat is open, so it never shows twice.</p>`
       },
       {
         title: "Style guide and UI kit",
@@ -978,5 +535,437 @@ window.PROJECTS = [
           ${fig("ci-kit-garage.webp", "The same UI kit as a garage, click to see it full size", "wide")}`
       }
     ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // FixIt
+  // details from my commits, our Trello board and the Mission X Figma file
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "fixit",
+    tldr: { problem: "Council reports often miss the exact location, and the same issue can be reported 20 times.", role: "UX/UI and front end for the core flow, plus the repo and shared styles", did: "Merged three designs into one system, designed and built five screens, and logged every design-to-build change with a reason.", result: "Shipped and presented at Show and Tell, with a live map, address suggestions and 44 commits from me." },
+    featured: true,
+    short: "Report a street issue to the council in about two minutes.",
+    types: ["design", "ba", "dev"],
+    title: "FixIt",
+    info: "Team project · council reporting app",
+    summary: "A mobile-first way to report potholes, graffiti and broken streetlights to the council. Three of us merged three separate designs into one design system, then built it. I designed and built the core flow, from opening the app to pinning the exact location, and set up the repo, shared styles and header every page uses.",
+    tags: ["Figma", "Leaflet", "Geolocation", "Accessibility", "Team"],
+    cover: "fixit-welcome-desk.webp",
+    facts: [
+      ["My role", "UX/UI and front end for the core flow: splash, welcome, log in, pick an issue, add location"],
+      ["Team", "Three designer-developers, one Figma file, one repo"],
+      ["Tools", "Figma, Trello, GitHub, Vercel, HTML, CSS, JavaScript, Leaflet"],
+      ["Context", "Mission Ready, Missions 3 to X. A student concept, not affiliated with Auckland Council"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/FixItGroupProject"]],
+    sections: [
+      {
+        title: "The problem",
+        html: `
+          <p>When people spot a pothole, a broken streetlight or dumped rubbish, reporting it to the council should be quick. In practice, reports often arrive without the one thing the crew needs most: exactly where the problem is.</p>
+          <p>The council also told us the same problem can be reported 20 times, and they can't update everyone who reported it.</p>
+          <p class="cs-callout">How might we make reporting an issue take about two minutes on a phone, and make the location impossible to get wrong?</p>`
+      },
+      {
+        title: "Three designs into one",
+        html: `
+          <p>Each of us had designed our own version in Mission 3. Mine was light with blue buttons, Georgia's was light with green accents, and Bradley's was dark navy with lots of depth.</p>
+          ${fig("fx-started.webp", "Where we started: my design (light, blue buttons), Georgia's (light, green accents) and Bradley's (dark navy)", "wide")}
+          <p>Instead of picking favourites, we went back through the class feedback on all three, listed every feature that was praised, and kept those. We compared the three files feature by feature, and most big decisions were already unanimous: all three had a step-by-step progress bar and a "Use my current location" button.</p>
+          <ul>
+            <li><b>From me, the shape of the flow:</b> the logo and the colours matched to it, buttons at the bottom in thumb reach (feedback: "clear that you've designed for mobile"), Continue with Google, the loading and success screens, and "Use my current location".</li>
+            <li><b>From Georgia, the parts you type into:</b> her component library, the four-step flow, the issue list, the urgent help box and much of the wording.</li>
+            <li><b>From Bradley, the look:</b> the wave background, the navy header and an icon for every issue type. He and I made the splash screen together.</li>
+          </ul>
+          ${decision("Blue, not green", "Two of the three designs were already blue, and it's the colour Auckland Council uses across its services. It also freed green to mean success, red to mean errors and amber to mean in progress.", "Georgia's green accents didn't carry over, but her component library stayed at the heart of the build, just recoloured.")}
+          ${decision("Dark edges, light forms", "Bradley's navy and wave became the splash, welcome screen and header, but every screen you type on stays light, because it's easier to read outside on a phone.", "His dark look now frames the app rather than filling every screen.")}
+          ${decision("Menu on the right", "I moved the menu from the left to the right, so it opens from the same side as the button you tap.", "Breaks from my original Mission 3 layout.")}
+          ${fig("fx-before-after.webp", "My screens before (Mission 3) and after merging (Mission 4)", "wide")}`
+      },
+      {
+        title: "Planning the work",
+        html: `
+          <p>We all had different schedules, so everything had to work through Teams, one shared Figma file and one GitHub repo. Teams held the decisions and who owned which page, with polls when we couldn't agree.</p>
+          ${fig("fx-trello.webp", "My cards on our Trello board, colour-labelled by requirement")}
+          <ul>
+            <li><b>A card for every feature</b>, with my name, a due date for Show and Tell, and one colour for each requirement: JS interaction, accessibility, Web API and responsive.</li>
+            <li><b>A clear flow:</b> To Do, In Development, Code Review, then Completed. Nothing counted as done until a teammate had reviewed it. The team finished 40 cards.</li>
+            <li><b>Already done went straight to Completed</b>, so I could see what was actually still missing.</li>
+          </ul>`
+      },
+      {
+        title: "Setting up the build",
+        html: `
+          <p>I set up the GitHub repo and the structure the three of us built inside: a folder per person and page, a shared <code>base.css</code> turning our design system into one set of colours, buttons and forms, and a shared header and menu written once so a fix happens in one place.</p>
+          ${stats([["44", "commits from me to our shared repo"], ["5", "screens I designed and built"], ["1", "set of shared styles for every page"]])}
+          <p>I also left comments showing where each design choice came from, for example which buttons were Georgia's, so teammates could find their way around my code.</p>`
+      },
+      {
+        title: "The final design",
+        html: `
+          ${fig("fx-mainflow.webp", "The main flow I designed: splash, welcome, log in, pick an issue and add location", "wide")}
+          <p>Every screen has its loading, success and error moments designed too, not just the happy path.</p>
+          ${fig("fx-states.webp", "What happens when: signed in, wrong email, logging in, issue picked, finding location, location found, location turned off and 'Other' picked", "wide")}`
+      },
+      {
+        title: "Design vs build",
+        html: `
+          <p>Building it taught us things the design couldn't. I logged every change in the Figma file next to the screen it affected, with the reason.</p>
+          <div class="cs-trio">
+            ${fig("fixit-splash.webp", "Splash", "phone")}
+            ${fig("fixit-issue.webp", "Pick an issue", "phone")}
+            ${fig("fixit-loc.webp", "Add location, with a live map", "phone")}
+          </div>
+          ${decision("Shorter splash", "It moves on after 1.2 seconds, and there's a Continue link to skip it. Nothing is actually loading, so there's no reason to keep people waiting.", "Less time to show off the brand.")}
+          ${decision("'Takes about two minutes'", "Added under the welcome intro, because people are more likely to start a form when they know how long it takes.", "A promise the rest of the flow has to keep.")}
+          ${decision("A real map instead of a placeholder", "Exact location is the detail most often missing from reports. The live map starts on Auckland, you can move the pin by dragging, tapping or using the arrow keys, and it warns you if the pin is outside Auckland.", "More to load and test than a static image.")}
+          ${decision("Address suggestions while you type", "Typing a full address on a phone is slow, and one typo meant the pin couldn't be found. The map's own search only allows one lookup a second, so I used Photon for suggestions instead.", "A second service to depend on.")}
+          ${decision("'Location is turned off' in blue, not red", "Blocking location isn't an error, it's a choice. The message is calm, and the cursor jumps to the address box so people can just type instead.", "One more state to design and test.")}
+          <div class="cs-pair">
+            ${fig("fixit-other.webp", "'Other' opens a second list of issue types", "phone")}
+            ${fig("fixit-login.webp", "Log in, with real sign-in behind it", "phone")}
+          </div>
+          ${fig("fixit-welcome-desk.webp", "Welcome on desktop, built with media queries for phone, tablet and desktop", "browser")}`
+      },
+      {
+        title: "Interactions, APIs and security",
+        html: `
+          <ul>
+            <li><b>Pick an issue:</b> the card you pick gets a tick and a highlight, and it works with a mouse, touch or the arrow keys, because the cards are real radio buttons underneath. "Other" opens more options, and "Something else" opens a text box with a character counter.</li>
+            <li><b>Forms that explain themselves:</b> a missing answer shows a message, moves focus to the problem, and clears as soon as you fix it. Log in shows "Signing in...", locks both buttons so they can't be pressed twice, then confirms you're signed in.</li>
+            <li><b>Web APIs:</b> Geolocation is only requested when you tap "Use my current location", and it retries with a less exact position if the signal is weak. Leaflet and OpenStreetMap are open source, with no API key needed. Answers are saved between steps with sessionStorage, so nothing is lost when you go back.</li>
+            <li><b>Accessibility:</b> a hidden skip link for keyboard users, clear focus outlines, proper labels and alt text, animations that turn off if the device asks, and layouts that keep clear of notches and browser bars.</li>
+            <li><b>Security:</b> the map library is loaded with an integrity hash, so the browser refuses it if the file is ever changed. Passwords are handled by Firebase and never touch my code, which only remembers the email to show who's signed in. Anything a user types is shown as plain text, so it can never run as code.</li>
+          </ul>`
+      },
+      {
+        title: "Reviewing each other's work",
+        html: `
+          <p>Every finished card went into Code Review before it counted as done. I reviewed my teammates' cards as soon as they were placed, left feedback on Trello, and did at least three design reviews per person in Figma.</p>
+          <p>When I made small fixes in someone else's code, like a screen reader label or a missing link, I left a comment they could find by searching "Arleia" or "Peer Review", and listed the changes for the team on Teams.</p>`
+      },
+      {
+        title: "What I learned and what's next",
+        html: `
+          <ul>
+            <li><b>Phones expose what desktops hide.</b> My menu kept stuttering on phones. Waiting two animation frames before sliding it in fixed it.</li>
+            <li><b>Constraints lead to workarounds.</b> The map search's one-lookup-a-second limit is why address suggestions use Photon.</li>
+            <li><b>Team deployment has rules.</b> On Vercel's free plan, only the repo owner's commits go live, which changed how we merged and deployed.</li>
+          </ul>
+          <p class="cs-callout">Next: show existing reports as pins on the map, so people can see if an issue has already been reported before adding a 21st report.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // NZFTC
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "nzftc",
+    tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and developer", did: "Ran four weekly sprints on Trello, spotted and fixed a tooling risk early, and worked on the WPF build.", result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets." },
+    short: "An HR system for payroll, leave and training, run as Scrum Master.",
+    types: ["dev", "ba"],
+    title: "NZFTC employee management system",
+    info: "Desktop app · C# and WPF · Scrum Master",
+    summary: "An HR system with separate admin, employee and trainer logins, covering payroll, leave, grievances, training and holidays. I ran the project as Scrum Master and worked on the build, and we finished the requirements early enough to add extras.",
+    tags: ["C#", "WPF", "Entity Framework", "Scrum", "Role-based access"],
+    cover: "nz-payroll.webp",
+    facts: [
+      ["My role", "Scrum Master and developer"],
+      ["Team", "Two of us, over four weekly sprints"],
+      ["Tools", "C#, WPF, MaterialDesignXAML, Entity Framework, Trello, GitHub"],
+      ["Context", "Yoobee, Integrated Studio II"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/Project-1-Comprehensive-Employee-Management-System-for-NZFTC"]],
+    sections: [
+      {
+        title: "The brief",
+        html: `
+          <p>NZFTC needed one system for everything HR: employee records, payroll and payslips, leave requests, grievances, training records, departments and company holidays. Different people needed to see different things, so the system has three logins: admin, employee and trainer.</p>
+          ${fig("nz-sitemap.webp", "Sitemap: every screen and how they connect", "wide")}`
+      },
+      {
+        title: "Running it with Scrum",
+        html: `
+          <p>As Scrum Master I ran sprint planning, five-minute daily check-ins, reviews and retros, tracked everything on Trello, and kept us inside each sprint's scope.</p>
+          ${fig("nz-trello.webp", "Weekly scrum meeting template, tracked on Trello", "wide")}
+          <ul>
+            <li><b>Sprint 1:</b> plan and design. Scheduled around Labour Day.</li>
+            <li><b>Sprint 2:</b> wireframes and lo-fi done. We agreed not to start major development until hi-fi was final, so the build wouldn't drift from the design. Spotted a risk: we were on different Visual Studio versions, so we aligned them before it caused problems.</li>
+            <li><b>Sprint 3:</b> hi-fi, UML and ER diagrams signed off, styling and back-end testing under way.</li>
+            <li><b>Sprint 4:</b> polish and testing. Because we'd finished the main requirements early, we added features that weren't required, like CSV exports in more places and dashboard widgets.</li>
+          </ul>`
+      },
+      {
+        title: "Design",
+        html: `
+          ${pair("nz-wireframe.webp", "My lo-fi wireframe for the employee dashboard", "nz-styleguide.webp", "Style guide")}
+          <p>I sketched my own set of lo-fi wireframes, including the dashboard. My teammate's strength was Figma, so he led the hi-fi designs. Having one clear prototype meant we never argued about what we were building.</p>`
+      },
+      {
+        title: "The build",
+        html: `
+          ${fig("nz-payroll.webp", "Payroll management: generate weekly payslips and export them", "browser")}
+          ${fig("nz-employees.webp", "Employee management: view, edit, add and export staff", "browser")}
+          <ul>
+            <li><b>Admins</b> manage employees, departments, holidays (including recurring ones), payroll, leave approvals, grievances and training, and can export most things to CSV.</li>
+            <li><b>Employees</b> see their own training, payslips, holidays and leave, and apply for leave.</li>
+            <li>Passwords are hashed, and data is handled through Entity Framework.</li>
+          </ul>
+          ${fig("nz-erd.webp", "ER diagram for the database", "wide")}`
+      },
+      {
+        title: "What I'd do differently",
+        html: `
+          <p>I brought in a UI library (MaterialDesignXAML) before talking it through with my teammate. I explained it and showed him how to use it, and he was happy, but the decision wasn't truly shared when it was made. In a different team, that could have caused real friction, so now I raise tools before I add them.</p>
+          <p>I'm naturally fast-paced, so I deliberately slowed how I communicated: smaller, clearer updates, only moving Trello cards once my teammate was ready, and commit messages linked to the matching user story. That's a habit I've kept.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Trade Me Listing Checker
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "trade-me-checker",
+    tldr: { problem: "Listings use real brand photos and hide \"generic\" in the title, and the seller stays legally covered.", role: "Solo: idea, design and build", did: "A rules engine that catches common tells for free, with an AI second opinion only when the rules are unsure.", result: "Working end to end, tested, rate limited and locked to localhost so it can never run up a surprise bill." },
+    featured: true,
+    short: "Spots scam and knockoff patterns in Trade Me listings, with AI only as a fallback.",
+    types: ["dev", "design"],
+    title: "Trade Me Listing Checker",
+    info: "Personal project · Node.js tool",
+    summary: "A tool that flags counterfeit and scam patterns in Trade Me listings before you buy. Free local rules run first, and an AI second opinion is only called when the rules are unsure, which keeps it fast, cheap and safe to run.",
+    tags: ["Node.js", "Express", "API integration", "Testing", "Security"],
+    cover: "tm.webp",
+    facts: [
+      ["My role", "Solo: idea, design, back end, front end, testing"],
+      ["Stack", "Node.js, Express, plain HTML, CSS and JavaScript"],
+      ["Built for", "NZ buyers checking a listing before they bid"],
+      ["Status", "Working end to end, runs locally"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/trademe-listing-checker"]],
+    sections: [
+      {
+        title: "Why I built it",
+        html: `
+          <p>I bought a supplement online where the listing used the real brand's product photos, but the title said "Generic". What arrived was a random knockoff powder. When I tried to dispute it, the seller was covered, because the word "Generic" was technically disclosed.</p>
+          <p class="cs-callout">That's the loophole: branded photos catch your eye, and one buried disclaimer word keeps the seller legally in the clear.</p>
+          <p>So this tool isn't just a scam keyword search. It looks for the <em>gap</em> between what a listing shows and what it says, before you buy rather than after.</p>`
+      },
+      {
+        title: "How it works",
+        html: `
+          ${fig("tm.webp", "Paste a listing, or import it from a link, and get a report", "browser")}
+          <ol class="cs-steps">
+            <li><b>Free local rules first.</b> Pattern checks run on your machine and catch the obvious tells.</li>
+            <li><b>AI only when it's unsure.</b> If the rules are inconclusive, the listing text goes to an AI model with a narrow, factual prompt: point out specific things grounded in the text, no speculation.</li>
+            <li><b>A clear report.</b> A low, medium or high risk level, which rules triggered and why, and the second opinion's notes if one was needed.</li>
+          </ol>
+          <p>The rules currently cover:</p>
+          <ul>
+            <li><b>Hedge language</b> around brand names: "compatible with", "inspired by", "generic".</li>
+            <li><b>Vague sourcing:</b> "overseas warehouse" or "direct import" with nothing about condition or local stock.</li>
+            <li><b>Templated or thin descriptions.</b></li>
+            <li><b>Seller feedback that doesn't fit the price:</b> a new account with few reviews selling a high-value item.</li>
+          </ul>`
+      },
+      {
+        title: "Decisions",
+        html: `
+          ${decision("Rules first, AI second", "Most of these tells are patterns and don't need a model at all. Running free rules first keeps the common case instant and costs nothing.", "The rules need maintaining as new tricks appear, so adding a rule is documented in the rules file itself.")}
+          ${decision("One place decides the risk", "All the risk logic lives in one service, kept out of the web route on purpose, so it can be reused from a script or a test without dragging Express along.", "One more layer to follow, but each part has one job.")}
+          ${decision("Locked to my own machine", "The check endpoint can trigger a paid API call. It binds to localhost by default, has rate limiting as a second layer, and the key lives in a .env file the front end never touches.", "It isn't a public service, deliberately, because an unwatched paid endpoint is how a demo turns into a surprise bill.")}
+          ${decision("Import from a link", "Typing everything in is tedious, so you can paste a listing link and it fills the form, with every field still editable. Trade Me pages render in the browser, so this uses a headless browser on the server.", "It only accepts Trade Me listing URLs and is rate limited much more tightly, because starting a browser per request is expensive.")}`
+      },
+      {
+        title: "Design",
+        html: `
+          <p>Dark ocean blue with warm coral as the single accent colour. I kept the coral deliberately separate from the red, amber and green used for risk levels, so a button never reads like a verdict. Space Grotesk for headings, Work Sans for body text, and the results screen is styled as an actual report rather than an alert box.</p>`
+      },
+      {
+        title: "Testing and what's next",
+        html: `
+          <p>Unit tests cover the pattern rules and the link importer. The rules are plain functions with no network calls, so they're the cheapest part to test and the part most likely to break as rules are added.</p>
+          <p>Next up: more pattern rules and general polish.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // EcoLiving
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "ecoliving",
+    tldr: { problem: "A sustainability consultancy's site was dated, hard to navigate and didn't explain its services.", role: "Research, strategy, design and build, with one partner", did: "Business and competitor analysis, personas, a sitemap and style guide, sketches tested with five people, then a coded site.", result: "A multi-page site built around what users said they needed: simple, credible, actionable." },
+    short: "A sustainability consultancy site, from business strategy to a coded build.",
+    types: ["design", "ba", "dev"],
+    title: "EcoLiving Solutions",
+    info: "Website redesign · strategy to build",
+    summary: "A website for a sustainability consultancy whose old site was outdated and hard to navigate. Taken from understanding the business through strategy, personas, sketches and user feedback to a coded multi-page site.",
+    tags: ["UX strategy", "Personas", "User feedback", "Style guide", "HTML and CSS"],
+    cover: "eco-final.webp",
+    facts: [
+      ["My role", "Research, strategy, my own sketch direction, design and build"],
+      ["Team", "Two of us, each sketching a separate direction"],
+      ["Tools", "Figma, HTML, CSS, JavaScript"],
+      ["Context", "Yoobee, UX Principles I"]
+    ],
+    links: [],
+    sections: [
+      {
+        title: "Understanding the business",
+        html: `
+          <p>EcoLiving Solutions is a consultancy helping homes, businesses and communities live more sustainably, through energy audits, lifestyle coaching and education. Their existing site didn't explain their main service, looked dated, and was hard to navigate.</p>
+          <p class="cs-callout">The business goal: build brand recognition and become a trusted authority in a space where competitors had a weak online presence.</p>
+          <p>Looking at competitors, ClimateTick had structured services but little visual engagement, and Genless Inc. was strong on education but didn't connect it to what they sold. Sites like Earth911 and Patagonia showed how education, a strong brand and interactivity keep people coming back.</p>`
+      },
+      {
+        title: "Who it's for",
+        html: `
+          <p>Educated professionals, homeowners and business owners aged 25 to 55 who actively look for sustainability advice and want it simple, credible and actionable. Their main frustration was outdated, difficult-to-navigate websites.</p>
+          ${fig("eco-persona.webp", "One of our personas: Kim, retired, keen to go green but not confident with technology", "wide")}
+          <p>Kim doesn't have much technology experience and might give up after one bad experience. Personas like hers were a reminder that navigation had to be obvious.</p>`
+      },
+      {
+        title: "Structure and style",
+        html: `
+          ${fig("eco-sitemap.webp", "Sitemap for the new site", "wide")}
+          <p>One change came straight from feedback: "Book a consultation" became <b>"Get in touch"</b>, which felt less like a commitment.</p>
+          ${fig("eco-moodboard.webp", "Mood board and style guide", "wide")}
+          <p>Montserrat for headings, Open Sans for body text: clean, modern and approachable. Four greens from dark (<code>#2E7D32</code>) to pale sage, because green signals nature, health and calm.</p>`
+      },
+      {
+        title: "Sketches and feedback",
+        html: `
+          ${pair("eco-sketch.webp", "My sketch direction (A)", "eco-lofi.webp", "Digital lo-fi wireframe")}
+          <p>We each sketched our own direction, then showed both to five people. We asked which they preferred and why, and whether they could tell what each screen was for, all recorded in their own words.</p>
+          <p>Opinions were split. Some people liked the bolder, more visually striking direction, others preferred the cleaner, more structured one, and their reasons fed into the lo-fi and hi-fi designs.</p>`
+      },
+      {
+        title: "The final site",
+        html: `
+          ${pair("eco-about.webp", "About page with video and customer stories", "eco-work.webp", "Work with us, with impact stats", "browser")}
+          ${fig("eco-final.webp", "Interactive impact section", "browser")}
+          <p>The coded site includes Home and Family, For Business, About, Work With Us, Register and Sign In pages, a help chat button, and an impact chart.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Diego
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "diego",
+    tldr: { problem: "I wanted a game character without needing 3D modelling software.", role: "Solo", did: "Built an owl entirely from basic Three.js shapes, with breathing, blinking and a hazy scene.", result: "A living 3D character, deployed on Vercel and headed for a game." },
+    short: "A 3D owl built entirely from basic Three.js shapes.",
+    types: ["dev", "design"],
+    title: "Diego the owl",
+    info: "3D character · Three.js",
+    summary: "A 3D owl built entirely from basic shapes, with no models or artwork. He breathes, blinks and sits on a branch in a hazy cherry-tree scene you can spin and zoom.",
+    tags: ["Three.js", "3D", "Animation"],
+    cover: "diego.webp",
+    facts: [
+      ["My role", "Solo"],
+      ["Stack", "Three.js, deployed on Vercel"],
+      ["Future", "Headed for a game"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/diego-the-owl"]],
+    sections: [
+      {
+        title: "How he's made",
+        html: `
+          ${clip("diego-clip.mp4", "Diego turning on his branch, recorded from the live build", "diego-clip-poster.webp")}
+          <p>Everything you see is plain shapes. Two stretched spheres for the body and head. Layered discs for the round owl face. Stacked spheres for eyes, with a tiny bright dot to make them glossy. Lots of small flattened balls wrapped around the body like scales on a pinecone for feathers.</p>
+          <p>The trees further away get a lighter, hazier colour so they read as distant. Soft clouds drift, specks float in the air, and Diego gently bobs like he's breathing and blinks every so often, so he feels alive even when nobody's touching the screen.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Op Shop Guide
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "op-shop-guide",
+    tldr: { problem: "Finding op shops meant Reddit threads and typing every shop into a map, one by one.", role: "Solo: research, design and build", did: "An interactive map with search, category and day filters, and an \"Open today\" button built on a free-text hours parser.", result: "60 Christchurch op shops in one place, each one tap from directions." },
+    short: "A searchable map of 60 Christchurch op shops, with 'Open today'.",
+    types: ["dev", "design"],
+    title: "Christchurch Op Shop Guide",
+    info: "Web app · maps and filtering",
+    summary: "I was finding op shops through Reddit threads and typing each one into a map. So I built the guide I wanted: search, filter by category or day, tap 'Open today', and go straight to directions.",
+    tags: ["JavaScript", "Leaflet", "OpenStreetMap", "Responsive"],
+    cover: "opshop.webp",
+    facts: [
+      ["My role", "Solo: research, design and build"],
+      ["Stack", "Plain HTML, CSS and JavaScript, Leaflet, OpenStreetMap"],
+      ["Data", "60 Christchurch op shops, each with its own source link"],
+      ["Context", "Mission Ready, Mission 2"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/mission-2-op-shop-website"]],
+    sections: [
+      {
+        title: "The problem",
+        html: `
+          <p>When I wanted to go op shopping, I'd end up on Reddit threads to find which Christchurch shops were still around and worth visiting, because that's where the up-to-date lists were. Then I'd copy each shop name and type it into a map, one by one, to see where it was and whether it was open. Not fun.</p>
+          <p>The guides that did exist were usually a screenshot of a map, so you were still searching every address yourself.</p>
+          <p class="cs-callout">What if finding an op shop near you, that's open today, took one tap instead of a Reddit thread and ten map searches?</p>
+          ${fig("opshop.webp", "The guide's home page", "browser")}`
+      },
+      {
+        title: "What it does",
+        html: `
+          <ul>
+            <li>An interactive map of op shops across Christchurch.</li>
+            <li>Search by shop name or suburb.</li>
+            <li>Filter by category: clothing, furniture, books, homewares and more.</li>
+            <li>Filter by day, with a one-tap "Open today".</li>
+            <li>A shop list that stays in sync with the map markers, each with a Google Maps directions link.</li>
+            <li>A responsive layout with a hamburger menu on small screens.</li>
+          </ul>`
+      },
+      {
+        title: "The tricky bit: opening hours",
+        html: `
+          <p>Shops write their hours however they like: "Mon–Fri 9am–4:30pm; Sat 10am–3pm", "Daily 9am–5pm", "closed Sun". To make "Open today" work, I wrote a parser that turns that free text into actual open days, including day ranges and the word "daily".</p>
+          <p>It had a real bug at first. A trailing "closed Sun" dragged a whole comma-joined clause down with it and wiped out the valid days too. Splitting on both commas and semicolons fixed it, and I left a comment in the code explaining why.</p>`
+      },
+      {
+        title: "What's next",
+        html: `<p>The shop data lives in the JavaScript for now, which is the simplest way to get it working. I've also saved it as JSON and GeoJSON so it can move to loading with <code>fetch</code> later.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Student management system
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "student-management",
+    tldr: { problem: "A school needed to manage students, teachers, courses and grades with different access levels.", role: "Solo", did: "Analysed requirements, designed UML class diagrams, then built it in C++ around OOP.", result: "A 2,800-line working app with admin and teacher logins and student reports." },
+    short: "A C++ student and grades system, designed in UML first.",
+    types: ["dev"],
+    title: "Student management system",
+    info: "Console app · C++",
+    summary: "A 2,800-line C++ app for managing students, teachers, courses and grades, with admin and teacher logins, masked password entry and student reports. Planned with UML first and built around object-oriented design.",
+    tags: ["C++", "OOP", "UML", "Reports"],
+    cover: "cpp-ink.svg",
+    facts: [
+      ["My role", "Solo: analysis, UML design, build and review"],
+      ["Stack", "C++"],
+      ["Context", "Yoobee, Development Principles II"]
+    ],
+    links: [],
+    sections: [
+      {
+        title: "Design first",
+        html: `<p>Before writing code, I worked through the requirements, identified where OOP concepts fit, and drew UML class diagrams. The build then followed the design rather than the other way round.</p>`
+      },
+      {
+        title: "How it's built",
+        html: `
+          <ul>
+            <li><b>Inheritance:</b> Student and Teacher both inherit from a Person base class.</li>
+            <li><b>Polymorphism:</b> each person reports their own role through a shared interface.</li>
+            <li><b>Aggregation:</b> a Course points to its Teacher without owning them.</li>
+            <li><b>Reports:</b> a StudentReport builds on a general Report class.</li>
+            <li><b>Logins:</b> admins can create teacher accounts, and passwords are masked as you type.</li>
+            <li><b>Cross-platform details:</b> console colours and safe time handling on both Windows and other systems.</li>
+          </ul>`
+      }
+    ]
   }
+
 ];

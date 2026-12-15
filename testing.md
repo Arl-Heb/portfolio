@@ -8,6 +8,9 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 2026-12-16 | Page changes | Every page, desktop and phone | New pages appeared at the old scroll spot then glided to the top. Now they start at the top and fade up in. | fixed | ★ |
+| 2026-12-16 | Images fading in | Case studies and Projects list | Images fade in as they load instead of popping in. Checked none get stuck hidden after scrolling the whole page. | improved |  |
+| 2026-12-16 | Project order | Projects page and home spinner | Reordered so the strongest case studies come first, every list and the stars follow it. | pass |  |
 | 2026-12-16 | Case study charts | Desktop and phone | Journey map, sitemap, user flow and severity charts drawn in code, sharp at any zoom, no console errors. | pass | ★ |
 | 2026-12-16 | User flow on a phone | Case study, 390px | Flow was cut off with no sign it scrolled. Added a swipe hint and a fade on the right edge. | fixed |  |
 | 2026-12-16 | Sitemap rails | Case study, desktop | Rail lines ran past the last page in each column. Moved the rail onto each item so it stops at the last one. | fixed |  |
