@@ -1286,8 +1286,20 @@
   const sprint = document.getElementById("sprintSketch");
   if (sprint) drawSprint(sprint);
 
-  // the vistas ink themselves in as they scroll into view
-  document.querySelectorAll("svg[data-vista]").forEach(drawVista);
+  // each vista is only built when it's getting close to the screen (or its
+  // page is opened), not all at once on load. building them all up front kept
+  // the browser busy for over a second on phones before you could scroll
+  const build = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        drawVista(entry.target);
+        build.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: "900px 0px" });
+  document.querySelectorAll("svg[data-vista]").forEach(svg => build.observe(svg));
+
+  // then they ink themselves in as they scroll into view
   const seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
