@@ -537,6 +537,15 @@
       background: linear-gradient(90deg, rgba(127, 227, 212, 0.05), transparent);
     }
 
+    .project .project-thumb {
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease;
+    }
+
+    .project:hover .project-thumb {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--ink-line) 40%, transparent);
+    }
+
     .project[hidden] {
       display: none;
     }
@@ -593,13 +602,33 @@
       gap: 6px;
     }
 
+    /* project type, a thin ink pill with a little star, same as the rest of the site */
     .badge {
-      padding: 5px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border: 1px solid color-mix(in srgb, var(--ink-line) 28%, transparent);
       border-radius: 99px;
-      font-size: 13px;
+      color: var(--text-soft);
+      font-size: 12px;
       font-weight: 500;
+      letter-spacing: 0.02em;
       white-space: nowrap;
     }
+
+    .badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: currentColor;
+      -webkit-mask: var(--star) center / contain no-repeat;
+      mask: var(--star) center / contain no-repeat;
+    }
+
+    .badge-dev::before { background: var(--aqua); }
+    .badge-design::before { background: #c3b6e8; }
+    .badge-ba::before { background: #e6b48a; }
 
     /* ~~~ About Section ~~~ */
     .about,
@@ -1287,6 +1316,34 @@
       line-height: 1.45;
     }
 
+    /* names under the project stars, small spaced capitals like the map labels */
+    .star-labels {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .star-labels span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--text-soft);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0.6;
+      transition: opacity 0.3s ease, color 0.3s ease;
+    }
+
+    .star-labels span.lit {
+      color: var(--aqua);
+      opacity: 1;
+    }
+
     /* ~~~ Work page sky band ~~~ */
     /* left see-through on purpose, the project stars sit in this space */
     .view .sky-band {
@@ -1307,7 +1364,7 @@
     .sky-scene {
       position: absolute;
       left: 0;
-      bottom: 34px;
+      bottom: 44px;
       width: 100%;
       height: clamp(170px, 20vw, 290px);
       -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 70%, #000 50%, transparent 100%);
@@ -1315,11 +1372,19 @@
       pointer-events: none;
     }
 
+    .sky-band .on-narrow { display: none; }
+
+    @media (max-width: 759px) {
+      .sky-band .on-wide { display: none; }
+      .sky-band .on-narrow { display: inline; }
+    }
+
     .sky-band p {
       position: relative;
       margin: 0;
       color: var(--grey);
-      font-size: 13px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
     }
 
     /* fades in from the sky band instead of a hard edge */
@@ -2440,7 +2505,7 @@
       <div class="sky-band">
         <!-- below is Taranaki Maunga under the project stars, js/ink.js draws it -->
         <svg class="sky-scene" data-vista="taranaki" aria-hidden="true"></svg>
-        <p>Each star is a project. Hover to see which, click to fly in.</p>
+        <p><span class="on-wide">Each star is a project. Click one to fly in.</span><span class="on-narrow">Tap a star to open a project.</span></p>
       </div>
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <!-- Project list                                  -->
@@ -2644,8 +2709,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script src="js/projects.js?v=8"></script>
-  <script src="js/ink.js?v=8"></script>
+  <script src="js/projects.js?v=9"></script>
+  <script src="js/ink.js?v=9"></script>
 
   <script>
   {
@@ -3322,6 +3387,30 @@
         });
       });
 
+      // project stars: the same four point star as the rest of the site
+      // (icon, timeline, about page) with a soft glow round it
+      const inkStarTexture = canvasTexture(256, function (ctx, size) {
+        const half = size / 2;
+        const glow = ctx.createRadialGradient(half, half, 0, half, half, half);
+        glow.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+        glow.addColorStop(0.18, "rgba(255, 255, 255, 0.16)");
+        glow.addColorStop(0.5, "rgba(255, 255, 255, 0.03)");
+        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+        const s = size * 0.3;
+        const k = s * 0.12;
+        ctx.translate(half, half);
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.quadraticCurveTo(k, -k, s, 0);
+        ctx.quadraticCurveTo(k, k, 0, s);
+        ctx.quadraticCurveTo(-k, k, -s, 0);
+        ctx.quadraticCurveTo(-k, -k, 0, -s);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+      });
+
       // the haze around Matariki: lots of soft overlapping blobs so it looks
       // like a cloud rather than a perfect circle
       const hazeTexture = canvasTexture(512, function (ctx, size) {
@@ -3428,7 +3517,7 @@
       // a loose arc sweeping over Taranaki, a little uneven like a real one
       const projectLayout = [
         [-0.88, -0.08], [-0.6, 0.34], [-0.3, 0.62], [0.03, 0.74],
-        [0.33, 0.6], [0.62, 0.3], [0.9, -0.04], [-0.12, 0.2], [0.44, 0.16]
+        [0.33, 0.6], [0.62, 0.3], [0.9, -0.04], [-0.12, 0.2], [0.2, 0.3]
       ];
       // only neighbours along the arc are joined, plus a star hanging below each side
       const projectLinks = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [2, 7], [4, 8]];
@@ -3437,22 +3526,59 @@
       scene.add(projectGroup);
 
       projectStars.forEach(function (project, i) {
-        project.star = makeStar(project.featured ? 0xfaf6ec : 0xe8e6e0);
+        project.star = makeStar(project.featured ? 0xfaf6ec : 0xe8e6e0, inkStarTexture);
         project.star.userData = { kind: "project", index: i };
         project.layout = projectLayout[i % projectLayout.length];
         projectGroup.add(project.star);
       });
 
+      // ~~~ Star names ~~~
+      // a small label under each project star (desktop only), kept lined up
+      // with the star every frame so they move together with the mouse tilt
+      const labelLayer = document.createElement("div");
+      labelLayer.className = "star-labels";
+      labelLayer.setAttribute("aria-hidden", "true");
+      document.body.appendChild(labelLayer);
+      projectStars.forEach(function (project) {
+        project.label = document.createElement("span");
+        project.label.textContent = project.starName || project.title;
+        labelLayer.appendChild(project.label);
+      });
+      const labelPos = new THREE.Vector3();
+      let labelsShown = false;
+      function placeStarLabels() {
+        const show = fade.projects > 0.02 && window.innerWidth >= 760;
+        if (!show) {
+          if (labelsShown) { labelLayer.style.opacity = 0; labelsShown = false; }
+          return;
+        }
+        labelsShown = true;
+        labelLayer.style.opacity = fade.projects.toFixed(3);
+        const w = window.innerWidth / 2;
+        const h = window.innerHeight / 2;
+        projectStars.forEach(function (project) {
+          project.star.getWorldPosition(labelPos).project(camera);
+          const x = labelPos.x * w + w;
+          const y = -labelPos.y * h + h;
+          project.label.style.transform = "translate(" + x.toFixed(1) + "px, " + (y + 14).toFixed(1) + "px) translateX(-50%)";
+          project.label.classList.toggle("lit", hovered === project.star);
+        });
+      }
+
       const projectLinePositions = new Float32Array(projectLinks.length * 6);
       const projectLineGeometry = new THREE.BufferGeometry();
       projectLineGeometry.setAttribute("position", new THREE.BufferAttribute(projectLinePositions, 3));
-      const projectLineMaterial = new THREE.LineBasicMaterial({
+      // dotted lines, like the constellation on the About page
+      const projectLineMaterial = new THREE.LineDashedMaterial({
         color: 0xebe6da,
         transparent: true,
         opacity: 0,
+        dashSize: 0.25,
+        gapSize: 0.55,
         blending: THREE.AdditiveBlending
       });
-      projectGroup.add(new THREE.LineSegments(projectLineGeometry, projectLineMaterial));
+      const projectLines = new THREE.LineSegments(projectLineGeometry, projectLineMaterial);
+      projectGroup.add(projectLines);
 
       // ~~~ Resize ~~~
       // fits the canvas to the window and places both star groups for the screen size
@@ -3502,7 +3628,7 @@
         projectStars.forEach(function (project) {
           const [x, y] = project.layout;
           project.star.position.set(x * pScaleX, pCentreY + y * pScaleY, 0);
-          const size = unit * (project.featured ? 1.9 : 1.4);
+          const size = unit * (project.featured ? 2 : 1.6);
           project.star.scale.set(size, size, 1);
           project.star.baseSize = size;
         });
@@ -3514,6 +3640,7 @@
           }
         });
         projectLineGeometry.attributes.position.needsUpdate = true;
+        projectLines.computeLineDistances();
       }
 
       resize();
@@ -3691,7 +3818,8 @@
           project.star.material.opacity = fade.projects * twinkle;
           project.star.scale.setScalar(project.star.baseSize * lit);
         });
-        projectLineMaterial.opacity = fade.projects * 0.16;
+        projectLineMaterial.opacity = fade.projects * 0.4;
+        placeStarLabels();
 
         // bring the hero text in once the warp is basically finished
         if (!textShown && (reduceMotion || seconds > 2.4)) {
