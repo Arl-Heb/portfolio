@@ -1110,6 +1110,14 @@
     }
 
     /* the one-line problem statement, set big */
+    /* a plain note about the evidence, eg how many people a result came from */
+    .cs-body .cs-note {
+      padding-left: 14px;
+      border-left: 2px solid color-mix(in srgb, var(--aqua) 45%, transparent);
+      color: var(--grey);
+      font-size: 15px;
+    }
+
     .cs-callout {
       margin: 28px 0;
       padding: 4px 0 4px 20px;
@@ -2172,7 +2180,7 @@
     /* ~~~ quick summary box at the top of each case study ~~~ */
     .cs-tldr {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1px;
       margin: 0 0 32px;
       overflow: hidden;
@@ -2206,6 +2214,30 @@
 
     .cs-tldr-result p {
       color: var(--text);
+    }
+
+    /* the proof, full width under the four boxes */
+    .cs-tldr .cs-tldr-evidence {
+      grid-column: 1 / -1;
+    }
+
+    .cs-tldr-evidence p {
+      color: var(--text);
+    }
+
+    .cs-tldr-jump {
+      margin-left: 4px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--aqua);
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cs-tldr-jump:hover {
+      text-decoration: underline;
     }
 
     /* ~~~ device frames, so screenshots from different places look like one set ~~~ */
@@ -2916,6 +2948,18 @@
     .badge.test-fixed::before { background: #c3b6e8; }
     .badge.test-improved::before { background: #e6b48a; }
 
+    /* risk levels in the Trade Me rule results, same pill as the test results */
+    .badge.risk-high::before { background: #e8877a; }
+    .badge.risk-medium::before { background: #e6b48a; }
+    .badge.risk-low::before { background: var(--aqua); }
+
+    .risk-ai {
+      display: block;
+      margin-top: 6px;
+      color: var(--grey);
+      font-size: 12px;
+    }
+
     /* phones: each row becomes a little card */
     @media (max-width: 700px) {
       .cs-table thead {
@@ -3592,9 +3636,9 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/charts.js?v=26"></script>
-  <script defer src="js/projects.js?v=26"></script>
-  <script defer src="js/ink.js?v=26"></script>
+  <script defer src="js/charts.js?v=27"></script>
+  <script defer src="js/projects.js?v=27"></script>
+  <script defer src="js/ink.js?v=27"></script>
 
   <script>
   // waits for the deferred scripts above before running
@@ -3965,11 +4009,17 @@
 
       // the 30 second version, for anyone skimming before they decide to read on
       const t = project.tldr;
+      // problem, my role, what I did and the result, then the strongest
+      // evidence with a jump to the section that backs it up
+      const evidenceHTML = t && t.evidence ? `
+          <div class="cs-tldr-evidence"><span>Strongest evidence</span><p>${t.evidence[0]}
+            <button type="button" class="cs-tldr-jump" data-jump="${sectionId(t.evidence[1])}">See it →</button></p></div>` : "";
       const tldrHTML = t ? `
         <div class="cs-tldr" aria-label="Quick summary">
           <div><span>Problem</span><p>${t.problem}</p></div>
+          ${t.role ? `<div><span>My role</span><p>${t.role}</p></div>` : ""}
           <div><span>What I did</span><p>${t.did}</p></div>
-          <div class="cs-tldr-result"><span>Result</span><p>${t.result}</p></div>
+          <div class="cs-tldr-result"><span>Result</span><p>${t.result}</p></div>${evidenceHTML}
         </div>` : "";
 
       // next project at the bottom, skipping any without a page
