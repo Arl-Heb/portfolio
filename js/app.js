@@ -976,11 +976,35 @@ document.addEventListener("DOMContentLoaded", function () {
     window.location.href = "mailto:" + MY_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   }
 
+  // the browser accepts an email like "a@b", but Formspree wants a full
+  // address with a dot in the domain, so check for that before sending
+  const emailInput = contactForm.querySelector("input[name=email]");
+  emailInput.addEventListener("input", () => emailInput.setCustomValidity(""));
+
+  // Formspree says why it turned a message down (eg the email isn't valid).
+  // that reason is shown, as the person can fix it, instead of opening
+  // their email app
+  class Refused extends Error {}
+  async function refusal(response) {
+    try {
+      const body = await response.json();
+      const reasons = (body.errors || []).map(e => e.message).filter(Boolean);
+      return reasons.length ? reasons.join(". ") : body.error || "";
+    } catch {
+      return "";
+    }
+  }
+
   let sending = false;
   contactForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     // one send at a time, a double click or double Enter won't send it twice
     if (sending) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailInput.value.trim())) {
+      emailInput.setCustomValidity("Please enter your full email address, like name@example.com");
+      emailInput.reportValidity();
+      return;
+    }
     const data = new FormData(contactForm);
     // the hidden box only gets filled in by spam bots
     if (data.get("_gotcha")) return;
@@ -995,18 +1019,30 @@ document.addEventListener("DOMContentLoaded", function () {
     const timer = setTimeout(() => timeout.abort(), 15000);
     try {
       const response = await fetch(FORM_ENDPOINT, { method: "POST", body: data, headers: { Accept: "application/json" }, signal: timeout.signal });
+      // 4xx: Formspree got it but won't send it, so say why. anything else
+      // (it's down, no connection) falls back to their email app below
+      if (response.status >= 400 && response.status < 500) throw new Refused(await refusal(response));
       if (!response.ok) throw new Error(response.status);
       contactForm.reset();
       formNote.textContent = "Thanks, that's sent. I'll be in touch soon.";
       formButton.textContent = "Sent ✓";
-      // the message flies off as a bird and joins the flock in the drawing below
-      if (window.sendFlight) window.sendFlight(formButton);
+      // the message flies off as a bird and joins the flock in the drawing
+      // below. it's only decoration, so if it ever fails the send still
+      // counts as sent
+      try { if (window.sendFlight) window.sendFlight(formButton); } catch { /* the message is still sent */ }
       // the button comes back after a few seconds so they can send another
       setTimeout(function () {
         formButton.textContent = "Send message";
         formButton.disabled = false;
       }, 4000);
     } catch (error) {
+      if (error instanceof Refused) {
+        // what they typed stays in the form so they can fix it and resend
+        formNote.textContent = "That didn't send" + (error.message ? ": " + error.message + "." : ".") + " Please check your details and try again.";
+        formButton.textContent = "Send message";
+        formButton.disabled = false;
+        return;
+      }
       // what they typed stays in the form, and their email app opens with it too
       formNote.textContent = "That didn't send, so I've opened your email app instead.";
       formButton.textContent = "Send message";

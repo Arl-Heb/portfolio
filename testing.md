@@ -8,6 +8,8 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 17 Dec 2026 | Contact form refusals | Contact, live site | A short test message was turned down by Formspree and the site opened the email app without saying why. It now checks for a full email address before sending, and if Formspree turns a message down it shows the reason and keeps what was typed. The email app only opens if Formspree is down. | fixed |  |
+| 17 Dec 2026 | Sent message bird | Contact, phone and desktop | Made the bird bigger and more detailed: an ink seabird with bent wings, feathered tips and a forked tail that beats its wings, leans into the turn and leaves a trail of gold sparks. | improved |  |
 | 16 Dec 2026 | Automated test suite | Chrome, desktop and phone | 107 browser tests on every push: every page and link, the project ring and stars, the image viewer, the contact form (mocked, no real email), no sideways scrolling from 320px to 1920px, reduced motion, security, and axe accessibility scans of every page. All pass. | pass | ★ |
 | 16 Dec 2026 | Before and after screenshots | 14 pages, phone and desktop | Compared every page against the version before the day's changes. Identical apart from motion (the spinning ring, a video frame) and the new rows in this log. Lighthouse speed the same, accessibility, best practices and SEO still 100. | pass |  |
 | 16 Dec 2026 | Mistyped link | Any #address that doesn't exist | Quietly showed Home, so it looked like the link worked. It now shows a not found page with links home and to projects. | fixed |  |
