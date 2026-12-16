@@ -10,7 +10,7 @@
   <!-- security: the browser only loads scripts, styles, fonts and connections
        from the places listed here, so anything injected from elsewhere is
        blocked. inline is allowed because the site's own code lives in this file -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://formspree.io https://*.goatcounter.com; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <!-- links out only tell other sites which domain you came from, not the page -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -4503,13 +4503,49 @@
       }, 100);
     }
 
+    // visitor stats with GoatCounter: no cookies, nothing stored on the
+    // visitor's device and no personal data, so no cookie banner is needed.
+    // rather than loading their script, this sends the one request it would
+    // make, so no outside code runs on the site.
+    // to stop counting your own visits on a device, open the site once with
+    // ?nostats on the end of the address (and ?stats to start again)
+    const STATS_CODE = "";
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.has("nostats")) localStorage.setItem("nostats", "1");
+      if (q.has("stats")) localStorage.removeItem("nostats");
+    } catch (e) { /* storage blocked, just carry on */ }
+    let countedOnce = false;
+    function countVisit() {
+      let skip = false;
+      try { skip = localStorage.getItem("nostats") === "1"; } catch (e) {}
+      // not on a test copy, a robot browser or your own devices
+      if (!STATS_CODE || skip || navigator.webdriver || location.protocol === "file:" ||
+          /^(localhost|127\.|\[::1\]|.*\.local$)/.test(location.hostname)) return;
+      const params = new URLSearchParams({
+        p: "/" + (location.hash.slice(1) || "home"),
+        t: document.title,
+        s: [screen.width, screen.height, window.devicePixelRatio || 1].join(","),
+        rnd: Math.random().toString(36).slice(2)
+      });
+      // where they came from, eg LinkedIn or a job site, on the first page only
+      if (!countedOnce && document.referrer && !document.referrer.startsWith(location.origin)) params.set("r", document.referrer);
+      countedOnce = true;
+      const url = "https://" + STATS_CODE + ".goatcounter.com/count?" + params;
+      try {
+        if (!(navigator.sendBeacon && navigator.sendBeacon(url))) fetch(url, { mode: "no-cors", keepalive: true }).catch(() => {});
+      } catch (e) { /* stats should never break the site */ }
+    }
+
     window.addEventListener("hashchange", function () {
       watchZoom();
       route();
       arrive(sectionTarget());
+      countVisit();
     });
     route();
     arrive();
+    countVisit();
 
     // links to a section inside a page (eg #skills) focus that section
     function sectionTarget() {
