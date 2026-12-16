@@ -8,6 +8,12 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 16 Dec 2026 | Stars or a script failing | No WebGL, blocked scripts, JS off | The hero text stayed invisible if the stars couldn't start or a script failed. It now always shows, and the rest of the site keeps working. | fixed | ★ |
+| 16 Dec 2026 | Keyboard and screen readers | Image viewer, page changes, headings | Image viewer works from the keyboard with focus kept inside, page changes are announced, heading levels fixed. axe scan clean apart from contrast. | fixed | ★ |
+| 16 Dec 2026 | Section number contrast | Case studies | Big section numbers were 2.5:1, under the 3:1 needed. Nudged them just bright enough to pass. | fixed |  |
+| 16 Dec 2026 | Small phones | 320px wide | My name, the contact email and case study badges ran off the edge. All fit now, nothing changes from 357px up. | fixed |  |
+| 16 Dec 2026 | Hero drawing on phones | Home, 390px | Only the right side shows on a phone, so lines drawn from the left arrived in a rush. They now draw from the visible end. | improved |  |
+| 16 Dec 2026 | Contact form | Mocked send, error and hang | Button used to stick on Sent or Sending. It now recovers, can't double send, and keeps what was typed if it fails. | fixed |  |
 | 2026-12-16 | Home buttons not hoverable | Home, 1440px | The mountain drawing sat on top of the buttons and caught the mouse, so hovers never reached them. Drawings now let the mouse straight through. | fixed | ★ |
 | 2026-12-16 | Button hover feedback | Home and Contact, desktop | Main button gets a soft mint glow and both slide in a small arrow. Mouse only so it doesn't stick after a tap. | improved |  |
 | 2026-12-16 | Project stars on phones | Projects, 390px | First tap shows a small tag with the project name, tap again or tap the tag to fly in. Tapping anywhere else closes it. | improved | ★ |
