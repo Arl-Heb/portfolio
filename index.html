@@ -3176,13 +3176,18 @@
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.35s ease, color 0.2s ease, border-color 0.2s ease;
+      /* hidden also means it can't be tabbed to while you can't see it. the
+         visibility change waits for the fade out to finish */
+      visibility: hidden;
+      transition: opacity 0.35s ease, transform 0.35s ease, color 0.2s ease, border-color 0.2s ease, visibility 0s linear 0.35s;
     }
 
     .to-top.show {
       opacity: 1;
       transform: none;
       pointer-events: auto;
+      visibility: visible;
+      transition-delay: 0s;
     }
 
     .to-top:hover,
@@ -3417,10 +3422,6 @@
 </head>
 <body>
   <!-- below is hidden until someone presses Tab, lets keyboard users skip the navbar -->
-  <!-- back to top, only shows once you're well down a long page -->
-  <button class="to-top" type="button" aria-label="Back to top" title="Back to top">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <!-- screen readers hear the page name here when it changes (the site
        swaps pages without reloading, so they'd get no other signal) -->
@@ -3752,6 +3753,12 @@
 
   <!-- Footer -->
   <footer>Designed and built by Arleia Hebberd with Three.js</footer>
+
+  <!-- back to top, only shows once you're well down a long page. it sits after
+       everything else so it's the last thing you Tab to, not the first -->
+  <button class="to-top" type="button" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
 
   <!-- pulling in three.js from a CDN, same version I used for Diego.
        defer on all three so they download in the background while the page
