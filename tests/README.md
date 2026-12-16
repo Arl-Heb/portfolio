@@ -1,0 +1,39 @@
+# Tests
+
+Browser tests for the portfolio, run with [Playwright](https://playwright.dev). Nothing here is part of the site visitors download.
+
+## Running them
+
+```bash
+npm install
+npx playwright install chromium   # once, or set CHROME_PATH to an installed Chrome
+npm test                          # every browser test, desktop and phone
+npm run test:a11y                 # just the axe accessibility scans
+npm run lint                      # ESLint and HTML validation
+npm run test:visual               # screenshots of every page vs main (see below)
+```
+
+`npm test` starts its own local server (`tests/serve.mjs`) on port 4173.
+
+## What's covered
+
+| File | What it checks |
+| --- | --- |
+| `navigation.spec.js` | Every route loads with one `h1` and no errors, direct links, old `#work` links, unknown hashes and paths, Back and Forward, scroll reset, focus and announcements on page change, skip link, nav links |
+| `projects.spec.js` | Each filter shows exactly its projects, cards open their case study, the home orbit (one lit card, keyboard, drag, hover), project stars (hover and click, tap to peek then fly), the phone swipe row |
+| `lightbox.spec.js` | The image viewer: click, Enter and Space open it, Tab stays inside, Escape and the close button shut it, focus returns, the page behind is inert, a page change closes it |
+| `contact.spec.js` | Validation, one send only, success, failure keeps what was typed, a 15 second timeout, the spam trap. Formspree is mocked, so no real email is sent |
+| `responsive.spec.js` | No sideways scrolling or content past the edge at 320, 357, 390, 768, 1024, 1440 and 1920px on every route |
+| `reduced-motion.spec.js` | With reduced motion, nothing animates and nothing is left hidden |
+| `security.spec.js` | No CSP violations or console errors, the CSP's key rules, integrity hashes on outside scripts, no inline event handlers, testing log text can't become markup |
+| `a11y.spec.js` | axe (WCAG 2.2 AA and best practices) on every route at 390 and 1440px |
+
+Passing axe isn't proof of full accessibility. Screen reader and real-device checks are still done by hand.
+
+## Visual regression
+
+`npm run test:visual -- <git ref>` checks out the given version (default `main`) into a temporary worktree, screenshots all 14 pages at 390 and 1440px on both versions with the clock frozen and the stars seeded, and reports any pixel differences. Images of anything that changed land in `tests/.visual/`. The WebGL canvas is masked, as tiny differences there are expected.
+
+## Offline machines
+
+With `OFFLINE=1`, requests to Google Fonts are answered empty and, if `THREE_LOCAL` points at a copy of `three.min.js` r128, that copy is served in place of the CDN. Handy on machines without internet access.

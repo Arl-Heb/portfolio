@@ -1,0 +1,89 @@
+// every route loads, history works, page changes are announced and focused
+const { test, expect } = require("./fixtures");
+const { ROUTES, CASE_STUDIES, watchPage, visibleView, openRoute } = require("./helpers");
+
+test.describe("routes", () => {
+  for (const route of ROUTES) {
+    test(`${route} loads with one h1 and no errors`, async ({ page }) => {
+      const problems = watchPage(page);
+      const view = await openRoute(page, route);
+      await expect(page.locator(`#${view} h1`)).toHaveCount(1);
+      if (route !== "home") await expect(page).toHaveTitle(/Arleia Hebberd/);
+      await page.waitForTimeout(500);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test("a direct link to a case study renders it", async ({ page }) => {
+    await page.goto("/#clash-hub");
+    await expect(page.locator("#caseView h1")).toHaveText(/Clash/);
+    await expect(page.locator("#caseView .cs-section").first()).toBeAttached();
+  });
+
+  test("old #work links land on Projects", async ({ page }) => {
+    await page.goto("/#work");
+    expect(await visibleView(page)).toBe("workView");
+  });
+
+  test("an unknown hash shows the not-found page", async ({ page }) => {
+    await page.goto("/#no-such-page");
+    await expect(page.locator("#notFoundView")).toBeVisible();
+    await expect(page.locator("#notFoundView h1")).toBeVisible();
+    await expect(page).toHaveTitle(/not found/i);
+  });
+
+  test("an unknown path gets the 404 page", async ({ page }) => {
+    const res = await page.goto("/no/such/path");
+    expect(res.status()).toBe(404);
+    await expect(page.locator("h1")).toBeVisible();
+  });
+});
+
+test.describe("history", () => {
+  test("Back and Forward move between pages", async ({ page }) => {
+    await openRoute(page, "projects");
+    await page.evaluate(() => { location.hash = "clash-hub"; });
+    await expect(page.locator("#caseView h1")).toHaveText(/Clash/);
+    await page.evaluate(() => { location.hash = "about"; });
+    await expect(page.locator("#aboutView")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#caseView")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#workView")).toBeVisible();
+    await page.goForward();
+    await expect(page.locator("#caseView h1")).toHaveText(/Clash/);
+  });
+
+  test("a new page starts at the top", async ({ page }) => {
+    await openRoute(page, "clash-hub");
+    await page.evaluate(() => window.scrollTo(0, 3000));
+    await page.evaluate(() => { location.hash = "trade-me-checker"; });
+    await expect(page.locator("#caseView h1")).toHaveText(/Trade Me/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
+  });
+});
+
+test.describe("page change accessibility", () => {
+  test("focus moves to the new heading and the page is announced", async ({ page }) => {
+    await openRoute(page, "projects");
+    await page.locator(`#workView a[href="#${CASE_STUDIES[1]}"]`).first().click();
+    await expect(page.locator("#caseView h1")).toBeFocused();
+    await expect(page.locator("#pageAnnounce")).toHaveText(/page$/);
+  });
+
+  test("the skip link is the first Tab stop and jumps to the content", async ({ page }) => {
+    await openRoute(page, "about");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip-link")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+  });
+
+  test("main nav links reach each page", async ({ page }) => {
+    await openRoute(page, "contact");
+    for (const [href, view] of [["#about", "aboutView"], ["#projects", "workView"], ["#contact", "contactView"]]) {
+      await page.locator(`.nav-links a[href="${href}"]`).click();
+      await expect(page.locator("#" + view)).toBeVisible();
+    }
+  });
+});

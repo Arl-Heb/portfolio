@@ -1,0 +1,25 @@
+{
+  "name": "arleia-portfolio",
+  "private": true,
+  "description": "Arleia Hebberd's portfolio. A static site, nothing here is shipped to visitors: these packages are only for testing and checks.",
+  "scripts": {
+    "start": "node tests/serve.mjs",
+    "test": "playwright test",
+    "test:a11y": "playwright test tests/a11y.spec.js",
+    "test:visual": "node tests/visual.mjs",
+    "lint": "eslint js tests && html-validate index.html 404.html",
+    "check": "npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.49.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "html-validate": "^9.0.0",
+    "pixelmatch": "^5.3.0",
+    "pngjs": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
