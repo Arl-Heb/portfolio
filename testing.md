@@ -8,6 +8,11 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 2026-12-16 | Home buttons not hoverable | Home, 1440px | The mountain drawing sat on top of the buttons and caught the mouse, so hovers never reached them. Drawings now let the mouse straight through. | fixed | ★ |
+| 2026-12-16 | Button hover feedback | Home and Contact, desktop | Main button gets a soft mint glow and both slide in a small arrow. Mouse only so it doesn't stick after a tap. | improved |  |
+| 2026-12-16 | Project stars on phones | Projects, 390px | First tap shows a small tag with the project name, tap again or tap the tag to fly in. Tapping anywhere else closes it. | improved | ★ |
+| 2026-12-16 | Storm on phones | About and Home, 390px | Storm used to flip on all at once and looked like a patch switching on. It now eases in with the scroll. | fixed |  |
+| 2026-12-16 | Line weight on wide screens | 2352px wide | Lines scaled up with the drawing and looked bold. They now stay laptop-thin on wide screens, phones unchanged. | fixed |  |
 | 2026-12-16 | Place names on wide screens | 2352px, 1440px and 390px wide | Takapō's name was cropped off on a very wide screen. Names now move just inside the visible part of each drawing, all 5 names showing at every width. | fixed | ★ |
 | 2026-12-16 | Drawing speed | Home, Projects, About, Contact | Drawings further down the page ink in about 30% faster and start sooner as you scroll. The hero keeps its pace to match the star warp. | improved |  |
 | 2026-12-16 | Star cursor on the header | Desktop, Chrome | Header shows a small star cursor and the links a bigger glowing one. Off on touch screens, falls back to the normal cursor if the image can't load. | pass |  |
