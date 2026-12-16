@@ -990,6 +990,8 @@ document.addEventListener("DOMContentLoaded", function () {
       contactForm.reset();
       formNote.textContent = "Thanks, that's sent. I'll be in touch soon.";
       formButton.textContent = "Sent ✓";
+      // the message flies off as a bird and joins the flock in the drawing below
+      if (window.sendFlight) window.sendFlight(formButton);
       // the button comes back after a few seconds so they can send another
       setTimeout(function () {
         formButton.textContent = "Send message";

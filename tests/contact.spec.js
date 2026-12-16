@@ -40,6 +40,41 @@ test.describe("contact form", () => {
     expect(page.url()).not.toContain("example.com");
   });
 
+  test("a sent message flies off as a bird and joins the flock in the coast drawing", async ({ page }) => {
+    await mockForm(page, r => r.fulfill({ status: 200, body: "{}" }));
+    await openRoute(page, "contact");
+    await expect(page.locator('svg[data-vista="coast"]')).toHaveAttribute("data-built", "1");
+    await fill(page);
+    await page.locator("#contactForm button").click();
+    // the flight is drawn on a layer over the page that can't be clicked or read out
+    const layer = page.locator(".send-flight");
+    await expect(layer).toHaveAttribute("aria-hidden", "true");
+    expect(await layer.evaluate(e => getComputedStyle(e).pointerEvents)).toBe("none");
+    // then it lands, the layer goes and the bird stays in the drawing
+    await expect(page.locator('svg[data-vista="coast"] .sent-bird')).toHaveCount(1, { timeout: 6000 });
+    await expect(layer).toHaveCount(0, { timeout: 6000 });
+    // a failed send doesn't add one
+    await mockForm(page, r => r.fulfill({ status: 500, body: "{}" }));
+    await page.route(/^mailto:/, r => r.abort());
+    await expect(page.locator("#contactForm button")).toBeEnabled({ timeout: 6000 });
+    await fill(page);
+    await page.locator("#contactForm button").click();
+    await expect(page.locator(".form-note")).toHaveText(/didn't send/i);
+    await expect(page.locator(".sent-bird")).toHaveCount(1);
+  });
+
+  test("with motion turned down the bird just joins the flock, no flight", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await mockForm(page, r => r.fulfill({ status: 200, body: "{}" }));
+    await openRoute(page, "contact");
+    await expect(page.locator('svg[data-vista="coast"]')).toHaveAttribute("data-built", "1");
+    await fill(page);
+    await page.locator("#contactForm button").click();
+    await expect(page.locator(".form-note")).toHaveText(/sent/i);
+    await expect(page.locator(".sent-bird")).toHaveCount(1);
+    await expect(page.locator(".send-flight")).toHaveCount(0);
+  });
+
   test("a failed send keeps what was typed and frees the button", async ({ page }) => {
     await mockForm(page, r => r.fulfill({ status: 500, body: "{}" }));
     await openRoute(page, "contact");

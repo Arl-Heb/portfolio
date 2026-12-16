@@ -8,6 +8,7 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 16 Dec 2026 | Sent message bird | Contact, phone and desktop | A sent message flies off the button as an ink bird and joins the flock over the sea in the coast drawing. With the drawing below the fold it climbs into the sky and leaves a star. Failed sends don't add a bird, and with motion turned down it just appears in the flock. | pass |  |
 | 16 Dec 2026 | Skip to content link | Keyboard, every page but Home | Pressing Skip to content on About, Projects or a case study jumped to the Home page instead of the content. It now moves focus to the content on the same page. Found by the new automated tests. | fixed |  |
 | 16 Dec 2026 | Strict security policy | 14 pages, phone and desktop | No inline code, and scripts, styles and fonts only load from the site itself. Three.js and the fonts are now hosted here, so no visitor request goes to a CDN or Google. Every page loads with nothing blocked and looks the same as before. | pass | ★ |
 | 16 Dec 2026 | Text that tries to become code | Testing log and project data | Fed the testing table a row with a hidden image tag that runs code. Before, the code ran. Now every field is shown as plain text. | fixed |  |
