@@ -1,0 +1,23 @@
+// automated accessibility scan of every route at phone and desktop width.
+// passing this isn't proof of full accessibility, see tests/README.md
+const { test, expect } = require("./fixtures");
+const AxeBuilder = require("@axe-core/playwright").default;
+const { ROUTES } = require("./helpers");
+
+// the not-found page (a mistyped #link) gets scanned too
+for (const width of [390, 1440]) {
+  for (const route of [...ROUTES, "no-such-page"]) {
+    test(`axe: ${route} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/" + (route === "home" ? "" : "#" + route));
+      // waits for the intro so the hero text is in its finished state
+      await page.waitForFunction(() => document.body.classList.contains("loaded"), null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(600);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+        .analyze();
+      const report = results.violations.map(v => `${v.impact} ${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes.slice(0, 2).map(n => n.target.join(" ")).join(", ")}`);
+      expect(report, report.join("\n")).toEqual([]);
+    });
+  }
+}
