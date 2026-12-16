@@ -120,7 +120,7 @@ function flowChart(nodes, links) {
   // each link: [from, fromSide, to, toSide, label, via] via = extra corner points
   const arrows = links.map(([a, as, b, bs, text, via]) => {
     const p1 = side(a, as), p2 = side(b, bs);
-    let pts = [p1].concat(via || []);
+    const pts = [p1].concat(via || []);
     // square corners: go across then down, or down then across
     if (!via) {
       if (p1[0] !== p2[0] && p1[1] !== p2[1]) {
