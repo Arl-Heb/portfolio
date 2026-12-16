@@ -25,7 +25,7 @@ npm run test:visual               # screenshots of every page vs main (see below
 | `contact.spec.js` | Validation, one send only, success, failure keeps what was typed, a 15 second timeout, the spam trap. Formspree is mocked, so no real email is sent |
 | `responsive.spec.js` | No sideways scrolling or content past the edge at 320, 357, 390, 768, 1024, 1440 and 1920px on every route |
 | `reduced-motion.spec.js` | With reduced motion, nothing animates and nothing is left hidden |
-| `security.spec.js` | No CSP violations or console errors, the CSP's key rules, integrity hashes on outside scripts, no inline event handlers, testing log text can't become markup |
+| `security.spec.js` | No CSP violations or console errors; the policy allows no inline code and only this site for scripts, styles and fonts; no inline scripts, style blocks or event handlers; loading pages sends nothing to other sites; three.js carries an integrity hash and a changed copy is refused; testing log text can't become markup |
 | `a11y.spec.js` | axe (WCAG 2.2 AA and best practices) on every route at 390 and 1440px |
 
 Passing axe isn't proof of full accessibility. Screen reader and real-device checks are still done by hand.

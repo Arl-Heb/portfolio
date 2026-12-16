@@ -16,6 +16,9 @@ const types = {
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    // GitHub Pages serves the site under /portfolio/, and the 404 page links
+    // its files from there, so the same paths work here too
+    if (path === "/portfolio" || path.startsWith("/portfolio/")) path = path.slice("/portfolio".length) || "/";
     let file = normalize(join(root, path));
     if (!file.startsWith(root)) throw new Error("outside root");
     if ((await stat(file)).isDirectory()) file = join(file, "index.html");

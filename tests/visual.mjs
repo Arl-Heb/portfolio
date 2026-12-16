@@ -6,7 +6,7 @@
 // the WebGL canvas is still masked as tiny differences there are expected
 import { chromium } from "@playwright/test";
 import { execSync, spawn } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 
@@ -33,7 +33,7 @@ const browser = await chromium.launch({
 });
 
 async function shoot(port, width, height, page) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, bypassCSP: true }); // so the freeze styles below can be added
   await ctx.addInitScript(() => {
     let s = 12345;
     Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -41,7 +41,13 @@ async function shoot(port, width, height, page) {
   if (process.env.OFFLINE) {
     const fs = await import("node:fs");
     if (process.env.THREE_LOCAL) await ctx.route(/cdnjs\.cloudflare\.com\/.*three\.min\.js/, r => r.fulfill({ body: fs.readFileSync(process.env.THREE_LOCAL), contentType: "text/javascript", headers: { "Access-Control-Allow-Origin": "*" } }));
-    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: "", contentType: "text/css" }));
+    // older versions load Sora and Inter from Google. offline they get the
+    // same files this version self-hosts, so a font difference never shows
+    // up as a false change
+    await ctx.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: "text/css",
+      body: readFileSync("css/fonts.css", "utf8").replace(/url\(\.\.\/fonts\//g, "url(https://fonts.gstatic.com/local/") }));
+    await ctx.route(/fonts\.gstatic\.com\/local\//, r => r.fulfill({ contentType: "font/woff2", headers: { "Access-Control-Allow-Origin": "*" },
+      body: readFileSync("fonts/" + r.request().url().split("/local/")[1]) }));
   }
   await ctx.route(/goatcounter\.com|formspree\.io/, r => r.fulfill({ status: 204, body: "" }));
   const p = await ctx.newPage();

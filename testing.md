@@ -8,6 +8,9 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 16 Dec 2026 | Skip to content link | Keyboard, every page but Home | Pressing Skip to content on About, Projects or a case study jumped to the Home page instead of the content. It now moves focus to the content on the same page. Found by the new automated tests. | fixed |  |
+| 16 Dec 2026 | Strict security policy | 14 pages, phone and desktop | No inline code, and scripts, styles and fonts only load from the site itself. Three.js and the fonts are now hosted here, so no visitor request goes to a CDN or Google. Every page loads with nothing blocked and looks the same as before. | pass | ★ |
+| 16 Dec 2026 | Text that tries to become code | Testing log and project data | Fed the testing table a row with a hidden image tag that runs code. Before, the code ran. Now every field is shown as plain text. | fixed |  |
 | 16 Dec 2026 | Pinch zoom between pages | Phone, 390px | Zooming in, say on a star, then opening a page or pressing Back kept the page zoomed in at 2.5x. It now zooms back out on every page change, Back and Forward included, and you can still pinch to zoom after. | fixed |  |
 | 16 Dec 2026 | Tampered library | three.js from the CDN | Served a changed copy of three.js. The integrity check stopped it running and the site carried on without the stars. Every page loads with the new security policy and nothing blocked. | pass |  |
 | 16 Dec 2026 | Full regression pass | 14 pages, phone and desktop | Screenshots matched the version from before the day's changes apart from the intended fixes. No script errors, page heights unchanged, axe clean on every page, layout fine from 320px to 2560px. | pass |  |
