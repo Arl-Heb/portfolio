@@ -1896,6 +1896,24 @@
       pointer-events: none;
     }
 
+    /* past ~1640px the drawing kept scaling with the width but the box stopped
+       getting taller, so the summit was sliced off with a hard edge through
+       the project stars. now it stops growing there, stays centred and fades
+       out at the sides into the sky */
+    @media (min-width: 1641px) {
+      .sky-scene {
+        left: 50%;
+        width: 1640px;
+        transform: translateX(-50%);
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+                            radial-gradient(ellipse 70% 90% at 50% 70%, #000 50%, transparent 100%);
+        -webkit-mask-composite: source-in;
+        mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+                    radial-gradient(ellipse 70% 90% at 50% 70%, #000 50%, transparent 100%);
+        mask-composite: intersect;
+      }
+    }
+
     .sky-band .on-narrow { display: none; }
 
     @media (max-width: 759px) {
