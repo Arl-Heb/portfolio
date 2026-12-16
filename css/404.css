@@ -1,0 +1,109 @@
+/* the 404 page. standalone so it loads instantly, same ink style as the site */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 32px max(5vw, 16px);
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, #151412 55%, #0c0b0a 100%);
+  color: #efebe2;
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: center;
+}
+
+main {
+  width: min(100%, 760px);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+}
+
+/* lines ink in one after another, like the rest of the site */
+.ink {
+  fill: none;
+  stroke: #ebe6da;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.02;
+  stroke-dashoffset: 1;
+  animation: ink 1.6s cubic-bezier(0.45, 0, 0.3, 1) forwards;
+  animation-delay: var(--at, 0s);
+}
+
+.trail {
+  fill: none;
+  stroke: #ffd98a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 9;
+  opacity: 0;
+  animation: show 1s ease 1.4s forwards;
+}
+
+@keyframes ink { to { stroke-dashoffset: 0; } }
+@keyframes show { to { opacity: 0.85; } }
+
+.code {
+  margin: 0;
+  color: #7fe3d4;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+}
+
+h1 {
+  margin: 10px 0 12px;
+  font-family: Sora, Inter, sans-serif;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.15;
+}
+
+p {
+  max-width: 46ch;
+  margin: 0 auto;
+  color: #a29d92;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 99px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.main { background: #7fe3d4; color: #10100e; }
+.second { background: rgba(255, 255, 255, 0.08); color: #efebe2; }
+a:hover { filter: brightness(1.1); }
+a:focus-visible { outline: 2px solid #7fe3d4; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ink, .trail { animation: none; stroke-dashoffset: 0; opacity: 0.85; }
+}
+
+/* when each line starts drawing (classes, as the security policy blocks style="") */
+.at-100ms { --at: .1s; }
+.at-300ms { --at: .3s; }
+.at-600ms { --at: .6s; }
+.at-800ms { --at: .8s; }
+.at-1000ms { --at: 1s; }
+.at-1200ms { --at: 1.2s; }
+.at-1600ms { --at: 1.6s; }

@@ -1224,7 +1224,8 @@
   if (document.fonts) document.fonts.ready.then(queueFit);
 
   // shared glow and blur, in their own svg so hidden pages can use them too
-  const shared = el("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute" }, document.body);
+  const shared = el("svg", { width: 0, height: 0, "aria-hidden": "true" }, document.body);
+  shared.style.position = "absolute"; // through the style API, the security policy blocks style=""
   const sharedDefs = el("defs", {}, shared);
   const glow = el("radialGradient", { id: "ink-glow" }, sharedDefs);
   el("stop", { offset: "0", "stop-color": GLOW, "stop-opacity": "0.5" }, glow);

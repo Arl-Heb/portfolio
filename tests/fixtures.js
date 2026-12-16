@@ -1,6 +1,7 @@
-// every test gets these automatically: no real visitor stats, and with
-// OFFLINE=1 (machines that can't reach the internet) outside files are
-// served from local copies instead
+// every test gets these automatically: no real visitor stats. the site no
+// longer loads anything from other sites, but older versions (eg main, for
+// the visual comparison) did, so with OFFLINE=1 on a machine that can't
+// reach the internet those files are served from local copies
 const base = require("@playwright/test");
 const fs = require("fs");
 

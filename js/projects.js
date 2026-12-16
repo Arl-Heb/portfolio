@@ -21,7 +21,16 @@ const NOW = "Finishing my Bachelor of IT and my UX and business analysis diploma
 
 // for text that goes inside an attribute (eg alt="..."), so a quote in a
 // caption can't break the tag
-const attr = text => String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+// text goes into markup escaped, so a stray < or & (or anything nasty in a
+// file the site fetches) shows as text instead of turning into HTML. markup
+// built by these helpers is wrapped in Html so it isn't escaped twice
+class Html {
+  constructor(markup) { this.markup = String(markup); }
+  toString() { return this.markup; }
+}
+const raw = markup => new Html(markup);
+const esc = value => value instanceof Html ? value.markup : String(value ?? "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 // small helpers so the case studies below stay readable
 // images over 1000px wide also have an 800px copy in img/sm for phones.
@@ -52,13 +61,13 @@ function imgSet(name, sizes) {
 // size can be "wide", or a frame: "phone" puts it in a phone, "browser" in a
 // browser window. frames make screenshots from different places look like one set
 function fig(src, caption, size) {
-  const img = `<img src="img/${src}"${imgSet(src)} alt="${attr(caption)}" loading="lazy" decoding="async">`;
+  const img = `<img src="img/${esc(src)}"${imgSet(src)} alt="${esc(caption)}" loading="lazy" decoding="async">`;
   const framed = size === "browser"
     ? `<div class="frame-browser"><span class="frame-dots"><i></i><i></i><i></i></span>${img}</div>`
     : size === "phone" ? `<div class="frame-phone">${img}</div>` : img;
   return `<figure class="cs-fig ${size || ""}">
     ${framed}
-    <figcaption>${caption}</figcaption>
+    <figcaption>${esc(caption)}</figcaption>
   </figure>`;
 }
 
@@ -69,15 +78,15 @@ function pair(a, aCap, b, bCap, frame) {
 // big numbers in a row, eg the survey results
 function stats(items) {
   return `<div class="cs-stats">${items.map(([num, label]) =>
-    `<div><b>${num}</b><span>${label}</span></div>`).join("")}</div>`;
+    `<div><b>${esc(num)}</b><span>${esc(label)}</span></div>`).join("")}</div>`;
 }
 
 // a decision with its trade-off, used in the "why I built it this way" bits
 function decision(title, why, tradeoff) {
   return `<div class="cs-decision">
-    <h4 role="heading" aria-level="3">${title}</h4>
-    <p>${why}</p>
-    <p class="cs-trade"><b>Trade-off:</b> ${tradeoff}</p>
+    <h4 role="heading" aria-level="3">${esc(title)}</h4>
+    <p>${esc(why)}</p>
+    <p class="cs-trade"><b>Trade-off:</b> ${esc(tradeoff)}</p>
   </div>`;
 }
 
@@ -87,10 +96,10 @@ function decision(title, why, tradeoff) {
 function testTable(rows, preview) {
   const labels = { pass: "Pass", fixed: "Fixed", improved: "Improved" };
   const body = rows.map(([test, where, outcome, result], i) => `<tr${preview && i >= preview ? ' class="more"' : ""}>
-      <th scope="row">${test}</th>
-      <td data-label="Where">${where}</td>
-      <td data-label="What happened">${outcome}</td>
-      <td data-label="Result"><span class="badge test-${result}">${labels[result] || result}</span></td>
+      <th scope="row">${esc(test)}</th>
+      <td data-label="Where">${esc(where)}</td>
+      <td data-label="What happened">${esc(outcome)}</td>
+      <td data-label="Result"><span class="badge test-${esc(result)}">${esc(labels[result] || result)}</span></td>
     </tr>`).join("");
   const more = preview && rows.length > preview
     ? `<button class="test-more" type="button" aria-expanded="false">Show all ${rows.length} tests</button>`
@@ -105,10 +114,10 @@ function testTable(rows, preview) {
 // the testing tables. rows are [listing, rule, what it said, risk, ai asked?]
 function ruleTable(rows) {
   const body = rows.map(([listing, rule, said, risk, ai]) => `<tr>
-      <th scope="row">${listing}</th>
-      <td data-label="Rule">${rule}</td>
-      <td data-label="What it said">${said}</td>
-      <td data-label="Result"><span class="badge risk-${risk}">${risk[0].toUpperCase() + risk.slice(1)} risk</span><small class="risk-ai">${ai ? "AI second opinion asked" : "No AI needed"}</small></td>
+      <th scope="row">${esc(listing)}</th>
+      <td data-label="Rule">${esc(rule)}</td>
+      <td data-label="What it said">${esc(said)}</td>
+      <td data-label="Result"><span class="badge risk-${esc(risk)}">${esc(risk[0].toUpperCase() + risk.slice(1))} risk</span><small class="risk-ai">${ai ? "AI second opinion asked" : "No AI needed"}</small></td>
     </tr>`).join("");
   return `<div class="cs-table-wrap"><table class="cs-table">
     <thead><tr><th scope="col">Listing</th><th scope="col">Rule</th><th scope="col">What it said</th><th scope="col">Result</th></tr></thead>
@@ -128,8 +137,13 @@ function loadTestLog(box) {
       return response.text();
     })
     .then(text => {
-      const rows = text.split("\n")
-        .filter(line => line.trim().startsWith("|"))
+      // only the first table in the file is the log, so stop at the first
+      // line after it. every cell is shown as text, never as HTML
+      const lines = text.split("\n");
+      const start = lines.findIndex(line => line.trim().startsWith("|"));
+      const table = [];
+      for (let i = start; start >= 0 && i < lines.length && lines[i].trim().startsWith("|"); i++) table.push(lines[i]);
+      const rows = table
         .map(line => line.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim()))
         .filter(cells => cells.length >= 5 && cells[1] !== "Test" && !/^:?-+:?$/.test(cells[0]));
       // starred rows are the strongest tests, they go first and are the ones
@@ -148,7 +162,7 @@ function loadTestLog(box) {
     })
     .catch(() => {
       // eg opened as a file on my laptop, where fetch isn't allowed
-      box.innerHTML = `<p><a href="${TEST_LOG_URL}">See the full testing log on GitHub &rarr;</a></p>`;
+      box.innerHTML = `<p><a href="${esc(TEST_LOG_URL)}">See the full testing log on GitHub &rarr;</a></p>`;
     });
 }
 
@@ -162,22 +176,22 @@ function susGauge(score, label) {
   const ax = (100 + Math.cos(avg) * 72).toFixed(1), ay = (100 - Math.sin(avg) * 72).toFixed(1);
   const bx = (100 + Math.cos(avg) * 90).toFixed(1), by = (100 - Math.sin(avg) * 90).toFixed(1);
   return `<figure class="cs-gauge">
-    <svg viewBox="0 0 200 118" role="img" aria-label="SUS score ${score} out of 100, ${label}">
+    <svg viewBox="0 0 200 118" role="img" aria-label="SUS score ${esc(score)} out of 100, ${esc(label)}">
       <path d="M20 100A80 80 0 0 1 180 100" class="gauge-track"/>
       <path d="M20 100A80 80 0 0 1 ${x} ${y}" class="gauge-fill"/>
       <path d="M${ax} ${ay}L${bx} ${by}" class="gauge-avg"/>
-      <text x="100" y="88" class="gauge-score">${score}</text>
+      <text x="100" y="88" class="gauge-score">${esc(score)}</text>
       <text x="100" y="108" class="gauge-label">out of 100</text>
     </svg>
-    <figcaption><b>${label}</b> · the tick marks 68, the average SUS score</figcaption>
+    <figcaption><b>${esc(label)}</b> · the tick marks 68, the average SUS score</figcaption>
   </figure>`;
 }
 
 // a short looping screen recording, muted so it can play on its own
 function clip(src, caption, poster) {
   return `<figure class="cs-fig wide cs-clip">
-    <video src="img/${src}"${poster ? ` poster="img/${poster}"` : ""} autoplay muted loop playsinline preload="metadata"></video>
-    <figcaption>${caption}</figcaption>
+    <video src="img/${esc(src)}"${poster ? ` poster="img/${esc(poster)}"` : ""} autoplay muted loop playsinline preload="metadata"></video>
+    <figcaption>${esc(caption)}</figcaption>
   </figure>`;
 }
 
