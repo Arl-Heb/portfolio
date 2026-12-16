@@ -12,6 +12,17 @@
 // what I'm up to right now. shows on the home page and About, change it here
 const NOW = "Finishing my Bachelor of IT and my UX and business analysis diploma at Mission Ready, volunteering as a TechMate Digital Coach, and open to developer, UX/UI and BA roles.";
 
+// the charts come from js/charts.js. if that file fails to load, these stand
+// in as blanks so the case studies still show all their text instead of
+// this whole file erroring and taking every project with it
+["journeyChart", "iaChart", "iaFeature", "iaShortcut", "flowChart", "severityChart", "barChart", "hoursChart"].forEach(function (name) {
+  if (typeof window[name] !== "function") window[name] = function () { return ""; };
+});
+
+// for text that goes inside an attribute (eg alt="..."), so a quote in a
+// caption can't break the tag
+const attr = text => String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
 // small helpers so the case studies below stay readable
 // images over 1000px wide also have an 800px copy in img/sm for phones.
 // the number is the full size image's width, so the browser can pick
@@ -41,7 +52,7 @@ function imgSet(name, sizes) {
 // size can be "wide", or a frame: "phone" puts it in a phone, "browser" in a
 // browser window. frames make screenshots from different places look like one set
 function fig(src, caption, size) {
-  const img = `<img src="img/${src}"${imgSet(src)} alt="${caption}" loading="lazy" decoding="async">`;
+  const img = `<img src="img/${src}"${imgSet(src)} alt="${attr(caption)}" loading="lazy" decoding="async">`;
   const framed = size === "browser"
     ? `<div class="frame-browser"><span class="frame-dots"><i></i><i></i><i></i></span>${img}</div>`
     : size === "phone" ? `<div class="frame-phone">${img}</div>` : img;

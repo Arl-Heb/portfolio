@@ -9,6 +9,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arleia Hebberd portfolio</title>
+  <!-- tells the CSS scripts are running. the hero only hides itself (to fade
+       in after the stars) when this is set, so with no JS it just shows -->
+  <script>document.documentElement.classList.add("js");</script>
   <meta name="description" content="Arleia Hebberd - developer, UX/UI designer and business analyst in Christchurch, NZ. Building better systems.">
   <meta name="theme-color" content="#151412">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -398,9 +401,12 @@
 
     /* everything under my name waits for the typing to finish */
     .hero-after {
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .js .hero-after {
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 1s ease, transform 1s ease;
     }
 
     .typed .hero-after {
@@ -414,13 +420,18 @@
 
     .hero-text {
       max-width: 760px;
-      opacity: 0;
-      transform: translateY(14px);
       transition: opacity 1.2s ease, transform 1.2s ease;
     }
 
+    /* hidden until the stars have warped in. only when scripts are running,
+       otherwise there'd be nothing to bring it back */
+    .js .hero-text {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
     /* the script adds "loaded" once the stars finish warping, then this fades in */
-    .loaded .hero-text {
+    .js .loaded .hero-text {
       opacity: 1;
       transform: none;
     }
@@ -3592,6 +3603,19 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
+  <!-- safety net, kept separate so it still runs if the main script breaks.
+       if the hero hasn't shown after 6 seconds (stars failed, a script error,
+       a slow CDN) it shows the text without the typing so the page is usable -->
+  <script>
+    setTimeout(function () {
+      if (document.body.classList.contains("loaded")) return;
+      document.body.classList.add("loaded");
+      var hero = document.querySelector(".hero");
+      if (hero) hero.classList.add("typed");
+      var name = document.getElementById("typedName");
+      if (name) { name.textContent = "Arleia Hebberd"; name.classList.add("done"); }
+    }, 6000);
+  </script>
   <script defer src="js/charts.js?v=26"></script>
   <script defer src="js/projects.js?v=26"></script>
   <script defer src="js/ink.js?v=26"></script>
@@ -3888,7 +3912,8 @@
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     // the Now line on home and About, from js/projects.js
-    document.querySelectorAll(".now-text").forEach(el => el.textContent = NOW);
+    // (guarded, if projects.js didn't load NOW won't exist and this used to stop the whole script)
+    if (typeof NOW === "string") document.querySelectorAll(".now-text").forEach(el => el.textContent = NOW);
 
     // ~~~ Back to top ~~~
     // shows after about a screen and a half, but only on pages long enough to
@@ -4314,7 +4339,10 @@
     } else {
       // every three.js project needs these three things: a scene, a camera, and a renderer
       const canvas = document.getElementById("stars");
-      // alpha so the deep navy gradient behind the canvas (in the CSS) shows through
+      // alpha so the deep navy gradient behind the canvas (in the CSS) shows through.
+      // if WebGL isn't available this throws, so the whole starfield is wrapped
+      // in a try and the page carries on without it (see the catch at the end)
+      try {
       const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
       renderer.setClearColor(0x000000, 0);
 
@@ -4729,10 +4757,25 @@
       const showMatariki = false;
       const ease = (current, target, amount) => current + (target - current) * amount;
 
+      // only ever one loop running. requestLoop asks for the next frame unless
+      // one's already been asked for. before this, coming back to the tab
+      // started a second loop next to the first, which doubled the work and
+      // made the stars drift twice as fast
+      let frameRequested = false;
+      let contextLost = false;
+      let redrawAfterRestore = function () {};
+      function requestLoop() {
+        if (frameRequested || !isRunning || contextLost) return;
+        frameRequested = true;
+        requestAnimationFrame(animate);
+      }
+
       // stops animating when the tab is hidden, no point drawing stars nobody can see
       document.addEventListener("visibilitychange", function () {
         isRunning = !document.hidden;
-        if (isRunning) requestAnimationFrame(animate);
+        if (!isRunning) return;
+        if (reduceMotion) redrawAfterRestore();
+        else requestLoop();
       });
 
       function drawFrame(time) {
@@ -4825,7 +4868,8 @@
       // a slightly lower resolution. nobody can tell, but it's much smoother
       let slowFrames = 0, lastTime = 0;
       function animate(time) {
-        if (!isRunning) return;
+        frameRequested = false;
+        if (!isRunning || contextLost) return;
         frameCount++;
         if (lastTime && time - startTime > 7000 && pixelDrop < 0.75 && !document.hidden) {
           slowFrames = time - lastTime > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
@@ -4843,16 +4887,46 @@
         const phoneSkip = isMobile && currentView !== "projects";
         const skip = !settled ? 1 : quietPage ? 3 : phoneSkip ? 2 : 1;
         if (frameCount % skip === 0) drawFrame(time);
-        if (!reduceMotion) requestAnimationFrame(animate);
+        if (!reduceMotion) requestLoop();
       }
 
       if (reduceMotion) {
-        // reduced motion: draw one finished frame and only redraw when something changes
-        const redraw = () => drawFrame(startTime + 6000);
-        redraw();
-        ["scroll", "resize", "hashchange", "pointermove"].forEach(e => window.addEventListener(e, redraw));
+        // reduced motion: draw one finished frame and only redraw when something
+        // changes, at most once a frame (it used to redraw on every scroll and
+        // mouse event, which is a lot of full redraws)
+        let redrawQueued = false;
+        const redraw = function () {
+          if (redrawQueued || !isRunning) return;
+          redrawQueued = true;
+          requestAnimationFrame(function () {
+            redrawQueued = false;
+            drawFrame(startTime + 6000);
+          });
+        };
+        drawFrame(startTime + 6000);
+        ["scroll", "resize", "hashchange", "pointermove"].forEach(e => window.addEventListener(e, redraw, { passive: true }));
+        redrawAfterRestore = redraw;
       } else {
-        requestAnimationFrame(animate);
+        requestLoop();
+      }
+
+      // the graphics card can drop the WebGL context (driver reset, too many
+      // tabs, laptop waking up). three.js rebuilds its side when it comes
+      // back, this pauses the loop while it's gone and starts it again after
+      canvas.addEventListener("webglcontextlost", function (event) {
+        event.preventDefault(); // tells the browser we want it back
+        contextLost = true;
+      });
+      canvas.addEventListener("webglcontextrestored", function () {
+        contextLost = false;
+        if (reduceMotion) redrawAfterRestore();
+        else requestLoop();
+      });
+      } catch (error) {
+        // no stars, but everything else works. the CSS background shows instead
+        console.warn("Stars couldn't start, carrying on without them:", error);
+        canvas.style.display = "none";
+        showHeroText();
       }
     }
 
