@@ -4,8 +4,8 @@
 setTimeout(function () {
   if (document.body.classList.contains("loaded")) return;
   document.body.classList.add("loaded");
-  var hero = document.querySelector(".hero");
+  const hero = document.querySelector(".hero");
   if (hero) hero.classList.add("typed");
-  var name = document.getElementById("typedName");
+  const name = document.getElementById("typedName");
   if (name) { name.textContent = "Arleia Hebberd"; name.classList.add("done"); }
 }, 6000);

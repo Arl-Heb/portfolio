@@ -4,8 +4,9 @@ const { test, expect } = require("./fixtures");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { ROUTES } = require("./helpers");
 
+// the not-found page (a mistyped #link) gets scanned too
 for (const width of [390, 1440]) {
-  for (const route of ROUTES) {
+  for (const route of [...ROUTES, "no-such-page"]) {
     test(`axe: ${route} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/" + (route === "home" ? "" : "#" + route));

@@ -32,6 +32,25 @@ test.describe("routes", () => {
     await expect(page).toHaveTitle(/not found/i);
   });
 
+  test("the not-found page's links go home and to projects", async ({ page }) => {
+    await page.goto("/#no-such-page");
+    await page.locator("#notFoundView").getByRole("link", { name: "See my projects" }).click();
+    await expect(page.locator("#workView")).toBeVisible();
+    await page.goto("/#another-typo");
+    await page.locator("#notFoundView").getByRole("link", { name: "Back to home" }).click();
+    await expect(page.locator("#homeView")).toBeVisible();
+    await expect(page.locator("#notFoundView")).toBeHidden();
+  });
+
+  test("links to a section still open its page, not the not-found page", async ({ page }) => {
+    await page.goto("/#skills");
+    await expect(page.locator("#aboutView")).toBeVisible();
+    await expect(page.locator("#notFoundView")).toBeHidden();
+    await expect(page.locator("#skills h2")).toBeInViewport();
+    await page.goto("/#say-hello");
+    await expect(page.locator("#homeView")).toBeVisible();
+  });
+
   test("an unknown path gets the 404 page", async ({ page }) => {
     const res = await page.goto("/no/such/path");
     expect(res.status()).toBe(404);

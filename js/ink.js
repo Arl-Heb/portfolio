@@ -136,14 +136,6 @@
   // Small pieces
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-  // tiny pine, like the ^ trees along a ridge
-  function pine(p, x, y, size, at) {
-    const s = size;
-    p.ink("M" + x + " " + y + "L" + x + " " + (y - s) +
-      "M" + (x - s * 0.38) + " " + (y - s * 0.35) + "L" + x + " " + (y - s) + "L" + (x + s * 0.38) + " " + (y - s * 0.35) +
-      "M" + (x - s * 0.3) + " " + (y - s * 0.62) + "L" + x + " " + (y - s * 0.95), { w: 1, at: at, dur: 0.5 });
-  }
-
   // one blade of grass or flax, curving out from the base
   function blade(p, x, y, len, lean, at, w) {
     const tipX = x + lean * len;

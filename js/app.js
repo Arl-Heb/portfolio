@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
           ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 90vw, 340px")} alt="" loading="lazy" decoding="async">`
           : `<div class="project-thumb project-thumb-empty">${esc(project.tags[0])}</div>`}
         <div>
-          <h3 role="heading" aria-level="2">${titleHTML}</h3>
+          <h2 class="project-title">${titleHTML}</h2>
           <div class="project-info">${esc(project.info)}</div>
           ${linkHTML}
         </div>
@@ -607,7 +607,8 @@ document.addEventListener("DOMContentLoaded", function () {
     projects: document.getElementById("workView"),
     about: document.getElementById("aboutView"),
     contact: document.getElementById("contactView"),
-    case: caseView
+    case: caseView,
+    notfound: document.getElementById("notFoundView")
   };
 
   // links that point at a section inside a page, eg #skills lives on About
@@ -662,16 +663,24 @@ document.addEventListener("DOMContentLoaded", function () {
       showView("case");
       document.title = project.title + " · Arleia Hebberd";
       jumpToTop();
-    } else if (views[slug] && slug !== "case") {
+    } else if (views[slug] && slug !== "case" && slug !== "notfound") {
       showView(slug);
       document.title = (slug === "home" ? "" : slug[0].toUpperCase() + slug.slice(1) + " · ") + "Arleia Hebberd";
       jumpToTop();
-    } else {
+    } else if (!slug || sectionPages[slug] || document.getElementById(slug)) {
+      // no hash is home. a hash for a section (eg #skills) shows its page
+      // and scrolls to it
       showView(sectionPages[slug] || "home");
       document.title = "Arleia Hebberd portfolio";
       const target = slug && document.getElementById(slug);
       if (target) requestAnimationFrame(() => target.scrollIntoView());
       else jumpToTop();
+    } else {
+      // anything else is a link that doesn't go anywhere. it used to quietly
+      // show Home, which looked like the link worked but went to the wrong place
+      showView("notfound");
+      document.title = "Page not found · Arleia Hebberd";
+      jumpToTop();
     }
   }
 
@@ -1317,7 +1326,6 @@ document.addEventListener("DOMContentLoaded", function () {
     let hovered = null;
     let mouseX = 0;
     let mouseY = 0;
-    let pointerPx = null;
 
     function starsYouCanTouch() {
       if (currentView === "projects" && window.scrollY < window.innerHeight * 0.3) return projectStars.map(p => p.star);
@@ -1406,7 +1414,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (event.pointerType === "touch") return;
       mouseX = event.clientX / window.innerWidth - 0.5;
       mouseY = event.clientY / window.innerHeight - 0.5;
-      pointerPx = [event.clientX, event.clientY];
 
       // don't fight with real buttons and links under the pointer
       if (event.target.closest("a, button, input, .project, .feature-card")) { hideTip(); return; }

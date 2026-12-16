@@ -596,7 +596,8 @@ svg[data-vista] {
   display: none;
 }
 
-.project h3 {
+.project h3,
+.project .project-title {
   font-size: clamp(22px, 2.6vw, 28px);
 }
 
@@ -695,7 +696,7 @@ svg[data-vista] {
   font-size: clamp(16px, 1.2vw, 18px);
 }
 
-.about h3 {
+.about .about-sub {
   margin: 32px 0 18px;
   font-size: 18px;
   color: var(--aqua);
@@ -786,8 +787,11 @@ svg[data-vista] {
   margin-top: 26px;
 }
 
-.stack-groups h3 {
-  margin-bottom: 14px;
+/* the group names are h4s under Tech stack */
+.stack-groups h4 {
+  margin: 0 0 14px;
+  line-height: 1.05;
+  text-wrap: balance;
   font-size: 15px;
   font-family: Inter, system-ui, sans-serif;
   font-weight: 600;
@@ -895,11 +899,13 @@ svg[data-vista] {
 }
 
 /* card titles link to their case study */
-.project h3 a {
+.project h3 a,
+.project .project-title a {
   text-decoration: none;
 }
 
-.project h3 a:hover {
+.project h3 a:hover,
+.project .project-title a:hover {
   color: var(--aqua);
 }
 
@@ -1639,8 +1645,12 @@ svg[data-vista] {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.cs-decision h4 {
+/* each decision's name is an h3 under its section's h2, at body line
+   height so it reads like the text under it */
+.cs-decision h3 {
   margin: 0 0 8px;
+  line-height: inherit;
+  text-wrap: wrap;
   font-family: var(--display);
   font-size: 18px;
 }
@@ -1718,6 +1728,12 @@ svg[data-vista] {
 .page-title {
   font-size: clamp(44px, 7vw, 72px);
   letter-spacing: -0.02em;
+}
+
+/* the page for a #link that doesn't exist. tall enough that the footer
+   doesn't ride up under it */
+.not-found {
+  min-height: 60vh;
 }
 
 /* ~~~ Featured work on the home page ~~~ */
@@ -2581,7 +2597,7 @@ footer {
     padding-bottom: 22px;
   }
 
-  .about h3 {
+  .about .about-sub {
     margin-top: 40px;
   }
 }
