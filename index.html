@@ -2496,6 +2496,9 @@
       box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9) !important;
       /* each card is its own layer so spinning only moves it, no repainting */
       will-change: transform;
+      /* the old holographic edge kept animating underneath the ink style even
+         though it can't be seen, restyling every card on every frame */
+      animation: none !important;
       backface-visibility: hidden;
       contain: layout style;
     }
@@ -3832,9 +3835,16 @@
     const orbitPath = document.getElementById("orbitPath");
     const orbitMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let orbitAngle = 0;       // where the whole ring is turned to
-    let orbitSpeed = 0.0025;  // radians per 60fps frame, scroll and drag add to this
+    let orbitSpeed = 0;       // radians per 60fps frame right now, it eases towards a target speed
     let orbitPaused = false;
     let lastScroll = window.scrollY;
+    // a mouse wheel scrolls in jumps of about 100px. pushing the ring with
+    // each jump made it lurch, so the scroll speed is smoothed out first
+    let scrollPush = 0;
+    // when a card is tabbed to, the ring glides round to it instead of snapping
+    let seekAngle = null;
+    // the last angle the cards were drawn at, so a still ring isn't redrawn
+    let placedAngle = NaN;
 
     // sizes only change on resize, so they're worked out then and not every
     // frame. reading clientWidth each frame was making the browser re-layout
@@ -3842,6 +3852,7 @@
     const step = (Math.PI * 2) / orbitCards.length;
 
     function sizeOrbit() {
+      placedAngle = NaN; // sizes changed, so the next draw has to happen
       const width = orbitEl.clientWidth;
       // phones get a plain swipe row instead of the ring (see .orbit in the
       // phone CSS), so wipe anything the ring set and stop spinning
@@ -3870,23 +3881,32 @@
     }
 
     function placeOrbit() {
-      if (swipeRow) return;
+      if (swipeRow || orbitAngle === placedAngle) return;
+      placedAngle = orbitAngle;
+      // only the single nearest card is the front one. with ten cards two of
+      // them used to light up at once as they passed the middle
+      let nearest = -1, nearestDepth = 0.92;
+      for (let i = 0; i < orbitCards.length; i++) {
+        const d = (Math.cos(orbitAngle + i * step) + 1) / 2;
+        if (d > nearestDepth) { nearestDepth = d; nearest = i; }
+      }
       for (let i = 0; i < orbitCards.length; i++) {
         const card = orbitCards[i];
         const angle = orbitAngle + i * step;
         const sin = Math.sin(angle);
         const cos = Math.cos(angle);
         const depth = (cos + 1) / 2;   // 0 at the back, 1 at the front
-        // cards at the sides turn slightly, like they're travelling round the ring
+        // cards at the sides turn slightly, like they're travelling round the ring.
+        // 2 decimals so slow movement glides instead of stepping a tenth of a px at a time
         card.style.transform = "translate(-50%, -50%) translate3d(" +
-          (sin * radiusX).toFixed(1) + "px, " + (cos * -18).toFixed(1) + "px, " + (cos * radiusZ).toFixed(1) + "px) rotateY(" +
+          (sin * radiusX).toFixed(2) + "px, " + (cos * -18).toFixed(2) + "px, " + (cos * radiusZ).toFixed(2) + "px) rotateY(" +
           (sin * -28).toFixed(2) + "deg) scale(" + ((phoneRing ? 0.5 : 0.66) + depth * (phoneRing ? 0.5 : 0.34)).toFixed(4) + ")";
         // back cards get a dark layer over them instead of a filter, much cheaper
         card.shade.style.opacity = ((1 - depth) * 0.7).toFixed(3);
         // on phones the ones right at the back fade away so it stays tidy
         if (phoneRing) card.style.opacity = Math.min(1, Math.max(0, (depth - 0.15) / 0.6)).toFixed(3);
         else if (card.style.opacity) card.style.opacity = "";
-        const front = depth > 0.92;
+        const front = i === nearest;
         if (front !== card.isFront) {
           card.isFront = front;
           card.classList.toggle("orbit-front", front);
@@ -3901,6 +3921,12 @@
     let lastFrame = 0;
     const baseSpeed = 0.0025;
 
+    // eases a value towards a target. "keep" is how much of the gap is left
+    // after one 60fps frame, worked out for however many frames really passed
+    function ease(keep, frames) {
+      return 1 - Math.pow(keep, frames);
+    }
+
     function spinOrbit(now) {
       if (currentView !== "home" || !orbitOnScreen) {
         orbitLoop = false;
@@ -3909,12 +3935,30 @@
       // time based, so it spins the same speed on 60hz and 120hz screens
       const frames = lastFrame ? Math.min(3, (now - lastFrame) / 16.667) : 1;
       lastFrame = now;
-      // scrolling gives the ring a push, which then eases back to the slow spin
       const scrolled = window.scrollY - lastScroll;
       lastScroll = window.scrollY;
-      if (!orbitPaused && !dragging && orbitMotion) {
-        orbitSpeed += scrolled * 0.00012;
-        orbitSpeed += (baseSpeed - orbitSpeed) * (1 - Math.pow(0.96, frames));
+      scrollPush += (scrolled / frames - scrollPush) * ease(0.85, frames);
+
+      if (dragging) {
+        // follows the pointer closely but smoothly. pointer events don't land
+        // on every frame, so jumping straight to them looked steppy
+        orbitAngle += (dragAngle - orbitAngle) * ease(0.5, frames);
+      } else if (seekAngle !== null) {
+        const gap = seekAngle - orbitAngle;
+        orbitAngle += gap * ease(0.88, frames);
+        orbitSpeed = 0;
+        if (Math.abs(gap) < 0.0004) {
+          orbitAngle = seekAngle;
+          seekAngle = null;
+        }
+      } else if (orbitMotion) {
+        // scrolling speeds it up for a moment, hovering slows it to a stop.
+        // it eases between them, it used to freeze dead and jump back to speed
+        const push = Math.max(-0.03, Math.min(0.03, scrollPush * 0.0004));
+        const target = orbitPaused ? 0 : baseSpeed + push;
+        // a flick coasts for a bit, everything else settles a little quicker
+        const keep = Math.abs(orbitSpeed) > Math.abs(target) + 0.01 ? 0.975 : 0.95;
+        orbitSpeed += (target - orbitSpeed) * ease(keep, frames);
         orbitAngle += orbitSpeed * frames;
       }
       placeOrbit();
@@ -3926,6 +3970,7 @@
       orbitLoop = true;
       lastFrame = 0;
       lastScroll = window.scrollY;
+      scrollPush = 0;
       requestAnimationFrame(spinOrbit);
     }
 
@@ -3939,41 +3984,55 @@
     }).observe(orbitEl);
     window.addEventListener("hashchange", () => setTimeout(startOrbit, 50));
 
-    // drag to spin, works with a mouse or a finger. when you let go it keeps
-    // the speed you flicked it at and slows back down, like a real spin
+    // drag to spin, works with a mouse or a finger. the pointer sets where the
+    // ring should be and the frame loop glides it there. when you let go it
+    // keeps the speed you flicked it at and slows back down, like a real spin
     let dragging = false, dragStartX = 0, dragStartAngle = 0, dragMoved = false;
-    let lastX = 0, lastTime = 0, flickSpeed = 0;
+    let dragAngle = 0, dragTrail = [];
 
     orbitEl.addEventListener("pointerdown", function (event) {
       if (swipeRow) return; // the row scrolls itself
       dragging = true;
+      seekAngle = null;
       startOrbit();
       dragMoved = false;
-      dragStartX = lastX = event.clientX;
-      dragStartAngle = orbitAngle;
-      lastTime = performance.now();
-      flickSpeed = 0;
+      dragStartX = event.clientX;
+      dragStartAngle = dragAngle = orbitAngle;
+      dragTrail = [[performance.now(), dragAngle]];
     });
 
     window.addEventListener("pointermove", function (event) {
       if (!dragging) return;
       const moved = event.clientX - dragStartX;
       if (Math.abs(moved) > 6) dragMoved = true;
-      orbitAngle = dragStartAngle + moved * 0.006;
-
-      // how fast the finger is moving right now, for the flick at the end
+      dragAngle = dragStartAngle + moved * 0.006;
+      // keeps the last moments of the drag for working out the flick
       const now = performance.now();
-      const dt = Math.max(1, now - lastTime);
-      flickSpeed = ((event.clientX - lastX) * 0.006) / dt * 16; // per frame (~16ms)
-      lastX = event.clientX;
-      lastTime = now;
+      dragTrail.push([now, dragAngle]);
+      while (dragTrail.length > 2 && now - dragTrail[0][0] > 120) dragTrail.shift();
     }, { passive: true });
+
+    // the flick is how far the pointer went over the last ~0.1s, so one
+    // uneven pointer event can't spoil it. holding still before letting go
+    // means no flick, like on a phone
+    function flickSpeed() {
+      const now = performance.now();
+      const last = dragTrail[dragTrail.length - 1];
+      if (!last || now - last[0] > 90) return 0;
+      const first = dragTrail[0];
+      const ms = last[0] - first[0];
+      if (ms < 10) return 0;
+      return (last[1] - first[1]) / ms * 16.667;
+    }
 
     function stopDrag() {
       if (!dragging) return;
       dragging = false;
-      // a flick hands its speed to the ring, capped so it can't go wild
-      if (dragMoved) orbitSpeed = Math.max(-0.08, Math.min(0.08, flickSpeed));
+      // a flick hands its speed to the ring, capped so it can't go wild.
+      // a tap with no drag picks up gently from still
+      // the ring carries on from where it is, not from where it was heading
+      dragAngle = orbitAngle;
+      orbitSpeed = dragMoved ? Math.max(-0.08, Math.min(0.08, flickSpeed())) : 0;
     }
 
     window.addEventListener("pointerup", stopDrag);
@@ -3986,14 +4045,21 @@
       if (dragMoved) event.preventDefault();
     });
 
-    // hovering pauses it so you can read (mouse only, a finger "hovers" on
-    // every tap which would freeze it), tabbing to a card turns it to the front
+    // hovering slows it to a stop so you can read (mouse only, a finger
+    // "hovers" on every tap), tabbing to a card glides it round to the front
     orbitCards.forEach(function (card, i) {
       card.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") orbitPaused = true; });
       card.addEventListener("pointerleave", () => orbitPaused = false);
       card.addEventListener("focus", function () {
         orbitPaused = true;
-        orbitAngle = -i * (Math.PI * 2) / orbitCards.length;
+        // the nearest way round, so it never spins the long way
+        const front = -i * step;
+        seekAngle = front + Math.round((orbitAngle - front) / (Math.PI * 2)) * Math.PI * 2;
+        if (!orbitMotion) {
+          orbitAngle = seekAngle;
+          seekAngle = null;
+        }
+        startOrbit();
       });
       card.addEventListener("blur", () => orbitPaused = false);
     });
