@@ -4464,17 +4464,47 @@
     // in when you open a new page. on a page change it briefly caps the zoom
     // at 1, which makes the browser zoom back out, then puts the normal
     // setting straight back so you can still pinch to zoom on the new page
-    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    let viewportMeta = document.querySelector('meta[name="viewport"]');
     const viewportDefault = viewportMeta.getAttribute("content");
+    let zoomRestore = 0, zoomFlip = false;
+    // swaps in a fresh tag, as the browser can skip a setting it's already seen
+    function setViewport(content) {
+      const fresh = viewportMeta.cloneNode();
+      fresh.setAttribute("content", content);
+      viewportMeta.replaceWith(fresh);
+      viewportMeta = fresh;
+    }
     function resetZoom() {
       const vv = window.visualViewport;
       if (!vv || vv.scale <= 1.01) return;
-      viewportMeta.setAttribute("content", viewportDefault + ", maximum-scale=1");
-      setTimeout(() => viewportMeta.setAttribute("content", viewportDefault), 300);
+      // two ways of saying the same cap, so it's never a repeat
+      zoomFlip = !zoomFlip;
+      setViewport(viewportDefault + (zoomFlip ? ", maximum-scale=1" : ", maximum-scale=1.0"));
+      clearTimeout(zoomRestore);
+      zoomRestore = setTimeout(() => setViewport(viewportDefault), 300);
+    }
+
+    // the Back button used to bring the old zoom back, as the browser saves
+    // the zoom and scroll of each page in its history and puts them back
+    // after the page has changed. every page change already sets its own
+    // scroll, so the browser's saved one isn't needed
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+    // after Back or Forward the browser keeps putting the saved zoom back for
+    // a moment, so it keeps checking for about a second after a page change
+    let zoomWatch = 0;
+    function watchZoom() {
+      const until = performance.now() + 1000;
+      clearInterval(zoomWatch);
+      resetZoom();
+      zoomWatch = setInterval(function () {
+        resetZoom();
+        if (performance.now() > until) clearInterval(zoomWatch);
+      }, 100);
     }
 
     window.addEventListener("hashchange", function () {
-      resetZoom();
+      watchZoom();
       route();
       arrive(sectionTarget());
     });
