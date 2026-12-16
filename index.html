@@ -7,6 +7,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- security: the browser only loads scripts, styles, fonts and connections
+       from the places listed here, so anything injected from elsewhere is
+       blocked. inline is allowed because the site's own code lives in this file -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+  <!-- links out only tell other sites which domain you came from, not the page -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arleia Hebberd portfolio</title>
   <!-- tells the CSS scripts are running. the hero only hides itself (to fade
@@ -3763,7 +3769,10 @@
   <!-- pulling in three.js from a CDN, same version I used for Diego.
        defer on all three so they download in the background while the page
        draws, then run in this order once it's ready -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- the integrity hash is a fingerprint of three.js r128. if the copy on the
+       CDN is ever changed, the browser refuses to run it and the site carries
+       on without the stars -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
   <!-- safety net, kept separate so it still runs if the main script breaks.
@@ -3779,9 +3788,9 @@
       if (name) { name.textContent = "Arleia Hebberd"; name.classList.add("done"); }
     }, 6000);
   </script>
-  <script defer src="js/charts.js?v=30"></script>
-  <script defer src="js/projects.js?v=30"></script>
-  <script defer src="js/ink.js?v=30"></script>
+  <script defer src="js/charts.js?v=31"></script>
+  <script defer src="js/projects.js?v=31"></script>
+  <script defer src="js/ink.js?v=31"></script>
 
   <script>
   // waits for the deferred scripts above before running
