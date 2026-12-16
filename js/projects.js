@@ -75,7 +75,7 @@ function stats(items) {
 // a decision with its trade-off, used in the "why I built it this way" bits
 function decision(title, why, tradeoff) {
   return `<div class="cs-decision">
-    <h4>${title}</h4>
+    <h4 role="heading" aria-level="3">${title}</h4>
     <p>${why}</p>
     <p class="cs-trade"><b>Trade-off:</b> ${tradeoff}</p>
   </div>`;

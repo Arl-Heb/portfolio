@@ -449,7 +449,9 @@
     }
 
     .hero h1 {
-      font-size: clamp(40px, 7.4vw, 88px);
+      /* the min drops below 40px only under 357px wide, where the name used
+         to run off the edge and get cut. same size everywhere else */
+      font-size: clamp(min(40px, 11.2vw), 7.4vw, 88px);
       white-space: nowrap; /* keeps the name on one line while it types */
       letter-spacing: -0.02em;
     }
@@ -975,6 +977,7 @@
 
     .cs-badges {
       flex-direction: row;
+      flex-wrap: wrap; /* only kicks in on tiny screens where they used to hang off the edge */
       justify-content: flex-start;
       margin-bottom: 18px;
     }
@@ -2609,6 +2612,7 @@
     .contact-list a {
       color: var(--text);
       text-decoration: none;
+      overflow-wrap: anywhere; /* the email and LinkedIn link can wrap on tiny screens instead of pushing the page sideways */
       border-bottom: 1px solid color-mix(in srgb, var(--aqua) 50%, transparent);
     }
 
@@ -3722,7 +3726,7 @@
             ? `<img class="project-thumb" src="img/${project.cover}"${imgSet(project.cover, "(max-width: 760px) 90vw, 340px")} alt="" loading="lazy" decoding="async">`
             : `<div class="project-thumb project-thumb-empty">${project.tags[0]}</div>`}
           <div>
-            <h3>${titleHTML}</h3>
+            <h3 role="heading" aria-level="2">${titleHTML}</h3>
             <div class="project-info">${project.info}</div>
             ${linkHTML}
           </div>
@@ -4092,7 +4096,7 @@
 
       const sectionsHTML = project.sections.map((section, i) => `
         <section class="cs-section" id="${sectionId(section.title)}">
-          <div class="cs-num">${String(i + 1).padStart(2, "0")}</div>
+          <div class="cs-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</div>
           <div class="cs-body">
             <h2>${section.title}</h2>
             ${section.html}

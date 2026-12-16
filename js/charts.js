@@ -50,7 +50,7 @@ function iaChart(root, sections, legend) {
   const page = (p, level) => {
     const [name, flags, kids, extra] = p;
     const cls = ["ia-node", "l" + level].concat((flags || "").split(" ").filter(Boolean)).join(" ");
-    const marker = (flags || "").includes("new") ? `<i class="ia-new" aria-label="new page"></i>` : "";
+    const marker = (flags || "").includes("new") ? `<i class="ia-new" role="img" aria-label="new page"></i>` : "";
     return `<li><span class="${cls}">${name}${marker}</span>${extra || ""}${kids && kids.length
       ? `<ul>${kids.map(k => page(k, level + 1)).join("")}</ul>` : ""}</li>`;
   };
@@ -138,7 +138,7 @@ function flowChart(nodes, links) {
     return `<path d="${d}" class="fc-line" marker-end="url(#fcArrow)"/>${tag}`;
   }).join("");
 
-  return `<div class="cs-chart fc"><p class="fc-hint">Swipe sideways to see every path →</p><div class="fc-scroll"><svg viewBox="0 0 ${W} ${H}" class="fc-svg" role="img" aria-label="User flow for buying car insurance from a car listing">
+  return `<div class="cs-chart fc"><p class="fc-hint">Swipe sideways to see every path →</p><div class="fc-scroll" tabindex="0" role="region" aria-label="User flow, scrolls sideways"><svg viewBox="0 0 ${W} ${H}" class="fc-svg" role="img" aria-label="User flow for buying car insurance from a car listing">
     <defs><marker id="fcArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" class="fc-head"/></marker></defs>
     ${arrows}${shapes}
