@@ -354,6 +354,14 @@
       display: block;
       -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
       mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      /* it overlaps the buttons on some screens and was swallowing the mouse,
+         so hovers and clicks go straight through to whatever is underneath */
+      pointer-events: none;
+    }
+
+    /* same for the other drawings, they're just to look at */
+    svg[data-vista] {
+      pointer-events: none;
     }
 
     /* the little line at the top, like a status bar */
@@ -473,11 +481,18 @@
       border-radius: 99px;
       font-weight: 500;
       text-decoration: none;
-      transition: transform 0.2s;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, background-color 0.3s ease;
     }
 
-    .btn:hover {
-      transform: translateY(-2px);
+    /* a little arrow that slides in on hover, so it's clear where it goes */
+    .btn::after {
+      content: "→";
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: width 0.25s ease, opacity 0.25s ease, transform 0.25s ease, margin 0.25s ease;
     }
 
     .btn-main {
@@ -488,6 +503,38 @@
     .btn-second {
       background: color-mix(in srgb, var(--text) 8%, transparent);
       color: var(--text);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+    }
+
+    /* mouse only, so the arrow doesn't stick on after a tap on phones */
+    @media (hover: hover) {
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn:hover::after {
+        width: 1em;
+        margin-left: 8px;
+        opacity: 1;
+        transform: none;
+      }
+
+      .btn-main:hover {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 18%, transparent), 0 8px 28px -6px color-mix(in srgb, var(--mint) 55%, transparent);
+      }
+
+      .btn-second:hover {
+        background: color-mix(in srgb, var(--text) 13%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aqua) 45%, transparent);
+      }
+    }
+
+    /* keyboard users get the same feedback */
+    .btn:focus-visible::after {
+      width: 1em;
+      margin-left: 8px;
+      opacity: 1;
+      transform: none;
     }
 
     /* ~~~ Work Section ~~~ */
@@ -1772,6 +1819,25 @@
       color: var(--text-soft);
       font-size: 13px;
       line-height: 1.45;
+    }
+
+    /* the small tag on phones after tapping a star. tap it to open */
+    .star-tip.peek {
+      max-width: 220px;
+      padding: 8px 12px 9px;
+      border-radius: 10px;
+      pointer-events: auto;
+      cursor: pointer;
+      animation: peek-in 0.22s ease-out both;
+    }
+
+    .star-tip.peek b { font-size: 14px; }
+    .star-tip.peek b::after { content: " →"; color: var(--aqua); }
+    .star-tip.peek span { display: block; font-size: 11.5px; margin-top: 1px; }
+
+    @keyframes peek-in {
+      from { opacity: 0; margin-top: 6px; }
+      to { opacity: 1; margin-top: 0; }
     }
 
     /* ~~~ Work page sky band ~~~ */
@@ -3319,7 +3385,7 @@
       <div class="sky-band">
         <!-- below is Taranaki Maunga under the project stars, js/ink.js draws it -->
         <svg class="sky-scene" data-vista="taranaki" aria-hidden="true"></svg>
-        <p><span class="on-wide">Each star is a project, placed like Matariki. Hover to see which, click to fly in.</span><span class="on-narrow">Tap a star to open a project.</span></p>
+        <p><span class="on-wide">Each star is a project, placed like Matariki. Hover to see which, click to fly in.</span><span class="on-narrow">Tap a star to see which project, tap again to fly in.</span></p>
       </div>
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <!-- Project list                                  -->
@@ -3526,9 +3592,9 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- all the project content lives in its own file so this one stays about layout -->
-  <script defer src="js/charts.js?v=25"></script>
-  <script defer src="js/projects.js?v=25"></script>
-  <script defer src="js/ink.js?v=25"></script>
+  <script defer src="js/charts.js?v=26"></script>
+  <script defer src="js/projects.js?v=26"></script>
+  <script defer src="js/ink.js?v=26"></script>
 
   <script>
   // waits for the deferred scripts above before running
@@ -3880,7 +3946,7 @@
         `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("");
 
       const linksHTML = project.links.map(([label, url]) =>
-        `<a class="btn btn-second" href="${url}">${label} →</a>`).join("");
+        `<a class="btn btn-second" href="${url}">${label}</a>`).join("");
 
       // section ids come from their titles, eg "The API wall" becomes cs-the-api-wall
       const sectionId = title => "cs-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -4135,10 +4201,10 @@
       if (!scene) return 0;
       const box = scene.getBoundingClientRect();
       const vh = window.innerHeight;
-      const t = Math.min(1, Math.max(0, (vh * 0.9 - box.top) / (box.height + vh * 0.35)));
-      // phones: one quick fade once you're halfway past the drawing, instead
-      // of following every bit of scrolling. much less work while scrolling
-      if (window.innerWidth < 760) return t > 0.45 ? 1 : 0;
+      // spread over the drawing plus most of a screen of scrolling, so the
+      // storm eases in gradually. phones used to flip it all at once, which
+      // looked like a patch switching on
+      const t = Math.min(1, Math.max(0, (vh * 0.9 - box.top) / (box.height + vh * 0.9)));
       return t * t * (3 - 2 * t);
     }
 
@@ -4151,7 +4217,7 @@
     }
 
     function stepJourney() {
-      journeyNow += (journeyTarget - journeyNow) * (reduceMotion ? 1 : window.innerWidth < 760 ? 0.09 : 0.07);
+      journeyNow += (journeyTarget - journeyNow) * (reduceMotion ? 1 : 0.06);
       if (Math.abs(journeyTarget - journeyNow) < 0.001) journeyNow = journeyTarget;
       paintJourney(journeyNow);
       if (journeyNow !== journeyTarget) requestAnimationFrame(stepJourney);
@@ -4541,8 +4607,8 @@
       }
 
       const screenPos = new THREE.Vector3();
-      function findStar(px, py) {
-        let best = null, bestDist = 28;
+      function findStar(px, py, reach) {
+        let best = null, bestDist = reach || 28;
         starsYouCanTouch().forEach(function (sprite) {
           sprite.getWorldPosition(screenPos).project(camera);
           const sx = (screenPos.x + 1) / 2 * window.innerWidth;
@@ -4576,7 +4642,44 @@
 
       function hideTip() {
         tip.hidden = true;
+        tip.classList.remove("peek");
         hovered = null;
+        peeked = null;
+      }
+
+      // phones can't hover, so the first tap on a star "peeks": it lights up
+      // and a small tag with its name shows beside it. tap again (or the tag)
+      // to fly in. before this a tap flew off with no idea which project it was
+      let peeked = null;
+      let lastPointer = "mouse";
+      window.addEventListener("pointerdown", e => { lastPointer = e.pointerType; }, { passive: true });
+
+      function peek(sprite) {
+        const project = projectStars[sprite.userData.index];
+        tip.replaceChildren();
+        const title = document.createElement("b");
+        const sub = document.createElement("span");
+        title.textContent = project.title;
+        sub.textContent = project.info;
+        tip.append(title, sub);
+        tip.classList.add("peek");
+        tip.hidden = false;
+        hovered = sprite;
+        peeked = sprite;
+        // above the star if there's room, otherwise below it
+        sprite.getWorldPosition(screenPos).project(camera);
+        const sx = (screenPos.x + 1) / 2 * window.innerWidth;
+        const sy = (1 - screenPos.y) / 2 * window.innerHeight;
+        const x = Math.max(12, Math.min(sx - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 12));
+        const y = sy - tip.offsetHeight - 16 > 70 ? sy - tip.offsetHeight - 16 : sy + 18;
+        tip.style.transform = `translate(${x}px, ${y}px)`;
+      }
+
+      function flyTo(sprite) {
+        const project = projectStars[sprite.userData.index];
+        hideTip();
+        if (reduceMotion) { location.hash = project.slug; return; }
+        flight = { start: performance.now(), from: camera.position.clone(), to: sprite.getWorldPosition(new THREE.Vector3()), slug: project.slug };
       }
 
       window.addEventListener("pointermove", function (event) {
@@ -4603,14 +4706,16 @@
       let flight = null;
 
       window.addEventListener("click", function (event) {
-        if (event.target.closest("a, button, input, .project, .feature-card")) return;
-        const sprite = findStar(event.clientX, event.clientY);
-        if (!sprite) return;
-
-        const project = projectStars[sprite.userData.index];
-        hideTip();
-        if (reduceMotion) { location.hash = project.slug; return; }
-        flight = { start: performance.now(), from: camera.position.clone(), to: sprite.getWorldPosition(new THREE.Vector3()), slug: project.slug };
+        // tapping the peek tag opens that project
+        if (peeked && event.target.closest(".star-tip")) { flyTo(peeked); return; }
+        if (event.target.closest("a, button, input, .project, .feature-card")) { if (peeked) hideTip(); return; }
+        const touch = lastPointer !== "mouse";
+        const sprite = findStar(event.clientX, event.clientY, touch ? 38 : 28); // fingers are less exact
+        if (touch) {
+          if (!sprite) { if (peeked) hideTip(); return; }
+          if (sprite !== peeked) { peek(sprite); return; }
+        }
+        if (sprite) flyTo(sprite);
       });
 
       // ~~~ Animation ~~~

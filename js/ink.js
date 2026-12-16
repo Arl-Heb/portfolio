@@ -1188,10 +1188,28 @@
       else if (b.x + b.width > left + visW - pad) dx = left + visW - pad - (b.x + b.width);
       tag.setAttribute("transform", dx || dy ? "translate(" + dx.toFixed(1) + " " + dy.toFixed(1) + ")" : "");
     });
+    thinLines(svg);
+  }
+
+  // the drawings scale up to fill the screen and their lines scale with them,
+  // so on a really wide screen everything got bold. this caps how thick a
+  // line can get on screen. phones and smaller windows don't change at all
+  const LINE_CAP = 0.95; // lines never draw thicker than 0.95x their size in the code
+  function thinLines(svg) {
+    const ctm = svg.getScreenCTM && svg.getScreenCTM();
+    if (!ctm || !ctm.a) return; // hidden page, do it when it shows
+    const thin = ctm.a > LINE_CAP ? Math.round((LINE_CAP / ctm.a) * 50) / 50 : 1;
+    if (svg.dataset.thin === String(thin)) return;
+    svg.dataset.thin = thin;
+    svg.querySelectorAll(".ink, .ink-dots").forEach(function (path) {
+      if (!path.dataset.w) path.dataset.w = path.getAttribute("stroke-width");
+      path.setAttribute("stroke-width", (path.dataset.w * thin).toFixed(2));
+    });
   }
 
   function fitAllLabels() {
     document.querySelectorAll('svg[data-vista][data-built="1"]').forEach(fitLabels);
+    if (landscape) thinLines(landscape);
   }
 
   let fitQueued = false;
@@ -1222,8 +1240,11 @@
     // tall tablets keep the right side too so the dragon isn't cut off
     const narrow = window.matchMedia("(max-width: 600px)");
     const tall = window.matchMedia("(orientation: portrait)");
-    const fit = () => landscape.setAttribute("preserveAspectRatio",
-      narrow.matches ? "xMaxYMax slice" : tall.matches ? "xMaxYMin slice" : "xMidYMin slice");
+    const fit = () => {
+      landscape.setAttribute("preserveAspectRatio",
+        narrow.matches ? "xMaxYMax slice" : tall.matches ? "xMaxYMin slice" : "xMidYMin slice");
+      thinLines(landscape);
+    };
     fit();
     narrow.addEventListener("change", fit);
     tall.addEventListener("change", fit);
