@@ -1210,6 +1210,7 @@
   function fitAllLabels() {
     document.querySelectorAll('svg[data-vista][data-built="1"]').forEach(fitLabels);
     if (landscape) thinLines(landscape);
+    if (dragonLayer) thinLines(dragonLayer);
   }
 
   let fitQueued = false;
@@ -1232,8 +1233,23 @@
   el("feGaussianBlur", { stdDeviation: "14" }, blurFilter);
 
   const landscape = document.getElementById("landscape");
+  // the dragon gets its own svg laid exactly over the landscape. its glide
+  // and fire flicker were moving shapes inside the big hero drawing, which
+  // made the browser repaint the hero every frame. on its own layer the
+  // graphics card just slides it. it's drawn last anyway so it sits on top
+  let dragonLayer = null;
   if (landscape) {
     drawLandscape(landscape);
+    const dragonArt = landscape.querySelector(".ink-dragon");
+    if (dragonArt) {
+      dragonLayer = el("svg", { class: "landscape dragon-layer", "aria-hidden": "true", viewBox: landscape.getAttribute("viewBox") }, null);
+      landscape.after(dragonLayer);
+      dragonLayer.appendChild(dragonArt);
+      // follows the landscape as it gets drawn in and goes on and off screen
+      const mirror = () => ["drawn", "live"].forEach(c => dragonLayer.classList.toggle(c, landscape.classList.contains(c)));
+      new MutationObserver(mirror).observe(landscape, { attributes: true, attributeFilter: ["class"] });
+      mirror();
+    }
     // phones only fit part of it, show the right side with the dragon.
     // bigger screens keep the top (sky, dragon, labels) and lose a bit of
     // the plains at the bottom, which fades out anyway
@@ -1241,9 +1257,12 @@
     const narrow = window.matchMedia("(max-width: 600px)");
     const tall = window.matchMedia("(orientation: portrait)");
     const fit = () => {
-      landscape.setAttribute("preserveAspectRatio",
-        narrow.matches ? "xMaxYMax slice" : tall.matches ? "xMaxYMin slice" : "xMidYMin slice");
-      thinLines(landscape);
+      [landscape, dragonLayer].forEach(function (svg) {
+        if (!svg) return;
+        svg.setAttribute("preserveAspectRatio",
+          narrow.matches ? "xMaxYMax slice" : tall.matches ? "xMaxYMin slice" : "xMidYMin slice");
+        thinLines(svg);
+      });
     };
     fit();
     narrow.addEventListener("change", fit);
