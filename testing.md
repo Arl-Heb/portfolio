@@ -8,6 +8,7 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 17 Dec 2026 | Own domain | arleiahebberd.nz | Moved the site to its own address. The 404 page linked its files from the old /portfolio/ path, so it now links from the site root; a test checks its styles load and its links work. Added a canonical link, sitemap and robots.txt with the new address. | fixed |  |
 | 17 Dec 2026 | Contact form refusals | Contact, live site | A short test message was turned down by Formspree and the site opened the email app without saying why. It now checks for a full email address before sending, and if Formspree turns a message down it shows the reason and keeps what was typed. The email app only opens if Formspree is down. | fixed |  |
 | 17 Dec 2026 | Sent message bird | Contact, phone and desktop | Made the bird bigger and more detailed: an ink seabird with bent wings, feathered tips and a forked tail that beats its wings, leans into the turn and leaves a trail of gold sparks. | improved |  |
 | 16 Dec 2026 | Automated test suite | Chrome, desktop and phone | 107 browser tests on every push: every page and link, the project ring and stars, the image viewer, the contact form (mocked, no real email), no sideways scrolling from 320px to 1920px, reduced motion, security, and axe accessibility scans of every page. All pass. | pass | ★ |
