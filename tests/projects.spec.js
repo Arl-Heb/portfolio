@@ -1,0 +1,146 @@
+// project list filters, cards, the home orbit and the project stars
+const { test, expect } = require("./fixtures");
+const { openRoute } = require("./helpers");
+
+test.describe("project filters", () => {
+  test("each filter shows exactly the projects of that type", async ({ page }) => {
+    await openRoute(page, "projects");
+    const filters = await page.locator(".filters button").evaluateAll(bs => bs.map(b => b.dataset.filter));
+    for (const filter of filters) {
+      await page.locator(`.filters button[data-filter="${filter}"]`).click();
+      const expected = await page.evaluate(f => window.PROJECTS.filter(p => f === "all" || p.types.includes(f)).length, filter);
+      await expect(page.locator(`.filters button[data-filter="${filter}"]`)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#projectList .project:not([hidden])")).toHaveCount(expected);
+    }
+  });
+
+  test("a project card opens its case study", async ({ page }) => {
+    await openRoute(page, "projects");
+    await page.locator('#projectList a[href="#trade-me-checker"]').first().click();
+    await expect(page.locator("#caseView h1")).toHaveText(/Trade Me/);
+  });
+});
+
+test.describe("home orbit", () => {
+  const frontIndex = page => page.locator(".orbit-card").evaluateAll(cs => cs.map(c => c.classList.contains("orbit-front")));
+
+  test("only one card is lit at a time while it spins", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    for (let i = 0; i < 6; i++) {
+      const lit = (await frontIndex(page)).filter(Boolean).length;
+      expect(lit).toBeLessThanOrEqual(1);
+      await page.waitForTimeout(250);
+    }
+  });
+
+  test("tabbing to a card turns it to the front", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    await page.locator(".orbit-card").nth(3).focus();
+    await expect.poll(async () => (await frontIndex(page)).indexOf(true), { timeout: 8000 }).toBe(3);
+  });
+
+  test("dragging turns the ring and a drag doesn't open a card", async ({ page }) => {
+    await page.goto("/");
+    const orbit = page.locator("#orbit");
+    await orbit.scrollIntoViewIfNeeded();
+    const box = await orbit.boundingBox();
+    const before = await page.locator(".orbit-card").first().getAttribute("style");
+    await page.mouse.move(box.x + 200, box.y + 40);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + 200 + i * 30, box.y + 40);
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    expect(await page.locator(".orbit-card").first().getAttribute("style")).not.toBe(before);
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("hovering a card slows the ring to a stop", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    // the card is always moving, so point at where it is rather than waiting for it to stop
+    const box = await page.locator(".orbit-card.orbit-front").boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(2500);
+    const x = () => page.locator(".orbit-card").first().evaluate(c => parseFloat(c.style.transform.match(/translate3d\(([-\d.]+)px/)[1]));
+    const a = await x();
+    await page.waitForTimeout(500);
+    expect(Math.abs((await x()) - a)).toBeLessThan(0.5);
+  });
+});
+
+test.describe("project stars", () => {
+  // the stars are drawn by WebGL, so the test sweeps the sky for the hover tag
+  // waits for the warp intro to finish so the stars have settled
+  async function settled(page) {
+    await page.waitForFunction(() => document.body.classList.contains("loaded"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(4000);
+  }
+  // sweeps the sky inside the page with pointer events (fast), then the test
+  // uses the real mouse or a real tap on the spot it found. `near` searches a
+  // small area around a point, as the sky tilts a little with the pointer
+  async function findStar(page, near) {
+    return page.evaluate(async near => {
+      const tip = document.getElementById("starTip");
+      const [x0, x1, y0, y1, step] = near
+        ? [near[0] - 48, near[0] + 48, near[1] - 48, near[1] + 48, 4]
+        : [16, innerWidth - 16, 100, 520, 8];
+      for (let y = y0; y < y1; y += step) {
+        for (let x = x0; x < x1; x += step) {
+          (document.elementFromPoint(x, y) || document.body).dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y, pointerType: "mouse", bubbles: true }));
+          if (!tip.hidden) return [x, y];
+        }
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      return null;
+    }, near || null);
+  }
+
+  // points the real mouse at a star once the tilt has settled
+  async function aimAtStar(page) {
+    let hit = await findStar(page);
+    if (!hit) return null;
+    await page.mouse.move(hit[0], hit[1]);
+    await page.waitForTimeout(2500);
+    hit = (await findStar(page, hit)) || hit;
+    await page.mouse.move(hit[0], hit[1]);
+    return hit;
+  }
+
+  test("hovering a star names the project and clicking flies into it", async ({ page }) => {
+    await openRoute(page, "projects");
+    await settled(page);
+    const hit = await aimAtStar(page);
+    expect(hit, "no project star found under the pointer").not.toBeNull();
+    await expect(page.locator("#starTip")).toBeVisible();
+    await page.mouse.click(hit[0], hit[1]);
+    await expect(page.locator("#caseView")).toBeVisible({ timeout: 12000 });
+  });
+
+  test("on a phone, the first tap names a star and the second flies in @mobile", async ({ page }) => {
+    await openRoute(page, "projects");
+    await settled(page);
+    const hit = await findStar(page);
+    expect(hit, "no project star found").not.toBeNull();
+    await page.touchscreen.tap(hit[0], hit[1]);
+    await expect(page.locator("#starTip")).toBeVisible();
+    expect(await page.evaluate(() => location.hash)).toBe("#projects");
+    await page.touchscreen.tap(hit[0], hit[1]);
+    await expect(page.locator("#caseView")).toBeVisible({ timeout: 8000 });
+  });
+});
+
+test.describe("phone project row @mobile", () => {
+  test("the row swipes sideways and a tap opens the case study @mobile", async ({ page }) => {
+    await page.goto("/");
+    const orbit = page.locator("#orbit");
+    await orbit.scrollIntoViewIfNeeded();
+    await expect(orbit).toHaveClass(/swipe-row/);
+    await orbit.evaluate(o => o.scrollBy({ left: 300, behavior: "instant" }));
+    await expect.poll(() => orbit.evaluate(o => o.scrollLeft)).toBeGreaterThan(0);
+    await page.locator(".orbit-card").nth(1).tap();
+    await expect(page.locator("#caseView")).toBeVisible();
+  });
+});
