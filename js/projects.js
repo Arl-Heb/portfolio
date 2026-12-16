@@ -29,7 +29,7 @@ const BIG_IMAGES = {
   "nz-employees.webp": 1191, "nz-erd.webp": 1287, "nz-sitemap.webp": 1507,
   "nz-styleguide.webp": 1110, "nz-trello.webp": 1480, "opshop.webp": 2000,
   "pf-hero.webp": 1600, "pf-storm.webp": 1600, "pf-taranaki.webp": 1600,
-  "tm.webp": 2000
+  "tm-check.webp": 1100, "tm.webp": 2000
 };
 
 function imgSet(name, sizes) {
@@ -88,6 +88,21 @@ function testTable(rows, preview) {
     <thead><tr><th scope="col">Test</th><th scope="col">Where</th><th scope="col">What happened</th><th scope="col">Result</th></tr></thead>
     <tbody>${body}</tbody>
   </table>${more}</div>`;
+}
+
+// what the Trade Me rules actually returned for a listing. same table style as
+// the testing tables. rows are [listing, rule, what it said, risk, ai asked?]
+function ruleTable(rows) {
+  const body = rows.map(([listing, rule, said, risk, ai]) => `<tr>
+      <th scope="row">${listing}</th>
+      <td data-label="Rule">${rule}</td>
+      <td data-label="What it said">${said}</td>
+      <td data-label="Result"><span class="badge risk-${risk}">${risk[0].toUpperCase() + risk.slice(1)} risk</span><small class="risk-ai">${ai ? "AI second opinion asked" : "No AI needed"}</small></td>
+    </tr>`).join("");
+  return `<div class="cs-table-wrap"><table class="cs-table">
+    <thead><tr><th scope="col">Listing</th><th scope="col">Rule</th><th scope="col">What it said</th><th scope="col">Result</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
 }
 
 // the testing log on "How I built this site" comes from testing.md in the
@@ -161,7 +176,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "this-site",
-    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "A hand-drawn feeling site with no image files for the art, hosted on GitHub Pages." },
+    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "First paint on a phone cut from 5.6s to 1.5s, Lighthouse 100 for accessibility, best practices and SEO, and no image files for the art.", evidence: ["A running log of every test and fix I made, plus Lighthouse scores split out honestly, including where performance falls short.", "Testing"] },
     short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
     types: ["dev", "design"],
     title: "How I built this site",
@@ -226,6 +241,8 @@ window.PROJECTS = [
         title: "Testing",
         html: `
           <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
+          ${stats([["5.6s → 1.5s", "first paint on a phone, after loading the scripts in the background"], ["100", "Lighthouse accessibility, phone and desktop"], ["100", "best practices, phone and desktop"], ["100", "SEO, phone and desktop"]])}
+          <p>Performance is the honest exception. It scores in the mid 90s on desktop, but lower on phones, around 50 to 70 in simulated phone tests depending on the run. The starfield and the slow intro take time to draw, and that's a trade I've chosen to keep, so the work above went into making it feel smooth rather than chasing the number.</p>
           <div class="test-log" data-src="testing.md"><p>Loading the testing log...</p></div>
           <p class="test-source">This table is built from <a href="${TEST_LOG_URL}">testing.md</a> in the repo, my running log of every test and fix.</p>`
       },
@@ -245,7 +262,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "clash-hub",
-    tldr: { problem: "Players had to open the full game just to check stats, and in-game clan search barely filters.", role: "Lead UX/UI designer and developer", did: "Mapped purposes to features, A/B tested two wireframe sets, designed in Figma, built the app and a serverless API proxy.", result: "63% preferred the tested layout. A live app that works on any network with no API key exposed, after around 40 test cases." },
+    tldr: { problem: "Players had to open the full game just to check stats, and in-game clan search barely filters.", role: "Lead UX/UI designer and developer", did: "Mapped purposes to features, A/B tested two wireframe sets, designed in Figma, built the app and a serverless API proxy.", result: "Layout B, mine, won 15 of 24 screen votes (63%) from 6 people. A live app that works on any network with no API key exposed, and all 38 test cases passed.", evidence: ["A/B test with 6 people across 4 screens, decided screen by screen, and a 38 case test plan that all passed after one fix.", "A/B testing the layouts"] },
     featured: true,
     short: "Live Clash Royale stats on your phone, taken from A/B-tested wireframes to a deployed app.",
     types: ["design", "dev"],
@@ -296,8 +313,9 @@ window.PROJECTS = [
         title: "A/B testing the layouts",
         html: `
           <p>Instead of picking the layout we liked, I ran an anonymous SurveyMonkey A/B test. For each screen, people chose between Layout A and Layout B, with an optional comment box for why.</p>
-          ${stats([["63%", "preferred Layout B overall"], ["6 to 0", "chose B for the Home screen"], ["4 to 2", "chose A for Settings"], ["3 to 3", "split on Recent Matches"]])}
-          ${fig("cr-survey.webp", "Survey results, overall and screen by screen")}
+          <p>Six people took it, each voting on four screens, so there were 24 votes in total. The 63% is 15 of those 24 votes, not 63% of people. Six is a small sample, so I used it to steer the design screen by screen, not to prove one layout was better.</p>
+          ${stats([["15 of 24", "screen votes went to Layout B (63%)"], ["6 to 0", "chose B for Home"], ["4 to 2", "chose B for Player Profile"], ["4 to 2", "chose A for Settings"], ["3 to 3", "split on Recent Matches"]])}
+          ${fig("cr-survey.webp", "Survey results from the 6 participants: share of all 24 votes, then votes screen by screen")}
           <p>The interesting result was that there wasn't one winner. People liked B's simple, clean Home and Profile screens, but found A's Settings screen clearer. So the decision was screen by screen:</p>
           <ul>
             <li><b>Home and Player Profile:</b> Layout B, for simplicity and less clutter.</li>
@@ -351,7 +369,7 @@ window.PROJECTS = [
       {
         title: "Testing",
         html: `
-          <p>Once it was coded, I worked through a test plan of around 40 cases covering search, errors, gestures, video controls, links, accessibility (alt text on every image), performance and responsiveness.</p>
+          <p>Once it was coded, I worked through a test plan of 38 cases covering search, errors, gestures, video controls, links, accessibility (alt text on every image), performance and responsiveness. All 38 passed, one of them after a fix.</p>
           <p>The test that caught a real bug: <b>searching a player tag only worked in capital letters.</b> Players type tags however they like, so I fixed the input handling to accept them either way. Everything else passed, including long names that might break the layout and friendly messages when the API fails.</p>`
       },
       {
@@ -371,12 +389,12 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "car-insurance",
-    tldr: { problem: "A national used car dealer only sold car insurance in person at its yards, often after a 20 to 40 minute wait for the one finance person.", role: "Researcher and designer in a group of three, then lead on my own design and test session", did: "Researched the problem as a group, designed the online flow, ran a full moderated usability test, and fixed what it found in hi-fi.", result: "Every task completed with a SUS score of 95. Two major problems found and fixed, with a UI kit for the whole design." },
+    tldr: { problem: "A national used car dealer only sold car insurance in person at its yards, often after a 20 to 40 minute wait for the one finance person.", role: "Researcher and designer in a group of three, then lead on my own design and test session", did: "Researched the problem as a group, designed the online flow, ran a moderated usability session, and fixed what it found in hi-fi.", result: "In one moderated session with one participant, all 4 tasks were completed and the SUS score was 95. Two major problems found and fixed, and a UI kit for the whole design.", evidence: ["The usability session I ran: one participant, 4 of 4 tasks completed, SUS 95, and two problems rated major by me and the note taker separately.", "Testing it"] },
     short: "Selling car insurance online for a used car dealer, from research to a usability tested design and UI kit.",
     types: ["design", "ba"],
     title: "Online car insurance",
     info: "UX research and design · usability testing",
-    summary: "A national used car dealer couldn't sell car insurance online, so buyers had to sort it out at the yard. With my group I researched why that hurts. I then designed an online flow from car listing to covered, ran a full usability test on it, and fixed the problems it found.",
+    summary: "A national used car dealer couldn't sell car insurance online, so buyers had to sort it out at the yard. With my group I researched why that hurts. I then designed an online flow from car listing to covered, ran a moderated usability session on it, and fixed the problems it found.",
     tags: ["Interviews", "Journey mapping", "Usability testing", "SUS", "UI kit", "Figma"],
     cover: "ci-cover.webp",
     facts: [
@@ -499,13 +517,14 @@ window.PROJECTS = [
         title: "Testing it",
         html: `
           <p>I ran the full usability session as facilitator, with a teammate taking notes. It was moderated and online on Teams: the participant shared their screen and thought out loud through four tasks, and I only stepped in if they were stuck. I measured task completion, the ease of each task (SEQ, 1 to 7) and overall usability (SUS, out of 100), and rated every problem on Jakob Nielsen's 0 to 4 severity scale.</p>
+          <p class="cs-note">Everything below comes from one session with one participant. That's enough to show where the flow worked and where it didn't for him, but it isn't statistically meaningful. Testing with more people is the next step.</p>
           ${testTable([
             ["Find insurance for a car", "Task 1", "Completed. Ease 5 to 6 out of 7, he had to look around first.", "pass"],
             ["Compare the types of cover", "Task 2", "Completed. Ease 6 to 7 out of 7, but he wasn't sure where the full cover details were.", "pass"],
             ["Get help with a question", "Task 3", "Completed. Didn't notice the AI helper at first, easy once he found it.", "pass"],
             ["Get a quote and buy", "Task 4", "Completed. The step by step flow was clear, and he liked being able to email or save his quote.", "pass"]
           ])}
-          ${susGauge(95, "Excellent")}
+          ${susGauge(95, "Excellent, from one participant")}
           <p class="cs-callout">"The website flows well from step to step. There's enough information to continue to the next step confidently." · Participant 1</p>`
       },
       {
@@ -541,7 +560,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "op-shop-guide",
-    tldr: { problem: "Christchurch op shop guides were screenshots of maps, so you still had to search every address yourself.", role: "Solo: research, design and build", did: "Researched 60 shops, then built an interactive map with search, filters, an \"Open today\" button on a free-text hours parser, a blog and a suggest-a-shop form.", result: "60 Christchurch op shops in one place, each one tap from directions, built in plain JavaScript over two days." },
+    tldr: { problem: "Christchurch op shop guides were screenshots of maps, so you still had to search every address yourself.", role: "Solo: research, design and build", did: "Researched 60 shops, then built an interactive map with search, filters, an \"Open today\" button on a free-text hours parser, a blog and a suggest-a-shop form.", result: "60 Christchurch op shops in one place, each one tap from directions, built in plain JavaScript over two days.", evidence: ["Every shop researched with a source link, and a real bug in my opening hours parser shown before and after the fix.", "The tricky bit: opening hours"] },
     short: "A searchable map of 60 Christchurch op shops, with 'Open today'.",
     types: ["dev", "design"],
     title: "Christchurch Op Shop Guide",
@@ -626,7 +645,7 @@ window.PROJECTS = [
       {
         title: "How it came together",
         html: `
-          <p>I built it over two days in 17 commits. Partway through, I pulled the inline JavaScript out into its own files (<code>map.js</code>, <code>blog.js</code>) to keep each page tidy. I also cut a Tips page that wasn't pulling its weight, and polished the details: hover states, a back-to-top button that no longer covers the footer, and fixing a shop pin that was in the wrong place.</p>
+          <p>I built it over two days. Partway through, I pulled the inline JavaScript out into its own files (<code>map.js</code>, <code>blog.js</code>) to keep each page tidy. I also cut a Tips page that wasn't pulling its weight, and polished the details: hover states, a back-to-top button that no longer covers the footer, and fixing a shop pin that was in the wrong place.</p>
           <p>It covers everything Mission 2 asked for, including variables, functions, DOM changes, events and loops, all in plain JavaScript with no framework.</p>`
       },
       {
@@ -645,7 +664,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "fixit",
-    tldr: { problem: "Council reports often miss the exact location, and the same issue can be reported 20 times.", role: "UX/UI and front end for the core flow, plus the repo and shared styles", did: "Merged three designs into one system, designed and built five screens, and logged every design-to-build change with a reason.", result: "Shipped and presented at Show and Tell, with a live map, address suggestions and 44 commits from me." },
+    tldr: { problem: "Council reports often miss the exact location, and the same issue can be reported 20 times.", role: "Front-end lead and UX/UI designer for the core flow, in a team of three", did: "Merged three designs into one system with the team, then designed and built the five core screens and set up the repo, shared styles and header every page uses.", result: "Shipped and presented at Show and Tell, with a live map, address suggestions and every design-to-build change logged with a reason.", evidence: ["A clear split of what each of us brought to the merged design, and the reasons behind every change between my designs and the build.", "Three designs into one"] },
     featured: true,
     short: "Report a street issue to the council in about two minutes.",
     types: ["design", "ba", "dev"],
@@ -655,7 +674,7 @@ window.PROJECTS = [
     tags: ["Figma", "Leaflet", "Geolocation", "Accessibility", "Team"],
     cover: "fixit-welcome-desk.webp",
     facts: [
-      ["My role", "UX/UI and front end for the core flow: splash, welcome, log in, pick an issue, add location"],
+      ["My role", "Front-end lead and UX/UI designer for the core flow: splash, welcome, log in, pick an issue, add location. Also set up the repo and shared styles"],
       ["Team", "Three designer-developers, one Figma file, one repo"],
       ["Tools", "Figma, Trello, GitHub, Vercel, HTML, CSS, JavaScript, Leaflet"],
       ["Context", "Mission Ready, Missions 3 to X. A student concept, not affiliated with Auckland Council"]
@@ -699,8 +718,8 @@ window.PROJECTS = [
       {
         title: "Setting up the build",
         html: `
-          <p>I set up the GitHub repo and the structure the three of us built inside: a folder per person and page, a shared <code>base.css</code> turning our design system into one set of colours, buttons and forms, and a shared header and menu written once so a fix happens in one place.</p>
-          ${stats([["44", "commits from me to our shared repo"], ["5", "screens I designed and built"], ["1", "set of shared styles for every page"]])}
+          <p>I set up the GitHub repo and the structure the three of us built inside: a folder per person and page, a shared <code>base.css</code> turning our design system into one set of colours, buttons and forms, and a shared header and menu written once so a fix happens in one place. Georgia and Bradley built their own pages inside the same structure.</p>
+          ${stats([["5", "screens I designed and built"], ["1", "repo structure the three of us built inside"], ["1", "set of shared styles for every page"]])}
           <p>I also left comments showing where each design choice came from, for example which buttons were Georgia's, so teammates could find their way around my code.</p>`
       },
       {
@@ -764,16 +783,16 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "nzftc",
-    tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and developer", did: "Ran four weekly sprints on Trello, spotted and fixed a tooling risk early, and worked on the WPF build.", result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets." },
+    tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and lead developer, in a team of two", did: "Ran four weekly sprints on Trello, spotted and fixed a tooling risk early, and led the WPF build while my teammate led the hi-fi designs.", result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets.", evidence: ["Sprint-by-sprint notes on what we planned, the risk I caught early, and the extras we had time to add.", "Running it with Scrum"] },
     short: "An HR system for payroll, leave and training, run as Scrum Master.",
     types: ["dev", "ba"],
     title: "NZFTC employee management system",
     info: "Desktop app · C# and WPF · Scrum Master",
-    summary: "An HR system with separate admin, employee and trainer logins, covering payroll, leave, grievances, training and holidays. I ran the project as Scrum Master and worked on the build, and we finished the requirements early enough to add extras.",
+    summary: "An HR system with separate admin, employee and trainer logins, covering payroll, leave, grievances, training and holidays. I ran the project as Scrum Master and led the development, and we finished the requirements early enough to add extras.",
     tags: ["C#", "WPF", "Entity Framework", "Scrum", "Role-based access"],
     cover: "nz-payroll.webp",
     facts: [
-      ["My role", "Scrum Master and developer"],
+      ["My role", "Scrum Master and lead developer"],
       ["Team", "Two of us, over four weekly sprints"],
       ["Tools", "C#, WPF, MaterialDesignXAML, Entity Framework, Trello, GitHub"],
       ["Context", "Yoobee, Integrated Studio II"]
@@ -829,13 +848,13 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "trade-me-checker",
-    tldr: { problem: "Listings use real brand photos and hide \"generic\" in the title, and the seller stays legally covered.", role: "Solo: idea, design and build", did: "A rules engine that catches common tells for free, with an AI second opinion only when the rules are unsure.", result: "Working end to end, tested, rate limited and locked to localhost so it can never run up a surprise bill." },
+    tldr: { problem: "Listings use real brand photos and hide \"generic\" in the title, and the seller stays legally covered.", role: "Solo: idea, design and build", did: "A rules engine that catches common tells for free, with an AI second opinion only when no rule finds a high risk.", result: "Working end to end, 22 of 22 tests passing, rate limited and locked to localhost so it can never run up a surprise bill.", evidence: ["Seven listings from the test suite run through the real rules, and a screenshot of the working app flagging one.", "What the rules catch"] },
     featured: true,
     short: "Spots scam and knockoff patterns in Trade Me listings, with AI only as a fallback.",
     types: ["dev", "design"],
     title: "Trade Me Listing Checker",
     info: "Personal project · Node.js tool",
-    summary: "A tool that flags counterfeit and scam patterns in Trade Me listings before you buy. Free local rules run first, and an AI second opinion is only called when the rules are unsure, which keeps it fast, cheap and safe to run.",
+    summary: "A tool that flags counterfeit and scam patterns in Trade Me listings before you buy. Free local rules run first, and an AI second opinion is only called when none of them finds a high risk, which keeps it fast, cheap and safe to run.",
     tags: ["Node.js", "Express", "API integration", "Testing", "Security"],
     cover: "tm.webp",
     facts: [
@@ -859,7 +878,7 @@ window.PROJECTS = [
           ${fig("tm.webp", "Paste a listing, or import it from a link, and get a report", "browser")}
           <ol class="cs-steps">
             <li><b>Free local rules first.</b> Pattern checks run on your machine and catch the obvious tells.</li>
-            <li><b>AI only when it's unsure.</b> If the rules are inconclusive, the listing text goes to an AI model with a narrow, factual prompt: point out specific things grounded in the text, no speculation.</li>
+            <li><b>AI only when it's unsure.</b> If no rule finds a high risk, the listing text goes to an AI model with a narrow, factual prompt: point out specific things grounded in the text, no speculation. A high result from the rules is already confident, so it skips the AI and costs nothing.</li>
             <li><b>A clear report.</b> A low, medium or high risk level, which rules triggered and why, and the second opinion's notes if one was needed.</li>
           </ol>
           <p>The rules currently cover:</p>
@@ -871,11 +890,27 @@ window.PROJECTS = [
           </ul>`
       },
       {
+        title: "What the rules catch",
+        html: `
+          ${fig("tm-check.webp", "A real check in the running app: a listing from the test suite, flagged high risk by the rules alone", "browser")}
+          <p>These are listings from my unit tests, run through the real rules. The text in the middle column is exactly what the checker returned.</p>
+          ${ruleTable([
+            ["Title \"Generic\"", "Hedge language", "title contains hedging language (\"generic\") that can disclaim branding without actually saying the item isn't the real product", "high", false],
+            ["Title \"Nike shoes\", description says \"inspired by a well known brand\"", "Hedge language", "description contains hedging language (\"inspired by\")", "medium", true],
+            ["\"Ships from overseas warehouse, direct import.\"", "Vague sourcing", "vague sourcing language (\"overseas warehouse\", \"direct import\", \"ships from overseas\"), with no mention of condition or local stock", "high", false],
+            ["\"Direct import, brand new in box, NZ stock ready to ship.\"", "Vague sourcing", "vague sourcing language (\"direct import\"), softened because condition and local stock are mentioned", "medium", true],
+            ["MacBook Pro, $2,400, 2 reviews, brand new account", "Seller feedback", "only 2 reviews on a $2400 item; seller account is only 0 days old", "high", false],
+            ["\"Buy this [Product Name] today.\"", "Templated description", "leftover placeholder text (\"[Product Name]\")", "high", false],
+            ["\"Selling my Nike shoes, worn a few times.\"", "None", "No rules triggered", "low", true]
+          ])}
+          <p>The medium and low rows are where the AI second opinion is asked, because the rules alone can't be sure. In the screenshot it isn't shown, as that copy runs without an API key, which is also how it behaves for every high result.</p>`
+      },
+      {
         title: "Decisions",
         html: `
           ${decision("Rules first, AI second", "Most of these tells are patterns and don't need a model at all. Running free rules first keeps the common case instant and costs nothing.", "The rules need maintaining as new tricks appear, so adding a rule is documented in the rules file itself.")}
           ${decision("One place decides the risk", "All the risk logic lives in one service, kept out of the web route on purpose, so it can be reused from a script or a test without dragging Express along.", "One more layer to follow, but each part has one job.")}
-          ${decision("Locked to my own machine", "The check endpoint can trigger a paid API call. It binds to localhost by default, has rate limiting as a second layer, and the key lives in a .env file the front end never touches.", "It isn't a public service, deliberately, because an unwatched paid endpoint is how a demo turns into a surprise bill.")}
+          ${decision("Locked to my own machine", "The check endpoint can trigger a paid API call. It binds to localhost by default, has rate limiting as a second layer (20 checks and 5 link imports per 10 minutes), and the key lives in a .env file the front end never touches.", "It isn't a public service, deliberately, because an unwatched paid endpoint is how a demo turns into a surprise bill.")}
           ${decision("Import from a link", "Typing everything in is tedious, so you can paste a listing link and it fills the form, with every field still editable. Trade Me pages render in the browser, so this uses a headless browser on the server.", "It only accepts Trade Me listing URLs and is rate limited much more tightly, because starting a browser per request is expensive.")}`
       },
       {
@@ -886,7 +921,9 @@ window.PROJECTS = [
       {
         title: "Testing and what's next",
         html: `
-          <p>Unit tests cover the pattern rules and the link importer. The rules are plain functions with no network calls, so they're the cheapest part to test and the part most likely to break as rules are added.</p>
+          ${stats([["22 of 22", "unit tests passing"], ["13", "tests for the risk rules"], ["9", "tests for the link importer"]])}
+          <p>The rules are plain functions with no network calls, so they're the cheapest part to test and the part most likely to break as rules are added. The tests check each rule's high and medium cases, that clean listings stay clean, and that junk input like a number for a title doesn't crash anything.</p>
+          <p>The link importer tests are about safety, because it starts a real browser on the server. It only accepts https Trade Me listing links, and rejects other domains, lookalike domains, sneaky paths, raw IP addresses and malformed links.</p>
           <p>Next up: more pattern rules and general polish.</p>`
       }
     ]
@@ -896,7 +933,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "ecoliving",
-    tldr: { problem: "A sustainability consultancy's site was dated, hard to navigate and didn't explain its services.", role: "Research, strategy, design and build, with one partner", did: "Business and competitor analysis, personas, a sitemap and style guide, sketches tested with five people, then a coded site.", result: "A multi-page site built around what users said they needed: simple, credible, actionable." },
+    tldr: { problem: "A sustainability consultancy's site was dated, hard to navigate and didn't explain its services.", role: "Research, strategy, design and build, with one partner", did: "Business and competitor analysis, personas, a sitemap and style guide, sketches tested with five people, then a coded site.", result: "A multi-page site built around what users said they needed: simple, credible, actionable.", evidence: ["Sketches tested with five people, whose answers shaped how the two directions were combined.", "Sketches and feedback"] },
     short: "A sustainability consultancy site, from business strategy to a coded build.",
     types: ["design", "ba", "dev"],
     title: "EcoLiving Solutions",
@@ -939,7 +976,8 @@ window.PROJECTS = [
         html: `
           ${pair("eco-sketch.webp", "My sketch direction (A)", "eco-lofi.webp", "Digital lo-fi wireframe")}
           <p>We each sketched our own direction, then showed both to five people. We asked which they preferred and why, and whether they could tell what each screen was for, all recorded in their own words.</p>
-          <p>Opinions were split. Some people liked the bolder, more visually striking direction, others preferred the cleaner, more structured one, and their reasons fed into the lo-fi and hi-fi designs.</p>`
+          ${stats([["2 to 2", "split at first glance, with one no preference"], ["3 of 5", "said direction B felt easier to use"], ["5", "people, answers recorded in their own words"]])}
+          <p>At first glance it split 2 to 2, with one person having no preference. The people who liked A, my direction, found it bolder and more visually striking. When asked which felt more user-friendly though, 3 of the 5 chose B for its clearer structure. So neither direction won outright, and we combined the two in the lo-fi and hi-fi designs.</p>`
       },
       {
         title: "The final site",
@@ -955,7 +993,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "diego",
-    tldr: { problem: "I wanted a game character without needing 3D modelling software.", role: "Solo", did: "Built an owl entirely from basic Three.js shapes, with breathing, blinking and a hazy scene.", result: "A living 3D character, deployed on Vercel and headed for a game." },
+    tldr: { problem: "I wanted a game character without needing 3D modelling software.", role: "Solo", did: "Built an owl entirely from basic Three.js shapes, with breathing, blinking and a hazy scene.", result: "A living 3D character, deployed on Vercel and headed for a game.", evidence: ["A recording of him breathing and turning in the live build.", "How he's made"] },
     short: "A 3D owl built entirely from basic Three.js shapes.",
     types: ["dev", "design"],
     title: "Diego the owl",
@@ -984,7 +1022,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "student-management",
-    tldr: { problem: "A school needed to manage students, teachers, courses and grades with different access levels.", role: "Solo", did: "Analysed requirements, designed UML class diagrams, then built it in C++ around OOP.", result: "A 2,800-line working app with admin and teacher logins and student reports." },
+    tldr: { problem: "A school needed to manage students, teachers, courses and grades with different access levels.", role: "Solo", did: "Analysed requirements, designed UML class diagrams, then built it in C++ around OOP.", result: "A 2,800-line working app with admin and teacher logins and student reports.", evidence: ["A UML design done before the code, and the OOP structure it led to: inheritance, polymorphism and aggregation.", "How it's built"] },
     short: "A C++ student and grades system, designed in UML first.",
     types: ["dev"],
     title: "Student management system",
