@@ -8,6 +8,12 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 16 Dec 2026 | Full regression pass | 14 pages, phone and desktop | Screenshots matched the version from before the day's changes apart from the intended fixes. No script errors, page heights unchanged, axe clean on every page, layout fine from 320px to 2560px. | pass |  |
+| 16 Dec 2026 | First Tab stop | All pages | The hidden back to top button was the first thing Tab reached, before Skip to content. It's now last and can't be focused while it's hidden. | fixed |  |
+| 16 Dec 2026 | Hero animation cost | Home, desktop | The dragon's glide repainted the whole hero drawing every frame. On its own layer, repaints at the top of the page dropped from about 90 to 8 a second. | improved |  |
+| 16 Dec 2026 | Project orbit motion | Home, desktop | Hovering froze it dead, a mouse wheel jolted it and two cards could light up at once. It now eases to a stop, speeds up gently and lights one card. | improved |  |
+| 16 Dec 2026 | Star speed on fast screens | All pages | The stars drifted 2 to 3 times faster on 120 and 144hz screens. Everything is now timed per second instead of per frame. | fixed |  |
+| 16 Dec 2026 | Taranaki on wide screens | Projects, 1920px and up | The summit was cut off with a hard edge through the project stars. It now stays whole and fades out at the sides. | fixed |  |
 | 16 Dec 2026 | Stars or a script failing | No WebGL, blocked scripts, JS off | The hero text stayed invisible if the stars couldn't start or a script failed. It now always shows, and the rest of the site keeps working. | fixed | ★ |
 | 16 Dec 2026 | Keyboard and screen readers | Image viewer, page changes, headings | Image viewer works from the keyboard with focus kept inside, page changes are announced, heading levels fixed. axe scan clean apart from contrast. | fixed | ★ |
 | 16 Dec 2026 | Section number contrast | Case studies | Big section numbers were 2.5:1, under the 3:1 needed. Nudged them just bright enough to pass. | fixed |  |
