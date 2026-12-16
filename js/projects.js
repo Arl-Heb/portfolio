@@ -260,6 +260,7 @@ window.PROJECTS = [
             <li><b>Light starfield:</b> one Points <code>BufferGeometry</code> with star sprites drawn on a canvas in code, 1,800 stars on phones and 4,500 on desktop.</li>
             <li><b>Responsive images:</b> <code>srcset</code> serves an 800px copy to phones, lazy loaded and decoded off the main thread. Scripts are deferred and fonts don't block the first paint.</li>
             <li><b>Fails safely:</b> the renderer starts inside a <code>try/catch</code>, and content only hides itself when JavaScript is running, so the page still works without WebGL or JavaScript.</li>
+            <li><b>Locked-down loading:</b> a Content Security Policy only lets scripts, styles, fonts and connections come from known places, and three.js carries a Subresource Integrity hash, so a tampered copy from the CDN won't run.</li>
             <li><b>No injected markup:</b> the image viewer is built with DOM calls rather than HTML strings, and captions are escaped, so text can't turn into code.</li>
           </ul>`
       },
