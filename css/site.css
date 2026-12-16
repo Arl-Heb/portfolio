@@ -2733,6 +2733,18 @@ footer {
 
 .send-flight.done { opacity: 0; }
 
+.send-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 3px #ffd98a);
+  animation: send-spark 1.1s ease-out both;
+}
+
+@keyframes send-spark {
+  0% { opacity: 0.9; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(10px) scale(0.3); }
+}
+
 .send-star {
   transform-box: fill-box;
   transform-origin: center;

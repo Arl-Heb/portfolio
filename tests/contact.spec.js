@@ -75,6 +75,35 @@ test.describe("contact form", () => {
     await expect(page.locator(".send-flight")).toHaveCount(0);
   });
 
+  test("an email without a full domain is caught before sending", async ({ page }) => {
+    let posts = 0;
+    await mockForm(page, r => { posts++; r.fulfill({ status: 200, body: "{}" }); });
+    await openRoute(page, "contact");
+    await fill(page, "a@b");
+    await page.locator("#contactForm button").click();
+    expect(await page.locator("#contactForm input[name=email]").evaluate(e => e.validationMessage)).toMatch(/full email/i);
+    expect(posts).toBe(0);
+    // fixing it clears the message and it sends
+    await page.fill("#contactForm input[name=email]", "test@example.com");
+    await page.locator("#contactForm button").click();
+    await expect(page.locator(".form-note")).toHaveText(/sent/i);
+    expect(posts).toBe(1);
+  });
+
+  test("when Formspree turns a message down, its reason shows and the email app stays closed", async ({ page }) => {
+    let mailApp = 0;
+    await mockForm(page, r => r.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ errors: [{ code: "TYPE_EMAIL", field: "email", message: "should be an email" }] }) }));
+    await page.route(/^mailto:/, r => { mailApp++; r.abort(); });
+    await openRoute(page, "contact");
+    await fill(page);
+    await page.locator("#contactForm button").click();
+    await expect(page.locator(".form-note")).toHaveText(/didn't send: should be an email\. Please check/i);
+    await expect(page.locator("#contactForm input[name=name]")).toHaveValue("Test Person");
+    await expect(page.locator("#contactForm button")).toBeEnabled();
+    expect(mailApp).toBe(0);
+    await expect(page.locator(".sent-bird")).toHaveCount(0);
+  });
+
   test("a failed send keeps what was typed and frees the button", async ({ page }) => {
     await mockForm(page, r => r.fulfill({ status: 500, body: "{}" }));
     await openRoute(page, "contact");
