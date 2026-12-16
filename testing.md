@@ -8,6 +8,7 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 16 Dec 2026 | Pinch zoom between pages | Phone, 390px | Zooming in, say on a star, then opening a page kept the new page zoomed in at 2.5x. It now zooms back out on every page change, and you can still pinch to zoom after. | fixed |  |
 | 16 Dec 2026 | Tampered library | three.js from the CDN | Served a changed copy of three.js. The integrity check stopped it running and the site carried on without the stars. Every page loads with the new security policy and nothing blocked. | pass |  |
 | 16 Dec 2026 | Full regression pass | 14 pages, phone and desktop | Screenshots matched the version from before the day's changes apart from the intended fixes. No script errors, page heights unchanged, axe clean on every page, layout fine from 320px to 2560px. | pass |  |
 | 16 Dec 2026 | First Tab stop | All pages | The hidden back to top button was the first thing Tab reached, before Skip to content. It's now last and can't be focused while it's hidden. | fixed |  |

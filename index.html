@@ -4460,7 +4460,21 @@
       setTimeout(() => { pageAnnounce.textContent = document.title.replace(" · Arleia Hebberd", "") + " page"; }, 60);
     }
 
+    // the site changes page without reloading, so a phone stays pinch zoomed
+    // in when you open a new page. on a page change it briefly caps the zoom
+    // at 1, which makes the browser zoom back out, then puts the normal
+    // setting straight back so you can still pinch to zoom on the new page
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const viewportDefault = viewportMeta.getAttribute("content");
+    function resetZoom() {
+      const vv = window.visualViewport;
+      if (!vv || vv.scale <= 1.01) return;
+      viewportMeta.setAttribute("content", viewportDefault + ", maximum-scale=1");
+      setTimeout(() => viewportMeta.setAttribute("content", viewportDefault), 300);
+    }
+
     window.addEventListener("hashchange", function () {
+      resetZoom();
       route();
       arrive(sectionTarget());
     });
