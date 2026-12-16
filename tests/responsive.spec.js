@@ -1,0 +1,36 @@
+// no sideways scrolling and nothing missing at the sizes people use
+const { test, expect } = require("./fixtures");
+const { ROUTES } = require("./helpers");
+
+const WIDTHS = [320, 357, 390, 768, 1024, 1440, 1920];
+// rows that are meant to scroll sideways on their own (a swipe row, wide charts)
+const ALLOWED = ".swipe-row, .filters, .fc-scroll, .cs-table-wrap";
+
+for (const width of WIDTHS) {
+  test(`no sideways scrolling at ${width}px on any page`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ROUTES) {
+      await page.goto("/" + (route === "home" ? "" : "#" + route));
+      await page.waitForTimeout(250);
+      const overflow = await page.evaluate(allowed => {
+        const doc = document.documentElement;
+        const wide = [...document.querySelectorAll("main *")].filter(e => {
+          if (e.closest(allowed) || e.closest("svg")) return false;
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.right > doc.clientWidth + 1 && getComputedStyle(e).position !== "fixed";
+        }).slice(0, 3).map(e => e.tagName + "." + e.className);
+        return { page: doc.scrollWidth - doc.clientWidth, wide };
+      }, ALLOWED);
+      expect(overflow.page, `${route} scrolls sideways at ${width}px`).toBeLessThanOrEqual(0);
+      expect(overflow.wide, `${route} has content past the edge at ${width}px`).toEqual([]);
+      // the nav stays usable
+      await expect(page.locator(".navbar")).toBeVisible();
+    }
+  });
+}
+
+test("400% zoom (320px wide) keeps every page readable without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto("/#about");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

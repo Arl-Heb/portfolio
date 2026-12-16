@@ -1,6 +1,7 @@
 // charts for the case studies, drawn in code instead of screenshots so
 // they stay sharp at any size and match the site. data comes from my
-// Figma files and test report
+// Figma files and test report. text passed in is escaped with esc() (in
+// projects.js, which runs before any chart is drawn), so it shows as text
 
 // ~~~ Journey map ~~~
 // the emotion curve from my current state journey map. stages along the
@@ -33,41 +34,42 @@ function journeyChart(stages) {
     ${xs.map(x => `<line x1="${x}" x2="${x}" y1="${top - 10}" y2="210" class="jc-grid"/>`).join("")}
     <text x="8" y="${happy + 4}" class="jc-axis">Happy</text>
     <text x="8" y="${flat + 4}" class="jc-axis">Unsure</text>
-    ${stages.map((s, i) => `<text x="${xs[i]}" y="30" text-anchor="middle" class="jc-stage">${s.name}</text>`).join("")}
+    ${stages.map((s, i) => `<text x="${xs[i]}" y="30" text-anchor="middle" class="jc-stage">${esc(s.name)}</text>`).join("")}
     <path d="${path}" class="jc-curve"/>
     ${stages.map((s, i) => face(xs[i], ys[i], s.mood)).join("")}
   </svg>`;
 
-  const notes = stages.map(s => `<div class="jc-note ${s.mood}"><b>${s.name}</b>${s.note}</div>`).join("");
+  const notes = stages.map(s => `<div class="jc-note ${esc(s.mood)}"><b>${esc(s.name)}</b>${esc(s.note)}</div>`).join("");
   return `<div class="cs-chart jc">${svg}<div class="jc-notes">${notes}</div></div>`;
 }
 
 // ~~~ Sitemap ~~~
 // information architecture as a tree. each page is [name, flags, children]
 // flags: "changed", "new", "stack" (many pages, same layout)
-// features (not pages) and shortcut links hang off a page too
+// features (not pages) and shortcut links hang off a page too. those (extra)
+// and the legend are markup built in code, the names are escaped
 function iaChart(root, sections, legend) {
   const page = (p, level) => {
     const [name, flags, kids, extra] = p;
     const cls = ["ia-node", "l" + level].concat((flags || "").split(" ").filter(Boolean)).join(" ");
     const marker = (flags || "").includes("new") ? `<i class="ia-new" role="img" aria-label="new page"></i>` : "";
-    return `<li><span class="${cls}">${name}${marker}</span>${extra || ""}${kids && kids.length
+    return `<li><span class="${esc(cls)}">${esc(name)}${marker}</span>${extra || ""}${kids && kids.length
       ? `<ul>${kids.map(k => page(k, level + 1)).join("")}</ul>` : ""}</li>`;
   };
   const cols = sections.map(([name, kids]) => `<div class="ia-col">
-      <span class="ia-node l1">${name}</span>
+      <span class="ia-node l1">${esc(name)}</span>
       <ul>${kids.map(k => page(k, 2)).join("")}</ul>
     </div>`).join("");
   return `<div class="cs-chart ia">
-    <div class="ia-root"><span class="ia-node l0">${root}</span><span class="ia-feature">Header and footer on every page</span></div>
+    <div class="ia-root"><span class="ia-node l0">${esc(root)}</span><span class="ia-feature">Header and footer on every page</span></div>
     <div class="ia-cols">${cols}</div>
     <div class="chart-key">${legend}</div>
   </div>`;
 }
 
 // little bits that hang off a page in the sitemap
-const iaFeature = text => `<span class="ia-feature">${text}</span>`;
-const iaShortcut = text => `<span class="ia-shortcut">${text}</span>`;
+const iaFeature = text => `<span class="ia-feature">${esc(text)}</span>`;
+const iaShortcut = text => `<span class="ia-shortcut">${esc(text)}</span>`;
 
 // ~~~ User flow ~~~
 // drawn top to bottom so it fits the page and reads on a phone.
@@ -93,7 +95,7 @@ function flowChart(nodes, links) {
   const label = (x, y, text, max, cls) => {
     const lines = wrap(text, max);
     return `<text x="${x}" y="${y - (lines.length - 1) * 8 + 4.5}" text-anchor="middle" class="${cls}">${lines.map((l, i) =>
-      `<tspan x="${x}" dy="${i ? 16 : 0}">${l}</tspan>`).join("")}</text>`;
+      `<tspan x="${x}" dy="${i ? 16 : 0}">${esc(l)}</tspan>`).join("")}</text>`;
   };
 
   // edge points of each shape
@@ -118,7 +120,7 @@ function flowChart(nodes, links) {
   // each link: [from, fromSide, to, toSide, label, via] via = extra corner points
   const arrows = links.map(([a, as, b, bs, text, via]) => {
     const p1 = side(a, as), p2 = side(b, bs);
-    let pts = [p1].concat(via || []);
+    const pts = [p1].concat(via || []);
     // square corners: go across then down, or down then across
     if (!via) {
       if (p1[0] !== p2[0] && p1[1] !== p2[1]) {
@@ -132,8 +134,8 @@ function flowChart(nodes, links) {
       const [lx, ly] = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
       // short drops get the label beside the line, sideways links get a pill
       tag = pts[0][0] === pts[1][0]
-        ? `<g class="fc-tag"><text x="${lx + 9}" y="${ly + 4}">${text}</text></g>`
-        : `<g class="fc-tag"><rect x="${lx - 17}" y="${ly - 10}" width="34" height="20" rx="10"/><text x="${lx}" y="${ly + 4}" text-anchor="middle">${text}</text></g>`;
+        ? `<g class="fc-tag"><text x="${lx + 9}" y="${ly + 4}">${esc(text)}</text></g>`
+        : `<g class="fc-tag"><rect x="${lx - 17}" y="${ly - 10}" width="34" height="20" rx="10"/><text x="${lx}" y="${ly + 4}" text-anchor="middle">${esc(text)}</text></g>`;
     }
     return `<path d="${d}" class="fc-line" marker-end="url(#fcArrow)"/>${tag}`;
   }).join("");
@@ -153,11 +155,11 @@ function severityChart(problems) {
   const scale = ["Not a problem", "Cosmetic", "Minor", "Major", "Catastrophe"];
   return `<div class="cs-chart sev">
     ${problems.map(([name, score]) => `<div class="sev-row">
-      <span class="sev-name">${name}</span>
-      <div class="sev-track" role="img" aria-label="${name}: severity ${score} of 4, ${scale[score]}">
-        ${scale.map((s, i) => `<span class="sev-step${i <= score ? " on" : ""}${i === score ? " hit" : ""}" style="--i:${i}"></span>`).join("")}
+      <span class="sev-name">${esc(name)}</span>
+      <div class="sev-track" role="img" aria-label="${esc(name)}: severity ${esc(score)} of 4, ${scale[score]}">
+        ${scale.map((s, i) => `<span class="sev-step${i <= score ? " on" : ""}${i === score ? " hit" : ""}" data-i="${i}"></span>`).join("")}
       </div>
-      <b class="sev-score">${score} · ${scale[score]}</b>
+      <b class="sev-score">${esc(score)} · ${scale[score]}</b>
     </div>`).join("")}
     <div class="sev-row sev-foot"><span></span><div class="sev-scale">${scale.map((s, i) => `<span>${i} ${s}</span>`).join("")}</div><b class="sev-score" aria-hidden="true"></b></div>
   </div>`;
@@ -167,11 +169,11 @@ function severityChart(problems) {
 // simple horizontal bars, eg how many shops sell each kind of thing
 function barChart(rows, total, label) {
   const max = Math.max(...rows.map(r => r[1]));
-  return `<div class="cs-chart bars" role="img" aria-label="${label}">
+  return `<div class="cs-chart bars" role="img" aria-label="${esc(label)}">
     ${rows.map(([name, n]) => `<div class="bar-row">
-      <span class="bar-name">${name}</span>
-      <span class="bar-track"><span class="bar-fill" style="width:${(n / max) * 100}%"></span></span>
-      <b class="bar-num">${n}<small> of ${total}</small></b>
+      <span class="bar-name">${esc(name)}</span>
+      <span class="bar-track"><span class="bar-fill" data-w="${(n / max) * 100}"></span></span>
+      <b class="bar-num">${esc(n)}<small> of ${esc(total)}</small></b>
     </div>`).join("")}
   </div>`;
 }
@@ -182,9 +184,17 @@ function hoursChart(examples) {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   return `<div class="cs-chart hours">
     ${examples.map(([text, open, note, bad]) => `<div class="hours-row${bad ? " bad" : ""}">
-      <code class="hours-text">${text}</code>
+      <code class="hours-text">${esc(text)}</code>
       <span class="hours-days">${days.map(d => `<i class="${open.includes(d) ? "on" : ""}">${d}</i>`).join("")}</span>
-      <span class="hours-note">${note}</span>
+      <span class="hours-note">${esc(note)}</span>
     </div>`).join("")}
   </div>`;
+}
+
+// the security policy blocks style="" attributes in markup, so the two
+// values charts need (bar width, step number for the stagger) are written
+// as data attributes and set here through the style API, which it allows
+function applyChartStyles(root) {
+  root.querySelectorAll(".bar-fill[data-w]").forEach(bar => { bar.style.width = bar.dataset.w + "%"; });
+  root.querySelectorAll(".sev-step[data-i]").forEach(step => { step.style.setProperty("--i", step.dataset.i); });
 }
