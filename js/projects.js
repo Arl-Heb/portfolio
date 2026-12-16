@@ -249,6 +249,21 @@ window.PROJECTS = [
           </ul>`
       },
       {
+        title: "Under the hood",
+        html: `
+          <p>The parts nobody sees, but that keep it fast, safe and working.</p>
+          <ul>
+            <li><b>Contact form:</b> sent with <code>fetch</code> to Formspree, so the site stays fully static. A hidden honeypot field catches spam bots.</li>
+            <li><b>No stuck form:</b> an in-flight guard stops double sends, and an <code>AbortController</code> timeout means it never hangs. If it fails, what you typed stays and your email app opens instead.</li>
+            <li><b>One animation loop:</b> a <code>requestAnimationFrame</code> guard stops a second loop starting when you come back to the tab, and it pauses while the tab is hidden.</li>
+            <li><b>WebGL recovery:</b> if the graphics card drops the context, the stars pause and pick up again when it comes back.</li>
+            <li><b>Light starfield:</b> one Points <code>BufferGeometry</code> with star sprites drawn on a canvas in code, 1,800 stars on phones and 4,500 on desktop.</li>
+            <li><b>Responsive images:</b> <code>srcset</code> serves an 800px copy to phones, lazy loaded and decoded off the main thread. Scripts are deferred and fonts don't block the first paint.</li>
+            <li><b>Fails safely:</b> the renderer starts inside a <code>try/catch</code>, and content only hides itself when JavaScript is running, so the page still works without WebGL or JavaScript.</li>
+            <li><b>No injected markup:</b> the image viewer is built with DOM calls rather than HTML strings, and captions are escaped, so text can't turn into code.</li>
+          </ul>`
+      },
+      {
         title: "Testing",
         html: `
           <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
