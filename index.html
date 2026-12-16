@@ -3157,7 +3157,7 @@
       stroke-dasharray: 1 1.02;
       stroke-dashoffset: 1;
       opacity: 0;
-      transition: stroke-dashoffset calc(var(--dur) * var(--pace)) cubic-bezier(0.45, 0, 0.3, 1) calc(var(--at) * var(--pace)), opacity 0.01s linear calc(var(--at) * var(--pace));
+      transition: stroke-dashoffset calc(var(--dur) * var(--pace) * var(--stroke-pace, 1)) cubic-bezier(0.45, 0, 0.3, 1) calc(var(--at) * var(--pace)), opacity 0.01s linear calc(var(--at) * var(--pace));
     }
 
     .ink-dots,
@@ -3171,6 +3171,15 @@
        star warp, the ones further down draw a bit quicker */
     :root { --pace: 1; }
     svg[data-vista] { --pace: 0.7; }
+
+    /* phones and tall tablets only see the right side of the hero drawing, and
+       its long lines draw left to right, so the bit you can see used to arrive
+       in a rush at the very end of each stroke. there it draws from the visible
+       end instead, and each stroke takes a little longer. start times stay the same */
+    @media (max-width: 600px), (orientation: portrait) {
+      .landscape { --stroke-pace: 1.8; }
+      .landscape:not(.drawn) .ink:not(.ink-soft) { stroke-dashoffset: -1; }
+    }
 
     .drawn .ink {
       stroke-dashoffset: 0;

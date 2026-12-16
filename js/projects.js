@@ -574,7 +574,7 @@ window.PROJECTS = [
       ["Data", "60 Christchurch op shops I researched, each with its own source link"],
       ["Context", "Mission Ready, Mission 2"]
     ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/mission-2-op-shop-website"]],
+    links: [["Open the live site", "https://mission-2-op-shop-website.vercel.app/"], ["View code on GitHub", "https://github.com/Arl-Heb/mission-2-op-shop-website"]],
     sections: [
       {
         title: "The problem",
@@ -679,7 +679,7 @@ window.PROJECTS = [
       ["Tools", "Figma, Trello, GitHub, Vercel, HTML, CSS, JavaScript, Leaflet"],
       ["Context", "Mission Ready, Missions 3 to X. A student concept, not affiliated with Auckland Council"]
     ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/FixItGroupProject"]],
+    links: [["Open the live app", "https://fix-it-group-project.vercel.app/"], ["View code on GitHub", "https://github.com/Arl-Heb/FixItGroupProject"]],
     sections: [
       {
         title: "The problem",
@@ -1006,7 +1006,7 @@ window.PROJECTS = [
       ["Stack", "Three.js, deployed on Vercel"],
       ["Future", "Headed for a game"]
     ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/diego-the-owl"]],
+    links: [["Meet him live", "https://diego-the-owl.vercel.app/"], ["View code on GitHub", "https://github.com/Arl-Heb/diego-the-owl"]],
     sections: [
       {
         title: "How he's made",
