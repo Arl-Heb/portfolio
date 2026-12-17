@@ -41,6 +41,7 @@ const BIG_IMAGES = {
   "ci-listing-ba.webp": 2400, "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616,
   "cr-mindmap.webp": 1547, "cr-screens.webp": 2400, "cr-styleguide.webp": 1104,
   "cr-survey.webp": 1703, "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245,
+  "aa-cover.webp": 2400, "aa-store-home.webp": 2400, "aa-store-shop.webp": 2400,
   "diego-clip-poster.webp": 1280, "diego.webp": 2000, "eco-final.webp": 1432,
   "eco-moodboard.webp": 1600, "eco-persona.webp": 1536, "eco-sitemap.webp": 1571,
   "eco-sketch.webp": 1195, "eco-work.webp": 1021,
@@ -308,6 +309,161 @@ window.PROJECTS = [
             <li><b>Test on a real phone from day one.</b> Most of the smoothness work came after the site already felt laggy on mine. Checking early would have caught it sooner.</li>
             <li><b>Settle the art direction before the detail.</b> I built and then dropped a few directions, like a full map and travellers walking down the page, before landing on the ink scenes.</li>
             <li><b>Start the testing log at the beginning.</b> I pieced the early rows together from my commits. Logging as I go keeps it complete.</li>
+          </ul>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Alley Apparel and Canopy
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "alley-apparel",
+    tldr: { problem: "My small clothing shop sells on its own site, Trade Me and Designer Wardrobe, and I didn't want to pay a platform every month or live by its rules to keep stock right across all three.", role: "Solo: product owner, design and build", did: "Designed and built my own shop and a private back office, Canopy, with the stock rules living in the database where nothing can skip them.", result: "A working shop and back office in private preview on free hosting. 197 database tests, 151 unit tests and 39 browser tests run on every change.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
+    featured: true,
+    short: "My own online shop and Canopy, its private back office: stock, deliveries and orders on a back end I own.",
+    types: ["dev", "design"],
+    title: "Alley Apparel and Canopy",
+    info: "Online shop and back office · Next.js, PostgreSQL",
+    summary: "Alley Apparel is my small shop for handmade harem pants. Instead of renting a store from a platform, I designed and built my own: the shop customers see, and Canopy, a private back office for stock, deliveries and orders that works on my phone. This is how it fits together, with most of the work in the parts nobody sees.",
+    tags: ["Next.js", "PostgreSQL", "Security", "Testing", "Figma", "Accessibility"],
+    cover: "aa-cover.webp",
+    facts: [
+      ["My role", "Solo: product owner, design and build"],
+      ["Stack", "Next.js, TypeScript, Supabase (PostgreSQL, Auth, Storage), GitHub Actions, Netlify"],
+      ["Design", "Figma, 14 rounds on Canopy's look"],
+      ["Status", "Private preview. Card payments aren't switched on yet"]
+    ],
+    links: [],
+    sections: [
+      {
+        title: "Why build my own",
+        html: `
+          <p>I sell handmade harem pants, made in small batches by a creative family of makers. Each print comes in a few sizes and only a few pairs, and I sell the same pairs in three places: my own site, Trade Me and Designer Wardrobe. When a pair sells on one, it has to come off the others, fast.</p>
+          <p>The easy answer is a hosted platform. I decided against it:</p>
+          <ul>
+            <li><b>Cost:</b> a monthly fee plus apps for the things I need, which is a lot for a shop that sells a few pairs a week.</li>
+            <li><b>Control:</b> the platform owns the checkout, the look and the rules. If it changes its prices or its terms, the shop has to go along with it.</li>
+            <li><b>My data:</b> I want my stock history and my customers' details somewhere I control and back up myself.</li>
+          </ul>
+          <p class="cs-callout">So I built my own: a shop, a back office and a database I own, on free plans. The only fixed costs are the domain and card fees.</p>`
+      },
+      {
+        title: "The shop",
+        html: `
+          ${fig("aa-store-home.webp", "The shop's home page: deep forest green, a photo of the pants being worn, and free shipping over $100 in the top bar", "browser")}
+          <p>The look comes from the brand kit: forest green, sage and warm clay, with Marcellus headings and Mulish for text. I compared seven font pairings first, because I didn't want it to look like every other template shop.</p>
+          ${fig("aa-store-shop.webp", "The shop page, filtering by size, colour and style, with every price shown as a launch price", "browser")}
+          <ul>
+            <li><b>Filters that answer real questions:</b> size only shows pants still in stock in that size, plus colour and style.</li>
+            <li><b>Live stock:</b> pages are prebuilt so they load fast and cost nothing to serve, then the exact number left for each size is fetched live.</li>
+            <li><b>Postage worked out for you:</b> NZ Post rates for one, two or three pairs and rural delivery, free over $100, shown at checkout instead of on every listing.</li>
+            <li><b>The pages a real shop needs:</b> delivery, returns, a size guide, FAQ, contact, a privacy policy for the Privacy Act 2020, and a returns policy that keeps Consumer Guarantees Act rights.</li>
+          </ul>
+          ${pair("aa-store-home-phone.webp", "The home page on a phone", "aa-store-product-phone.webp", "A product page on a phone, with a gallery of every photo", "phone")}
+          ${decision("A launch price, not a sale price", "I wanted to show the pants as discounted from a higher price. A was price you've never actually charged can break the Fair Trading Act, so the shop says Launch price instead.", "It's less eye-catching than a crossed-out price, but it's honest. Every price change is recorded, so a was price could be backed up later.")}`
+      },
+      {
+        title: "Designing Canopy",
+        html: `
+          <p>Canopy is where I run the shop. I wrote the brief as I went and refined it in Figma over 14 versions, from a frosted glass prototype to the final look: premium and quiet, like a small fashion label's own software rather than a generic dashboard.</p>
+          ${decision("Dark for arriving, light for working", "Sign in, the two-step code and the top of Today sit on a blurred forest photo in deep green. The screens where I count stock, record deliveries and pack orders are calm ivory panels with forest green buttons.", "Two looks to keep consistent, so both live in one style kit in Figma.")}
+          ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour so they're easy to read and pass contrast.", "Less atmosphere on the busiest screens, on purpose.")}
+          ${decision("Newsreader and Public Sans", "Newsreader gives headings an editorial feel. Public Sans does everything else, because a serif in a dense stock table is hard to scan.", "A second font to load, kept to the weights actually used.")}
+          ${decision("Stock first, colour only when it matters", "Each style shows its count per size as plain numbers. Only low and sold out sizes get a colour, so the problems stand out at a glance.", "Less colourful, but nothing competes with a size that needs reordering.")}
+          <p>Some things I took out along the way: a personal greeting, keyboard shortcut hints and decorative line art. They looked nice but didn't help me run the shop.</p>`
+      },
+      {
+        title: "What Canopy does",
+        html: `
+          <ol class="cs-steps">
+            <li><b>Today.</b> What needs me now: orders to pack, sizes running low or sold out, and deliveries on the way, with the week's sales.</li>
+            <li><b>Stock.</b> Every style by size. One way to change a count, showing now, change and after, with a reason: received, returned, damaged, stocktake, or sold elsewhere on Trade Me, Designer Wardrobe or in person.</li>
+            <li><b>Deliveries.</b> A delivery from the makers is entered size by size and saved all at once or not at all, so a half-recorded delivery can't happen.</li>
+            <li><b>Orders.</b> To pack, posted and needs a look. Each order moves forward only: packed, posted with an NZ Post tracking number, then delivered, with who and when recorded.</li>
+            <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one. Photos are shrunk on the phone before they upload.</li>
+            <li><b>Reports.</b> Stock counts, stock history and price history as spreadsheets.</li>
+          </ol>
+          <p>It's one app with the shop, sharing the same database, so a pair sold on Trade Me and recorded in Canopy is off the website straight away.</p>`
+      },
+      {
+        title: "Stock that can't go wrong",
+        html: `
+          <p>The rule I cared about most: the shop must never sell a pair it doesn't have. So the rules live in the database itself, where no screen, bug or browser can get around them.</p>
+          <ul>
+            <li><b>A ledger, not just a number.</b> Each size has a running total and an append-only history of every change: who, when, how many, why, and the count after. The two only ever change together, in one transaction, so the total always matches the history.</li>
+            <li><b>History nobody can rewrite.</b> A trigger refuses every edit or delete on the history, even from the database owner. A mistake is fixed with a new correction, so the trail stays complete.</li>
+            <li><b>No direct writes.</b> Nothing can update stock directly. Every change goes through a small set of tested database functions that check who's asking and refuse to go below the pairs held in checkouts.</li>
+            <li><b>Prices come from the database.</b> A checkout only sends which sizes and how many. The price is read on the server, never taken from the browser.</li>
+          </ul>
+          ${flowChart([
+            { id: "start", col: "C", row: 0, type: "end", text: "Start: customer checks out" },
+            { id: "lock", col: "C", row: 1, type: "action", text: "Server prices the bag and locks each size" },
+            { id: "enough", col: "C", row: 2, type: "decision", text: "Enough pairs free?" },
+            { id: "hold", col: "C", row: 3, type: "action", text: "Order saved with a 30 minute hold" },
+            { id: "paid", col: "C", row: 4, type: "decision", text: "Payment confirmed?" },
+            { id: "sale", col: "C", row: 5, type: "action", text: "Hold becomes a sale in the ledger" },
+            { id: "pack", col: "C", row: 6, type: "action", text: "Shows in Canopy to pack" },
+            { id: "posted", col: "C", row: 7, type: "end", text: "End: posted" },
+            { id: "short", col: "L", row: 2, type: "end", text: "End: told which size ran out" },
+            { id: "expire", col: "R", row: 4, type: "action", text: "Hold runs out, pairs given back" },
+            { id: "back", col: "R", row: 5, type: "end", text: "End: back on the shop" }
+          ], [
+            ["start", "bottom", "lock", "top"], ["lock", "bottom", "enough", "top"],
+            ["enough", "bottom", "hold", "top", "Yes"], ["enough", "left", "short", "right", "No"],
+            ["hold", "bottom", "paid", "top"],
+            ["paid", "bottom", "sale", "top", "Yes"], ["paid", "right", "expire", "left", "No"],
+            ["sale", "bottom", "pack", "top"], ["pack", "bottom", "posted", "top"],
+            ["expire", "bottom", "back", "top"]
+          ], { name: "Checkout flow", label: "Checkout flow: how a pair is held, sold or given back", action: "Step the system takes" })}
+          <p class="chart-cap">How a checkout holds stock. One short size and nothing is saved at all.</p>
+          <p>Holds that run out are released by a job in the database every five minutes, which skips any order another checkout is in the middle of. If a payment arrives after its hold ran out and the pair has gone, the order is still marked paid and flagged for me, and stock never goes below zero.</p>
+          ${stats([["12 → 1", "checkouts racing for the last pair, and exactly one wins"], ["20", "baskets with the same sizes in opposite orders, and no deadlocks"]])}
+          <p>Both races run on every change in CI against a real database with real connections, because concurrency bugs don't show up when you test one click at a time.</p>`
+      },
+      {
+        title: "Cyber security",
+        html: `
+          <p>It's a shop with customers' names and addresses in it, so I treated security as part of the build, not a check at the end.</p>
+          <ul>
+            <li><b>Private code.</b> The repository is private. This page describes how it works, not where anything lives.</li>
+            <li><b>Owner-only back office.</b> Signing in to Canopy takes a password and a six digit code from an authenticator app. Every page and action checks on the server, and the database checks again, so a missed check in one layer isn't enough.</li>
+            <li><b>Deny by default.</b> Row Level Security is on for every table, and new tables start with no access for anyone. A test fails CI if any table is missing it, or if a visitor can write anywhere.</li>
+            <li><b>Secrets stay on the server.</b> The build fails if a server-only key is imported into browser code, and every pull request gets a secret scan.</li>
+            <li><b>Never trust the browser.</b> Prices, totals, user ids and stock levels sent by a browser are ignored and worked out on the server.</li>
+            <li><b>Safe uploads.</b> Photos are checked by their actual bytes, not their name, renamed by the server, and redrawn on the phone first, which strips the GPS location hidden in most phone photos.</li>
+            <li><b>Spreadsheet injection.</b> Report text that starts with characters like = or + is neutralised, so a style name can't run as a formula when the file opens in Excel.</li>
+            <li><b>A gate on the preview.</b> The free hosting plan has no password protection, so I built one: a signed cookie that never holds the password, a constant-time comparison, slowed-down wrong guesses and no open redirects. The preview is also hidden from search engines.</li>
+            <li><b>Browser protections.</b> A Content Security Policy, HSTS and other security headers on every page, and a check for known vulnerable packages in CI.</li>
+          </ul>`
+      },
+      {
+        title: "Backups and running costs",
+        html: `
+          ${decision("My own nightly backups", "The free database plan doesn't give me backups I can download and restore myself, so a GitHub Actions job dumps the database every night, restores it into a brand new empty database to prove it works, then encrypts it with AES-256 before keeping it for 30 days.", "Product photos aren't in it, so I keep the originals myself.")}
+          ${decision("Free plans first", "The shop runs on the free plans of Netlify, Supabase and GitHub. Pages are prebuilt wherever possible so serving them costs almost nothing.", "Free plans have limits, so the code avoids anything tied to one host and can move if the shop outgrows them.")}
+          ${decision("Releases in batches", "Each live deploy uses part of a monthly allowance on the free hosting plan, about 20 a month. The site only goes live again when I bump a release note, so a day of changes ships as one release.", "Changes wait for the next release instead of going live the moment they're merged.")}`
+      },
+      {
+        title: "Testing",
+        html: `
+          ${stats([["197", "database tests on security rules and stock functions"], ["151", "unit tests"], ["39", "browser tests on the shop and Canopy"], ["0", "axe accessibility issues on the shop"]])}
+          ${testTable([
+            ["Last pair race", "CI, real database", "12 connections check out the last pair at once. Exactly one wins and the held count is 1.", "pass"],
+            ["Opposite order baskets", "CI, real database", "20 baskets with the same sizes in opposite orders. No deadlocks, because sizes are always locked in the same order.", "pass"],
+            ["Who can do what", "Database tests", "Visitors, customers, each admin role and admins without two-step sign-in, checked against every table and function.", "pass"],
+            ["Rewriting history", "Database tests", "Editing or deleting stock or order history is refused, even for the database owner.", "pass"],
+            ["Restore from backup", "GitHub Actions, nightly", "Each backup is restored into an empty database and counted before it's kept.", "pass"],
+            ["Storage blocked in the browser", "Shop, private browsing", "The bag broke when the browser blocked saved data. It now works for that visit instead of failing.", "fixed"],
+            ["Accessibility", "Shop, phone and desktop", "Built to WCAG 2.2 AA. axe found 0 issues and Lighthouse scored 100 for accessibility, best practices and SEO.", "pass"]
+          ])}`
+      },
+      {
+        title: "What's next",
+        html: `
+          <ul>
+            <li><b>Card payments.</b> The database side of checkout is built and tested. Stripe goes live only once everything else is right.</li>
+            <li><b>Order emails.</b> Thanks for your order and on its way emails are written and tested, and switch on with the shop's own domain.</li>
+            <li><b>Canopy's new look in code.</b> The app works today with an earlier design. Next is bringing in the final Figma design, plus undo and a per-style history that so far only exist in the design.</li>
           </ul>`
       }
     ]
