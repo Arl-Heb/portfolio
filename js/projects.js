@@ -1017,16 +1017,16 @@ window.PROJECTS = [
       {
         title: "Three designs into one",
         html: `
-          <p>Each of us had designed our own version in Mission 3. Mine was light with blue buttons, Georgia's was light with green accents, and Bradley's was dark navy with lots of depth.</p>
-          ${fig("fx-started.webp", "Where we started: my design (light, blue buttons), Georgia's (light, green accents) and Bradley's (dark navy)", "wide")}
+          <p>Each of us had designed our own version in Mission 3. Mine was light with blue buttons, group member 1's was light with green accents, and group member 2's was dark navy with lots of depth.</p>
+          ${fig("fx-started.webp", "Where we started: my design (light, blue buttons), group member 1's (light, green accents) and group member 2's (dark navy)", "wide")}
           <p>Instead of picking favourites, we went back through the class feedback on all three, listed every feature that was praised, and kept those. We compared the three files feature by feature, and most big decisions were already unanimous: all three had a step-by-step progress bar and a "Use my current location" button.</p>
           <ul>
             <li><b>From me, the shape of the flow:</b> the logo and the colours matched to it, buttons at the bottom in thumb reach (feedback: "clear that you've designed for mobile"), Continue with Google, the loading and success screens, and "Use my current location".</li>
-            <li><b>From Georgia, the parts you type into:</b> her component library, the four-step flow, the issue list, the urgent help box and much of the wording.</li>
-            <li><b>From Bradley, the look:</b> the wave background, the navy header and an icon for every issue type. He and I made the splash screen together.</li>
+            <li><b>From group member 1, the parts you type into:</b> their component library, the four-step flow, the issue list, the urgent help box and much of the wording.</li>
+            <li><b>From group member 2, the look:</b> the wave background, the navy header and an icon for every issue type. We made the splash screen together.</li>
           </ul>
-          ${decision("Blue, not green", "Two of the three designs were already blue, and it's the colour Auckland Council uses across its services. It also freed green to mean success, red to mean errors and amber to mean in progress.", "Georgia's green accents didn't carry over, but her component library stayed at the heart of the build, just recoloured.")}
-          ${decision("Dark edges, light forms", "Bradley's navy and wave became the splash, welcome screen and header, but every screen you type on stays light, because it's easier to read outside on a phone.", "His dark look now frames the app rather than filling every screen.")}
+          ${decision("Blue, not green", "Two of the three designs were already blue, and it's the colour Auckland Council uses across its services. It also freed green to mean success, red to mean errors and amber to mean in progress.", "Group member 1's green accents didn't carry over, but their component library stayed at the heart of the build, just recoloured.")}
+          ${decision("Dark edges, light forms", "Group member 2's navy and wave became the splash, welcome screen and header, but every screen you type on stays light, because it's easier to read outside on a phone.", "Their dark look now frames the app rather than filling every screen.")}
           ${decision("Menu on the right", "I moved the menu from the left to the right, so it opens from the same side as the button you tap.", "Breaks from my original Mission 3 layout.")}
           ${fig("fx-before-after.webp", "My screens before (Mission 3) and after merging (Mission 4)", "wide")}`
       },
@@ -1044,9 +1044,9 @@ window.PROJECTS = [
       {
         title: "Setting up the build",
         html: `
-          <p>I set up the GitHub repo and the structure the three of us built inside: a folder per person and page, a shared <code>base.css</code> turning our design system into one set of colours, buttons and forms, and a shared header and menu written once so a fix happens in one place. Georgia and Bradley built their own pages inside the same structure.</p>
+          <p>I set up the GitHub repo and the structure the three of us built inside: a folder per person and page, a shared <code>base.css</code> turning our design system into one set of colours, buttons and forms, and a shared header and menu written once so a fix happens in one place. My two group members built their own pages inside the same structure.</p>
           ${stats([["5", "screens I designed and built"], ["1", "repo structure the three of us built inside"], ["1", "set of shared styles for every page"]])}
-          <p>I also left comments showing where each design choice came from, for example which buttons were Georgia's, so teammates could find their way around my code.</p>`
+          <p>I also left comments showing where each design choice came from, for example which buttons came from group member 1, so teammates could find their way around my code.</p>`
       },
       {
         title: "The final design",
