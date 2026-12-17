@@ -470,7 +470,7 @@ window.PROJECTS = [
       {
         title: "How it works",
         html: `
-          ${fig("tm-after.webp", "Paste a listing link to import it, or enter the details yourself", "browser")}
+          ${clip("tm-demo.mp4", "Checking a listing in the running app, from typing it in to the report", "tm-demo-poster.webp")}
           <ol class="cs-steps">
             <li><b>Free local rules first.</b> Pattern checks run on your machine and catch the obvious tells.</li>
             <li><b>AI only when it's unsure.</b> If no rule finds a high risk, the listing text goes to an AI model with a narrow, factual prompt: point out specific things grounded in the text, no speculation. A high result from the rules is already confident, so it skips the AI and costs nothing.</li>
