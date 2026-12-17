@@ -1,3 +1,10 @@
+// anyone who lands on the plain http:// version of the site goes straight to
+// the secure https:// one, so the browser never shows "Not secure". only on
+// the real domain, so local testing (http://localhost) is left alone
+if (location.protocol === "http:" && /(^|\.)arleiahebberd\.nz$/.test(location.hostname)) {
+  location.replace("https://arleiahebberd.nz" + location.pathname + location.search + location.hash);
+}
+
 // tells the CSS scripts are running. the hero only hides itself (to fade in
 // after the stars) when this is set, so with no JavaScript it just shows.
 // a tiny blocking script in the head so it's set before the first paint
