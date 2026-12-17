@@ -671,7 +671,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // no hash is home. a hash for a section (eg #skills) shows its page
       // and scrolls to it
       showView(sectionPages[slug] || "home");
-      document.title = "Arleia Hebberd portfolio";
+      document.title = "Arleia Hebberd · Portfolio";
       const target = slug && document.getElementById(slug);
       if (target) requestAnimationFrame(() => target.scrollIntoView());
       else jumpToTop();
