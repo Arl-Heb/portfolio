@@ -51,10 +51,17 @@ test.describe("routes", () => {
     await expect(page.locator("#homeView")).toBeVisible();
   });
 
-  test("an unknown path gets the 404 page", async ({ page }) => {
+  test("an unknown path gets the 404 page, with its styles and working links", async ({ page }) => {
+    const missing = [];
+    page.on("response", r => { if (r.status() >= 400 && !r.url().includes("/no/such/path")) missing.push(r.url()); });
     const res = await page.goto("/no/such/path");
     expect(res.status()).toBe(404);
     await expect(page.locator("h1")).toBeVisible();
+    // its files load from the site root even though the address is deeper
+    expect(missing).toEqual([]);
+    expect(await page.locator("h1").evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/Sora/);
+    await page.getByRole("link", { name: "See my projects" }).click();
+    await expect(page.locator("#workView")).toBeVisible();
   });
 });
 
