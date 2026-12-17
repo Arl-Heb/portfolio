@@ -318,7 +318,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "alley-apparel",
-    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built a custom store and a private back office, Canopy, with the stock rules living in the database where nothing can skip them.", result: "A working store and back office in private preview on free hosting. 197 database tests, 151 unit tests and 39 browser tests run on every change.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
+    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built a custom store with live stock tracking, and Canopy, a private back office that does the job a platform like Shopify would. The stock rules live in the database, where nothing can skip them.", result: "A working store and back office in private preview, with stock that updates live across the store and Canopy and no platform subscription. 197 database tests, 151 unit tests and 39 browser tests run on every change.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
     featured: true,
     short: "A custom online store and Canopy, its private back office: stock, deliveries and orders for a small clothing label.",
     types: ["dev", "design"],
@@ -365,25 +365,47 @@ window.PROJECTS = [
       {
         title: "Designing Canopy",
         html: `
-          <p>Canopy is where the label's stock and orders are run. I wrote the brief as I went and refined it in Figma over 14 versions, from a frosted glass prototype to the final look: premium and quiet, like a small fashion label's own software rather than a generic dashboard.</p>
-          ${decision("Dark for arriving, light for working", "Sign in, the two-step code and the top of Today sit on a blurred forest photo in deep green. The screens for counting stock, recording deliveries and packing orders are calm ivory panels with forest green buttons.", "Two looks to keep consistent, so both live in one style kit in Figma.")}
-          ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour so they're easy to read and pass contrast.", "Less atmosphere on the busiest screens, on purpose.")}
-          ${decision("Newsreader and Public Sans", "Newsreader gives headings an editorial feel. Public Sans does everything else, because a serif in a dense stock table is hard to scan.", "A second font to load, kept to the weights actually used.")}
-          ${decision("Stock first, colour only when it matters", "Each style shows its count per size as plain numbers. Only low and sold out sizes get a colour, so the problems stand out at a glance.", "Less colourful, but nothing competes with a size that needs reordering.")}
-          <p>Some things I took out along the way: a personal greeting, keyboard shortcut hints and decorative line art. They looked nice but didn't help anyone run the store.</p>`
+          <p>Canopy is where the label's stock and orders are run, mostly on a phone between other jobs. The brief was simple to say and hard to get right: it should feel like a small fashion label's own software, premium and quiet, not a generic dashboard, while staying fast to use with one hand.</p>
+          <p>I wrote the brief as I went and refined it in Figma over 14 versions. Each round was judged against the screens doing real work, with real product photos and realistic stock, not placeholders.</p>
+          <ol class="cs-steps">
+            <li><b>Glass prototype (v1 to v5).</b> Bold green, frosted glass cards and a forest photo behind everything. It looked striking, but numbers on glass were hard to read and it felt like a template.</li>
+            <li><b>Editorial rethink (v6).</b> I audited the prototype screen by screen and wrote a new brief: stock data first, minimal glass, blur and shadow, and a plan for every state of every action.</li>
+            <li><b>Forest headers (v8).</b> The forest photo moved into headers, blurred under a deep green overlay, with fine line art. The line art didn't earn its place and was removed.</li>
+            <li><b>Hybrid (v9).</b> The early versions had the soul and the later ones had the structure, so the two were combined: the photo where you arrive, solid surfaces where you work.</li>
+            <li><b>All dark, then dark and cream (v11 to v13).</b> I tried deep green everywhere, then a dark frame around cream work sheets, then translucent green panels. Every version kept text at WCAG AA contrast.</li>
+            <li><b>Refined hybrid (v14, final).</b> Dark botanical for arriving, light botanical for working, one style kit for both.</li>
+          </ol>
+          ${decision("Dark for arriving, light for working", "Sign in, the two-step code, the top of Today and every phone header sit on a blurred forest photo in deep green. Stock, orders, products, deliveries and settings are warm ivory panels with forest green headings and buttons. The tab bar and the desktop sidebar stay dark, so the frame never changes.", "Two treatments to keep consistent, so both share one style kit.")}
+          ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour, so they're easy to read and pass WCAG AA contrast.", "Less atmosphere on the busiest screens, on purpose.")}
+          ${decision("Stock first, colour only when it matters", "Each style shows its count per size as plain numbers. Only running low and sold out sizes get colour, clay and soft red, so the problems stand out at a glance.", "Less colourful, but nothing competes with a size that needs reordering.")}
+          <p>Some things came out along the way: a personal greeting, keyboard shortcut hints, decorative line art and icons on buttons. They looked nice but didn't help anyone get a job done.</p>`
+      },
+      {
+        title: "The style kit",
+        html: `
+          <p>Everything in Canopy comes from one style kit in Figma, with colour, text and effect styles and a small set of components.</p>
+          ${decision("Newsreader and Public Sans", "I started with Bricolage Grotesque and Instrument Sans, then moved to Newsreader for titles, which gives the editorial feel, and Public Sans for everything you read and tap. A serif in a dense stock table is hard to scan, so it never appears in tables or form labels.", "A second font to load, kept to the weights actually used.")}
+          ${decision("Numbers that line up", "Counts and money use Public Sans with tabular numerals in fixed-width cells, so columns of stock line up and a 1 never shifts the row next to it.", "Slightly wider numbers than the default.")}
+          <ul>
+            <li><b>Colour:</b> deep forest, panel green and quiet green for the dark frame; warm ivory and white panels for work areas; a cream primary button on dark and forest green on ivory; clay for running low and soft red for sold out and errors, each with a darker wash for its cell.</li>
+            <li><b>Components:</b> buttons (primary, secondary, quiet, danger, saving and disabled), size cells (OK, low, out), status tags (paid, packed, posted, low, out, draft, live, short, new), the tab bar, a toast, text fields (default, focus, error) and a segmented control.</li>
+            <li><b>Rules:</b> 48 point controls, 56 point tab targets, 8 point spacing steps, 16 pixel screen margins, and text-only buttons, with an icon only where the word alone is unclear.</li>
+          </ul>`
       },
       {
         title: "What Canopy does",
         html: `
+          <p>Five tabs on a phone (Today, Stock, Orders, Products and More) and a sidebar on desktop. Each workflow was designed with its loading, success, error, empty and validation states, and protection against a double tap saving twice.</p>
           <ol class="cs-steps">
-            <li><b>Today.</b> What needs doing now: orders to pack, sizes running low or sold out, and deliveries on the way, with the week's sales.</li>
-            <li><b>Stock.</b> Every style by size. One way to change a count, showing now, change and after, with a reason: received, returned, damaged, stocktake, or sold elsewhere on Trade Me, Designer Wardrobe or in person.</li>
+            <li><b>Today.</b> What needs doing now: orders to pack, sizes running low or sold out, and deliveries on the way, with the week's sales and recent sales from every channel.</li>
+            <li><b>Stock.</b> Every style by size. There's one way to change a count, and it shows now, change and after before you save, with a reason: received, returned, damaged, stocktake, or sold elsewhere on Trade Me, Designer Wardrobe or in person.</li>
             <li><b>Deliveries.</b> A delivery from the makers is entered size by size and saved all at once or not at all, so a half-recorded delivery can't happen.</li>
             <li><b>Orders.</b> To pack, posted and needs a look. Each order moves forward only: packed, posted with an NZ Post tracking number, then delivered, with who and when recorded.</li>
-            <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one. Photos are shrunk on the phone before they upload.</li>
-            <li><b>Reports.</b> Stock counts, stock history and price history as spreadsheets.</li>
+            <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one as a draft. Photos are shrunk on the phone before they upload.</li>
+            <li><b>Reports and alerts.</b> Stock counts, stock history and price history as spreadsheets, and a running-low level for each size.</li>
           </ol>
-          <p>It's one app with the store, sharing the same database, so a pair sold on Trade Me and recorded in Canopy is off the website straight away.</p>`
+          ${decision("Selling elsewhere in one tap", "Trade Me and Designer Wardrobe sales are recorded as Sold elsewhere with the channel, so the pair comes off the website straight away and the history shows where it went. Trade Me's API is limited to approved trading accounts and Designer Wardrobe has no API, so a quick manual step was the reliable option.", "It relies on someone recording the sale. Automatic Trade Me sync could come later.")}
+          <p>It's one app with the store, sharing the same database, so stock is live everywhere: a pair recorded in Canopy is off the website on the next page load.</p>`
       },
       {
         title: "Stock that can't go wrong",
