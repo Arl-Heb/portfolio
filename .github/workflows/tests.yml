@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       - name: Lint and validate HTML
         run: npm run lint
+      - name: Case study pages match the project data
+        run: npm run check:pages
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Browser tests

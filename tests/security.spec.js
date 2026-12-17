@@ -33,7 +33,8 @@ test("the policy allows no inline code and no outside script, style or font host
 test("the page has no inline scripts or style blocks", async ({ page }) => {
   for (const path of ["/", "/no-such-page"]) {
     await page.goto(path);
-    expect(await page.locator("script:not([src])").count(), path).toBe(0);
+    // JSON-LD (data for search engines) is fine, it's never run as code
+    expect(await page.locator("script:not([src]):not([type='application/ld+json'])").count(), path).toBe(0);
     expect(await page.locator("style").count(), path).toBe(0);
   }
 });
