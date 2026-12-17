@@ -1,0 +1,5 @@
+# everything on the site can be listed by search engines
+User-agent: *
+Allow: /
+
+Sitemap: https://arleiahebberd.nz/sitemap.xml
