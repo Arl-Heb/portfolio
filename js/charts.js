@@ -74,7 +74,10 @@ const iaShortcut = text => `<span class="ia-shortcut">${esc(text)}</span>`;
 // ~~~ User flow ~~~
 // drawn top to bottom so it fits the page and reads on a phone.
 // main path down the middle, side paths left and right
-function flowChart(nodes, links) {
+// opts can change what the chart is called for screen readers and the key
+// label for actions, eg when the steps are the system's rather than a user's
+function flowChart(nodes, links, opts) {
+  const o = Object.assign({ name: "User flow", label: "User flow for buying car insurance from a car listing", action: "Action the user takes", path: "Direction of the journey" }, opts);
   const W = 760, colX = { L: 118, C: 380, R: 642 }, pitch = 84, top = 46;
   const boxW = 212, boxH = 54, dW = 206, dH = 80;
   const pos = {};
@@ -140,12 +143,12 @@ function flowChart(nodes, links) {
     return `<path d="${d}" class="fc-line" marker-end="url(#fcArrow)"/>${tag}`;
   }).join("");
 
-  return `<div class="cs-chart fc"><p class="fc-hint">Swipe sideways to see every path →</p><div class="fc-scroll" tabindex="0" role="region" aria-label="User flow, scrolls sideways"><svg viewBox="0 0 ${W} ${H}" class="fc-svg" role="img" aria-label="User flow for buying car insurance from a car listing">
+  return `<div class="cs-chart fc"><p class="fc-hint">Swipe sideways to see every path →</p><div class="fc-scroll" tabindex="0" role="region" aria-label="${esc(o.name)}, scrolls sideways"><svg viewBox="0 0 ${W} ${H}" class="fc-svg" role="img" aria-label="${esc(o.label)}">
     <defs><marker id="fcArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" class="fc-head"/></marker></defs>
     ${arrows}${shapes}
   </svg></div>
-  <div class="chart-key"><span><i class="k-end"></i>Start or end</span><span><i class="k-action"></i>Action the user takes</span><span><i class="k-decision"></i>Decision</span><span><i class="k-arrow"></i>Direction of the journey</span></div>
+  <div class="chart-key"><span><i class="k-end"></i>Start or end</span><span><i class="k-action"></i>${esc(o.action)}</span><span><i class="k-decision"></i>Decision</span><span><i class="k-arrow"></i>${esc(o.path)}</span></div>
   </div>`;
 }
 
