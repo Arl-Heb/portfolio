@@ -7,8 +7,10 @@
     "test": "playwright test",
     "test:a11y": "playwright test tests/a11y.spec.js",
     "test:visual": "node tests/visual.mjs",
-    "lint": "eslint js tests && html-validate index.html 404.html",
-    "check": "npm run lint && npm test"
+    "lint": "eslint js tests scripts && html-validate index.html 404.html work/*/index.html",
+    "check": "npm run lint && npm test",
+    "build:pages": "node scripts/build-pages.mjs",
+    "check:pages": "node scripts/build-pages.mjs --check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
