@@ -49,7 +49,8 @@ const BIG_IMAGES = {
   "nz-employees.webp": 1191, "nz-erd.webp": 1287, "nz-sitemap.webp": 1507,
   "nz-styleguide.webp": 1110, "nz-trello.webp": 1480, "opshop.webp": 2000,
   "pf-hero.webp": 1600, "pf-storm.webp": 1600, "pf-taranaki.webp": 1600,
-  "tm-check.webp": 1100, "tm.webp": 2000
+  "tm-after.webp": 2000, "tm-report.webp": 2000,
+  "tm.webp": 2000
 };
 
 function imgSet(name, sizes) {
@@ -121,6 +122,19 @@ function ruleTable(rows) {
     </tr>`).join("");
   return `<div class="cs-table-wrap"><table class="cs-table">
     <thead><tr><th scope="col">Listing</th><th scope="col">Rule</th><th scope="col">What it said</th><th scope="col">Result</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
+}
+
+// a before and after table for a redesign. rows are [area, before, after]
+function baTable(rows) {
+  const body = rows.map(([area, before, after]) => `<tr>
+      <th scope="row">${esc(area)}</th>
+      <td data-label="Before">${esc(before)}</td>
+      <td data-label="After">${esc(after)}</td>
+    </tr>`).join("");
+  return `<div class="cs-table-wrap"><table class="cs-table cs-table-ba">
+    <thead><tr><th scope="col">Area</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
     <tbody>${body}</tbody>
   </table></div>`;
 }
@@ -889,18 +903,18 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "trade-me-checker",
-    tldr: { problem: "Listings use real brand photos and hide \"generic\" in the title, and the seller stays legally covered.", role: "Solo: idea, design and build", did: "A rules engine that catches common tells for free, with an AI second opinion only when no rule finds a high risk.", result: "Working end to end, 22 of 22 tests passing, rate limited and locked to localhost so it can never run up a surprise bill.", evidence: ["Seven listings from the test suite run through the real rules, and a screenshot of the working app flagging one.", "What the rules catch"] },
+    tldr: { problem: "Listings use real brand photos and hide \"generic\" in the title, and the seller stays legally covered.", role: "Solo: idea, planning, design and build", did: "A rules engine that catches common tells for free, an AI second opinion only when no rule finds a high risk, then a planned redesign of the whole front end.", result: "Working end to end with 84 of 84 tests passing. The redesign also closed a real XSS hole and stopped an empty form or a failed AI call reading as \"low risk\".", evidence: ["An audit before the redesign, the rules I set for it, and a before and after table of what changed.", "Planning the redesign"] },
     featured: true,
     short: "Spots scam and knockoff patterns in Trade Me listings, with AI only as a fallback.",
     types: ["dev", "design"],
     title: "Trade Me Listing Checker",
     info: "Personal project · Node.js tool",
-    summary: "A tool that flags counterfeit and scam patterns in Trade Me listings before you buy. Free local rules run first, and an AI second opinion is only called when none of them finds a high risk, which keeps it fast, cheap and safe to run.",
-    tags: ["Node.js", "Express", "API integration", "Testing", "Security"],
-    cover: "tm.webp",
+    summary: "A tool that flags counterfeit and scam patterns in Trade Me listings before you buy. Free local rules run first, and an AI second opinion is only called when none of them finds a high risk, which keeps it fast, cheap and safe to run. I later planned and carried out a full redesign, with a marketplace look and a report that shows the evidence behind every warning.",
+    tags: ["Node.js", "Express", "UX audit", "Redesign", "Testing", "Security"],
+    cover: "tm-after.webp",
     facts: [
-      ["My role", "Solo: idea, design, back end, front end, testing"],
-      ["Stack", "Node.js, Express, plain HTML, CSS and JavaScript"],
+      ["My role", "Solo: idea, planning, design, back end, front end, testing"],
+      ["Stack", "Node.js, Express, plain HTML, CSS and JavaScript, Playwright"],
       ["Built for", "NZ buyers checking a listing before they bid"],
       ["Status", "Working end to end, runs locally"]
     ],
@@ -916,11 +930,11 @@ window.PROJECTS = [
       {
         title: "How it works",
         html: `
-          ${fig("tm.webp", "Paste a listing, or import it from a link, and get a report", "browser")}
+          ${fig("tm-after.webp", "Paste a listing link to import it, or enter the details yourself", "browser")}
           <ol class="cs-steps">
             <li><b>Free local rules first.</b> Pattern checks run on your machine and catch the obvious tells.</li>
             <li><b>AI only when it's unsure.</b> If no rule finds a high risk, the listing text goes to an AI model with a narrow, factual prompt: point out specific things grounded in the text, no speculation. A high result from the rules is already confident, so it skips the AI and costs nothing.</li>
-            <li><b>A clear report.</b> A low, medium or high risk level, which rules triggered and why, and the second opinion's notes if one was needed.</li>
+            <li><b>A report, not a verdict.</b> A low, medium or high risk level, each finding next to the exact listing text that triggered it, whether the second opinion ran, and a checklist of what to ask the seller.</li>
           </ol>
           <p>The rules currently cover:</p>
           <ul>
@@ -933,7 +947,6 @@ window.PROJECTS = [
       {
         title: "What the rules catch",
         html: `
-          ${fig("tm-check.webp", "A real check in the running app: a listing from the test suite, flagged high risk by the rules alone", "browser")}
           <p>These are listings from my unit tests, run through the real rules. The text in the middle column is exactly what the checker returned.</p>
           ${ruleTable([
             ["Title \"Generic\"", "Hedge language", "title contains hedging language (\"generic\") that can disclaim branding without actually saying the item isn't the real product", "high", false],
@@ -944,7 +957,42 @@ window.PROJECTS = [
             ["\"Buy this [Product Name] today.\"", "Templated description", "leftover placeholder text (\"[Product Name]\")", "high", false],
             ["\"Selling my Nike shoes, worn a few times.\"", "None", "No rules triggered", "low", true]
           ])}
-          <p>The medium and low rows are where the AI second opinion is asked, because the rules alone can't be sure. In the screenshot it isn't shown, as that copy runs without an API key, which is also how it behaves for every high result.</p>`
+          <p>The medium and low rows are where the AI second opinion is asked, because the rules alone can't be sure.</p>`
+      },
+      {
+        title: "Planning the redesign",
+        html: `
+          <p>The first version worked, but it looked like a dev tool and the results read like an alert box. Before changing anything I went through the whole app as a buyer would, then read the code behind each screen. That turned up more than looks:</p>
+          <ul>
+            <li><b>A real XSS hole.</b> Findings were added with <code>innerHTML</code>, and one rule quotes the listing text back. An imported description with an <code>&lt;img onerror&gt;</code> tag in it would have run code in the buyer's browser.</li>
+            <li><b>Silent false comfort.</b> An empty form came back as "low risk", and if the AI call failed the result looked the same as a clean listing.</li>
+            <li><b>No context.</b> One page, no explanation of what the checker can and can't see, and nothing on what to do next.</li>
+          </ul>
+          <p>I set some rules for the redesign before touching the design, so the look couldn't quietly change what the tool claims:</p>
+          <ol class="cs-steps">
+            <li><b>Never imply a listing is safe.</b> A low result says "nothing found in what you entered", never "verified".</li>
+            <li><b>No numerical score.</b> There's no honest way to turn four keyword rules into a percentage.</li>
+            <li><b>Evidence separate from interpretation.</b> Show the exact words that triggered a finding, then what they might mean.</li>
+            <li><b>Don't move the rules.</b> Thresholds and severities stay exactly as they were, so any change in results is a bug.</li>
+          </ol>
+          <p>Then I worked in order of risk: fix the security and validation problems first, rebuild the results as a report, add the guide pages, and restyle last.</p>`
+      },
+      {
+        title: "Before and after",
+        html: `
+          ${pair("tm.webp", "Before: dark single page form", "tm-after.webp", "After: marketplace style home with a big link bar", "browser")}
+          ${fig("tm-report.webp", "The new report: risk level, what the check covered, and each finding next to the listing text that triggered it", "browser")}
+          ${baTable([
+            ["Look", "Dark ocean blue with a coral accent, Space Grotesk and Work Sans", "Light grey page, white listing-style cards, blue links and a gold call to action, self-hosted Schibsted Grotesk. Familiar to Trade Me buyers without copying Trade Me"],
+            ["Results", "A risk level and a list of rule messages", "A report: risk panel, what was checked and what was missing, numbered findings with the listing text quoted, a checklist and questions for the seller"],
+            ["Low risk", "\"Low risk\", which reads like a pass", "\"Nothing found in what you entered\", with what the checker can't see spelled out"],
+            ["AI second opinion", "If it failed, the result looked the same as a clean listing", "Always says whether it ran, was skipped, isn't set up, or failed"],
+            ["Empty form", "Came back as low risk", "Rejected in the browser and on the server"],
+            ["Listing text on screen", "Added with innerHTML, so an imported listing could run code", "Text nodes only, plus a strict Content Security Policy"],
+            ["Pages", "1", "7: checker, buying advice, red flags, how it works, about, privacy, and a 404"],
+            ["Dependencies", "5 known vulnerabilities, 1 critical", "0"],
+            ["Tests", "22 unit tests", "64 unit and HTTP tests, plus 20 browser tests for every result state, XSS payloads and phone layouts"]
+          ])}`
       },
       {
         title: "Decisions",
@@ -952,20 +1000,16 @@ window.PROJECTS = [
           ${decision("Rules first, AI second", "Most of these tells are patterns and don't need a model at all. Running free rules first keeps the common case instant and costs nothing.", "The rules need maintaining as new tricks appear, so adding a rule is documented in the rules file itself.")}
           ${decision("One place decides the risk", "All the risk logic lives in one service, kept out of the web route on purpose, so it can be reused from a script or a test without dragging Express along.", "One more layer to follow, but each part has one job.")}
           ${decision("Locked to my own machine", "The check endpoint can trigger a paid API call. It binds to localhost by default, has rate limiting as a second layer (20 checks and 5 link imports per 10 minutes), and the key lives in a .env file the front end never touches.", "It isn't a public service, deliberately, because an unwatched paid endpoint is how a demo turns into a surprise bill.")}
-          ${decision("Import from a link", "Typing everything in is tedious, so you can paste a listing link and it fills the form, with every field still editable. Trade Me pages render in the browser, so this uses a headless browser on the server.", "It only accepts Trade Me listing URLs and is rate limited much more tightly, because starting a browser per request is expensive.")}`
-      },
-      {
-        title: "Design",
-        html: `
-          <p>Dark ocean blue with warm coral as the single accent colour. I kept the coral deliberately separate from the red, amber and green used for risk levels, so a button never reads like a verdict. Space Grotesk for headings, Work Sans for body text, and the results screen is styled as an actual report rather than an alert box.</p>`
+          ${decision("Import from a link", "Typing everything in is tedious, so you can paste a listing link and it fills the form, with every field still editable. Trade Me pages render in the browser, so this uses a headless browser on the server.", "Trade Me's robots.txt asks automated tools not to read listing pages. I made that call knowingly, so the importer is labelled experimental, can be switched off, and the proper fix is their official API.")}
+          ${decision("Red, amber and green mean risk only", "Buttons and links use blue and gold, so nothing on the page can be mistaken for a verdict.", "Fewer colours to work with, but the report is never ambiguous.")}`
       },
       {
         title: "Testing and what's next",
         html: `
-          ${stats([["22 of 22", "unit tests passing"], ["13", "tests for the risk rules"], ["9", "tests for the link importer"]])}
-          <p>The rules are plain functions with no network calls, so they're the cheapest part to test and the part most likely to break as rules are added. The tests check each rule's high and medium cases, that clean listings stay clean, and that junk input like a number for a title doesn't crash anything.</p>
-          <p>The link importer tests are about safety, because it starts a real browser on the server. It only accepts https Trade Me listing links, and rejects other domains, lookalike domains, sneaky paths, raw IP addresses and malformed links.</p>
-          <p>Next up: more pattern rules and general polish.</p>`
+          ${stats([["84 of 84", "tests passing"], ["64", "unit and HTTP tests"], ["20", "browser tests"]])}
+          <p>The rules are plain functions with no network calls, so they're the cheapest part to test and the part most likely to break as rules are added. The tests check each rule's high and medium cases, that clean listings stay clean, and that junk input doesn't crash anything.</p>
+          <p>The browser tests run the real app with the AI call stubbed, so they need no key. They go through every result state, feed XSS payloads into findings and AI notes to prove they show as text, and check there's no sideways scrolling at phone and tablet widths.</p>
+          <p>Next up: swapping the importer for Trade Me's official API, a rule for low positive feedback, and comparing two listings side by side.</p>`
       }
     ]
   },

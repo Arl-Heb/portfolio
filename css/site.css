@@ -2961,6 +2961,17 @@ footer {
   white-space: nowrap;
 }
 
+/* before and after table: two even text columns instead of short labels */
+.cs-table-ba th[scope="row"] {
+  width: 18%;
+}
+
+.cs-table-ba td:nth-child(2),
+.cs-table-ba td:last-child {
+  width: 41%;
+  white-space: normal;
+}
+
 /* long testing log: the rows past the first ten hide until you ask */
 .cs-table-wrap.collapsed tr.more {
   display: none;
@@ -3120,6 +3131,20 @@ footer {
 
   .cs-table td:last-child {
     margin-top: 10px;
+  }
+
+  .cs-table-ba td:nth-child(2) {
+    font-size: 14px;
+  }
+
+  .cs-table-ba td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--grey);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 }
 
