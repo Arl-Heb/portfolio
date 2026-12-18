@@ -310,6 +310,11 @@ document.addEventListener("DOMContentLoaded", function () {
     card.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") orbitPaused = true; });
     card.addEventListener("pointerleave", () => orbitPaused = false);
     card.addEventListener("focus", function () {
+      // pressing a card with a mouse or finger focuses it too, as it's a
+      // link. only keyboard focus should glide it to the front, a press is
+      // the start of a drag, and gliding then threw away the spin and left
+      // the ring stopped until you clicked somewhere else
+      if (dragging) return;
       orbitPaused = true;
       // the nearest way round, so it never spins the long way
       const front = -i * step;

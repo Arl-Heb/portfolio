@@ -84,6 +84,32 @@ test.describe("home orbit", () => {
     expect(new URL(page.url()).hash).toBe("");
   });
 
+  test("pressing a card to drag doesn't glide that card to the front or stop the ring", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const cards = page.locator(".orbit-card");
+    const frontNow = () => cards.evaluateAll(cs => cs.findIndex(c => c.classList.contains("orbit-front")));
+    // press the card to the right of the front one and drag right, which
+    // brings the card on the left round instead
+    const pressed = ((await frontNow()) + 1) % (await cards.count());
+    const box = await cards.nth(pressed).boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height * 0.7;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) { await page.mouse.move(x + i * 12, y); await page.waitForTimeout(16); }
+    await page.mouse.up();
+    await page.waitForTimeout(1500);
+    expect(await frontNow()).not.toBe(pressed);
+    // moving the mouse off the ring, it carries on spinning by itself
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1500);
+    const at = () => cards.first().evaluate(c => c.style.transform);
+    const before = await at();
+    await page.waitForTimeout(600);
+    expect(await at()).not.toBe(before);
+  });
+
   test("hovering a card slows the ring to a stop", async ({ page }) => {
     await page.goto("/");
     await page.locator("#orbit").scrollIntoViewIfNeeded();
