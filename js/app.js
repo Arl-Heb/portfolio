@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const orbitProjects = projects.filter(p => p.sections.length);
 
   orbitRing.innerHTML = orbitProjects.map(p => `
-    <a class="orbit-card" href="#${esc(p.slug)}">
+    <a class="orbit-card" href="#${esc(p.slug)}" draggable="false">
       ${p.cover ? `<img src="img/${esc(p.cover)}"${imgSet(p.cover, "400px")} alt="" draggable="false" loading="lazy" decoding="async">` : `<div class="orbit-noimg">${esc(p.tags[0])}</div>`}
       <span class="orbit-shade" aria-hidden="true"></span>
       <div class="orbit-text">
@@ -292,6 +292,12 @@ document.addEventListener("DOMContentLoaded", function () {
   // the browser cancels the pointer when it decides you're scrolling the page
   // instead, without this the ring thinks you're still holding it
   window.addEventListener("pointercancel", stopDrag);
+
+  // the cards are links, and browsers let you drag a link (to drop it in
+  // another tab). that drag showed its own cursor and ghost image and
+  // cancelled the pointer, so the ring stopped mid spin. draggable="false"
+  // on the cards turns it off, this catches anything else (eg selected text)
+  orbitEl.addEventListener("dragstart", event => event.preventDefault());
 
   // a drag shouldn't count as a click on whichever card you let go over
   orbitRing.addEventListener("click", function (event) {
