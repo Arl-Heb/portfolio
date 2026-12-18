@@ -2008,6 +2008,7 @@ svg[data-vista] {
   position: absolute;
   left: 50%;
   top: 50%;
+  -webkit-user-drag: none; /* Safari's link drag, so dragging a card spins the ring */
   width: clamp(150px, 19vw, 400px); /* grows on big screens */
   overflow: hidden;
   border-radius: 18px;
