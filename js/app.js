@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const orbitProjects = projects.filter(p => p.sections.length);
 
   orbitRing.innerHTML = orbitProjects.map(p => `
-    <a class="orbit-card" href="#${esc(p.slug)}">
+    <a class="orbit-card" href="#${esc(p.slug)}" draggable="false">
       ${p.cover ? `<img src="img/${esc(p.cover)}"${imgSet(p.cover, "400px")} alt="" draggable="false" loading="lazy" decoding="async">` : `<div class="orbit-noimg">${esc(p.tags[0])}</div>`}
       <span class="orbit-shade" aria-hidden="true"></span>
       <div class="orbit-text">
@@ -293,6 +293,12 @@ document.addEventListener("DOMContentLoaded", function () {
   // instead, without this the ring thinks you're still holding it
   window.addEventListener("pointercancel", stopDrag);
 
+  // the cards are links, and browsers let you drag a link (to drop it in
+  // another tab). that drag showed its own cursor and ghost image and
+  // cancelled the pointer, so the ring stopped mid spin. draggable="false"
+  // on the cards turns it off, this catches anything else (eg selected text)
+  orbitEl.addEventListener("dragstart", event => event.preventDefault());
+
   // a drag shouldn't count as a click on whichever card you let go over
   orbitRing.addEventListener("click", function (event) {
     if (dragMoved) event.preventDefault();
@@ -304,6 +310,11 @@ document.addEventListener("DOMContentLoaded", function () {
     card.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") orbitPaused = true; });
     card.addEventListener("pointerleave", () => orbitPaused = false);
     card.addEventListener("focus", function () {
+      // pressing a card with a mouse or finger focuses it too, as it's a
+      // link. only keyboard focus should glide it to the front, a press is
+      // the start of a drag, and gliding then threw away the spin and left
+      // the ring stopped until you clicked somewhere else
+      if (dragging) return;
       orbitPaused = true;
       // the nearest way round, so it never spins the long way
       const front = -i * step;
@@ -650,6 +661,49 @@ document.addEventListener("DOMContentLoaded", function () {
         img.addEventListener("error", done, { once: true });
       }
     });
+  }
+
+  // ~~~ About timeline ~~~
+  // on phones and tablets the teal star moves down the list as you scroll,
+  // to whichever step has passed a line 40% of the way down the screen, and
+  // the dotted line it has come down turns teal. on a computer the top one
+  // stays teal (what I'm doing now), as there the list fits on screen
+  const timeline = document.querySelector(".timeline");
+  const touchScreen = window.matchMedia("(hover: none)");
+  if (timeline) {
+    const steps = [...timeline.children];
+    let queued = false;
+    const lightStep = function () {
+      queued = false;
+      if (!timeline.classList.contains("follow")) return;
+      let lit = 0;
+      // the steps have no size while About is hidden, so it starts at the top
+      if (currentView === "about") {
+        const line = window.innerHeight * 0.4;
+        steps.forEach((step, i) => { if (step.getBoundingClientRect().top + 12 <= line) lit = i; });
+        // the last steps can't reach the line on a short page, so the
+        // bottom of the page lights the last one
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) lit = steps.length - 1;
+      }
+      steps.forEach((step, i) => {
+        step.classList.toggle("lit", i === lit);
+        step.classList.toggle("passed", i < lit);
+      });
+    };
+    const follow = function () {
+      timeline.classList.toggle("follow", touchScreen.matches);
+      if (!touchScreen.matches) steps.forEach(step => step.classList.remove("lit", "passed"));
+      lightStep();
+    };
+    // at most once a frame, however fast the scroll events come in
+    window.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(lightStep);
+    }, { passive: true });
+    window.addEventListener("hashchange", () => requestAnimationFrame(lightStep));
+    touchScreen.addEventListener("change", follow);
+    follow();
   }
 
   // looks at the address and shows the right page
@@ -1078,7 +1132,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // if WebGL isn't available this throws, so the whole starfield is wrapped
     // in a try and the page carries on without it (see the catch at the end)
     try {
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    // antialiasing only smooths hard edges, and the scene is all soft star
+    // dots and glows, so phones go without it. it's one of the most
+    // expensive settings for a phone's graphics chip
+    const phoneScreen = window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches;
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !phoneScreen, alpha: true });
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
@@ -1603,7 +1661,10 @@ document.addEventListener("DOMContentLoaded", function () {
       });
       starGroup.rotation.y += (mouseX * 0.08 - starGroup.rotation.y) * perFrame(0.95);
       starGroup.rotation.x += (mouseY * 0.05 - starGroup.rotation.x) * perFrame(0.95);
-      starGroup.position.y = window.scrollY * 0.01;
+      // on phones the drift eases into place, as the stars pause while you
+      // scroll (see animate) and would otherwise jump when they start again
+      const driftTo = window.scrollY * 0.01;
+      starGroup.position.y = isMobile ? starGroup.position.y + (driftTo - starGroup.position.y) * perFrame(0.85) : driftTo;
       // the project stars scroll up with the page so they stay over
       // Taranaki, instead of sitting still and sliding down onto it
       projectGroup.position.y = window.scrollY * pxToWorld;
@@ -1617,6 +1678,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // if the device keeps missing frames after the intro, draw the stars at
     // a slightly lower resolution. nobody can tell, but it's much smoother
     let slowFrames = 0, lastTime = 0;
+    // on phones the stars hold still while you're scrolling (they're a fixed
+    // background, so nothing looks different), which leaves the phone free
+    // to scroll smoothly, and pick up again as soon as you stop. not on
+    // Projects, where they have to keep up with Taranaki
+    let lastScrolled = -1000;
+    window.addEventListener("scroll", () => { lastScrolled = performance.now(); }, { passive: true });
     function animate(time) {
       frameRequested = false;
       if (!isRunning || contextLost) return;
@@ -1636,7 +1703,8 @@ document.addEventListener("DOMContentLoaded", function () {
       // to keep up with Taranaki as you scroll
       const phoneSkip = isMobile && currentView !== "projects";
       const skip = !settled ? 1 : quietPage ? 3 : phoneSkip ? 2 : 1;
-      if (frameCount % skip === 0) drawFrame(time);
+      const scrollingPhone = isMobile && settled && currentView !== "projects" && time - lastScrolled < 150;
+      if (frameCount % skip === 0 && !scrollingPhone) drawFrame(time);
       if (!reduceMotion) requestLoop();
     }
 

@@ -56,6 +56,60 @@ test.describe("home orbit", () => {
     expect(new URL(page.url()).hash).toBe("");
   });
 
+  test("dragging on a card itself spins the ring, not the browser's link drag", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await page.evaluate(() => {
+      window.__dragEvents = [];
+      for (const type of ["dragstart", "pointercancel"]) window.addEventListener(type, () => window.__dragEvents.push(type), true);
+    });
+    const ringAt = () => page.locator(".orbit-card").first().evaluate(c => c.style.transform);
+    const box = await page.locator(".orbit-card.orbit-front").boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height * 0.75;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    const seen = [];
+    for (let i = 1; i <= 16; i++) {
+      await page.mouse.move(x - i * 15, y);
+      await page.waitForTimeout(30);
+      if (i % 4 === 0) seen.push(await ringAt());
+    }
+    await page.mouse.up();
+    // the browser never took over, so the ring followed the mouse the whole way
+    expect(await page.evaluate(() => window.__dragEvents)).toEqual([]);
+    expect(new Set(seen).size).toBe(seen.length);
+    // and letting go over a card after a drag doesn't open it
+    await page.waitForTimeout(300);
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("pressing a card to drag doesn't glide that card to the front or stop the ring", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const cards = page.locator(".orbit-card");
+    const frontNow = () => cards.evaluateAll(cs => cs.findIndex(c => c.classList.contains("orbit-front")));
+    // press the card to the right of the front one and drag right, which
+    // brings the card on the left round instead
+    const pressed = ((await frontNow()) + 1) % (await cards.count());
+    const box = await cards.nth(pressed).boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height * 0.7;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) { await page.mouse.move(x + i * 12, y); await page.waitForTimeout(16); }
+    await page.mouse.up();
+    await page.waitForTimeout(1500);
+    expect(await frontNow()).not.toBe(pressed);
+    // moving the mouse off the ring, it carries on spinning by itself
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1500);
+    const at = () => cards.first().evaluate(c => c.style.transform);
+    const before = await at();
+    await page.waitForTimeout(600);
+    expect(await at()).not.toBe(before);
+  });
+
   test("hovering a card slows the ring to a stop", async ({ page }) => {
     await page.goto("/");
     await page.locator("#orbit").scrollIntoViewIfNeeded();
