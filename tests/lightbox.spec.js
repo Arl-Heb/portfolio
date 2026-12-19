@@ -44,6 +44,28 @@ test.describe("image viewer", () => {
     expect(await page.evaluate(() => document.getElementById("main-content").inert)).toBe(false);
   });
 
+  test("a double click opens it and leaves it open, a later click closes it", async ({ page }) => {
+    await openRoute(page, "clash-hub");
+    const img = page.locator(IMG).first();
+    await img.scrollIntoViewIfNeeded();
+    await img.dblclick();
+    await expect(page.locator(".lightbox.open")).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.locator(".lightbox.open")).toBeVisible();
+    // the clicks on the backdrop didn't take focus off the close button
+    await expect(page.locator(".lightbox-close")).toBeFocused();
+    await page.mouse.click(10, 300);
+    await expect(page.locator(".lightbox")).toHaveCount(0);
+  });
+
+  test("a page change closes it, even straight after opening", async ({ page }) => {
+    await openRoute(page, "clash-hub");
+    await page.locator(IMG).first().click();
+    await page.evaluate(() => { location.hash = "projects"; });
+    await expect(page.locator(".lightbox")).toHaveCount(0);
+    expect(await page.evaluate(() => document.getElementById("main-content").inert)).toBe(false);
+  });
+
   test("a page change closes it", async ({ page }) => {
     await openRoute(page, "clash-hub");
     await page.locator(IMG).first().click();
