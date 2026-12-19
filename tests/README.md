@@ -11,6 +11,7 @@ npm test                          # every browser test, desktop and phone
 npm run test:a11y                 # just the axe accessibility scans
 npm run lint                      # ESLint and HTML validation
 npm run test:visual               # screenshots of every page vs main (see below)
+npm run test:monkey               # a robot that clicks around at random (see below)
 ```
 
 `npm test` starts its own local server (`tests/serve.mjs`) on port 4173.
@@ -26,9 +27,18 @@ npm run test:visual               # screenshots of every page vs main (see below
 | `responsive.spec.js` | No sideways scrolling or content past the edge at 320, 357, 390, 768, 1024, 1440 and 1920px on every route |
 | `reduced-motion.spec.js` | With reduced motion, nothing animates and nothing is left hidden |
 | `security.spec.js` | No CSP violations or console errors; the policy allows no inline code and only this site for scripts, styles and fonts; no inline scripts, style blocks or event handlers; loading pages sends nothing to other sites; three.js carries an integrity hash and a changed copy is refused; testing log text can't become markup |
+| `testing-log.spec.js` | The testing log starts as a short preview of the strongest tests, opens to every row in full and closes again |
 | `a11y.spec.js` | axe (WCAG 2.2 AA and best practices) on every route at 390 and 1440px |
 
 Passing axe isn't proof of full accessibility. Screen reader and real-device checks are still done by hand.
+
+## Monkey testing
+
+`npm run test:monkey` sets a robot loose on the site like an impatient visitor: random clicks, taps, double clicks, drags (including on the project ring), scrolling, key presses, typing junk into the contact form and sending it, Back and Forward, made up `#links` and paths, window resizes, pinch zoom and switching reduced motion on and off, on desktop and a Pixel 7. After every action it checks nothing has broken: no script or console errors, exactly one page showing and it's the one the address asks for, one `h1`, no `undefined` or `NaN` on screen, the page isn't left unclickable, focus isn't lost or stuck behind the image viewer, nothing in the project ring goes `NaN`, and every tenth step that nothing scrolls sideways, no heading is left invisible, no image is broken and pages zoom back out.
+
+Anything those checks find is looked at again 1.5 seconds later and only counts if it's still wrong, as a check can land in the middle of a page change. Errors count straight away. A robot step that takes over 20 seconds is abandoned, and a page that stops responding for 15 seconds is reported.
+
+Each run is seeded, so a problem can be replayed exactly: `node tests/monkey.mjs --seed 12 --device mobile --runs 1`. Options: `--runs` (default 20 seeds, each on desktop and phone), `--steps` (150 per run), `--workers` (2). Formspree is mocked with a mix of sent, refused, down and slow replies, and links to other sites are stopped, so nothing leaves the machine. Results and a screenshot of each first problem land in `tests/.monkey/`. It's not part of `npm test` as it takes about half an hour.
 
 ## Visual regression
 
