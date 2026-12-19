@@ -94,13 +94,14 @@ function decision(title, why, tradeoff) {
 
 // a testing table. each row: [what I tested, where, what happened, result]
 // result is "pass", "fixed" or "improved" and gets a little coloured star pill.
-// with preview set, only that many rows show and a button reveals the rest
+// with preview set, only that many rows show, each trimmed to a few lines,
+// and a button reveals the rest in full
 function testTable(rows, preview) {
   const labels = { pass: "Pass", fixed: "Fixed", improved: "Improved" };
   const body = rows.map(([test, where, outcome, result], i) => `<tr${preview && i >= preview ? ' class="more"' : ""}>
       <th scope="row">${esc(test)}</th>
       <td data-label="Where">${esc(where)}</td>
-      <td data-label="What happened">${esc(outcome)}</td>
+      <td data-label="What happened"><span class="test-what">${esc(outcome)}</span></td>
       <td data-label="Result"><span class="badge test-${esc(result)}">${esc(labels[result] || result)}</span></td>
     </tr>`).join("");
   const more = preview && rows.length > preview
@@ -144,6 +145,8 @@ function baTable(rows) {
 // repo, so adding a row there adds it here. it's a plain markdown table:
 // | Date | Test | Where | What happened | Result | ★ |
 const TEST_LOG_URL = "https://github.com/Arl-Heb/portfolio/blob/main/testing.md";
+// how many tests show before "Show all". the whole log was a few screens long
+const TEST_PREVIEW = 5;
 
 function loadTestLog(box) {
   fetch(box.dataset.src)
@@ -161,12 +164,12 @@ function loadTestLog(box) {
       const rows = table
         .map(line => line.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim()))
         .filter(cells => cells.length >= 5 && cells[1] !== "Test" && !/^:?-+:?$/.test(cells[0]));
-      // starred rows are the strongest tests, they go first and are the ones
-      // that show before "Show all". the rest stay in date order after them
+      // starred rows are the strongest tests, so they go first and the top few
+      // show before "Show all". the rest stay in date order after them
       const starred = rows.filter(cells => (cells[5] || "").includes("★"));
       const others = rows.filter(cells => !(cells[5] || "").includes("★"));
       const ordered = starred.concat(others).map(cells => [cells[1], cells[2], cells[3], cells[4].toLowerCase()]);
-      box.innerHTML = testTable(ordered, starred.length || 10);
+      box.innerHTML = testTable(ordered, TEST_PREVIEW);
       const button = box.querySelector(".test-more");
       if (button) button.addEventListener("click", function () {
         const wrap = box.querySelector(".cs-table-wrap");
