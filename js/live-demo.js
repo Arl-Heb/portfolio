@@ -1,8 +1,9 @@
 // ~~~ live demos (case studies) ~~~
 // the real app, running inside the page in a phone or browser frame. nothing
 // is loaded from the other site until "Try it here" is pressed, so a visitor
-// who never presses it pays nothing for it. app.js calls liveDemo(box) when a
-// case study opens. if this file fails to load, the box keeps its link out
+// who never presses it pays nothing for it. app.js fetches this file and
+// css/live-demo.css when a live demo is near the screen, then calls
+// liveDemo(box). if they fail to load, the box keeps its link out
 (function () {
   const running = new Set();
 
@@ -42,6 +43,7 @@
   window.liveDemo = function (box) {
     if (box.liveReady) return;
     box.liveReady = true;
+    box.classList.add("live-mounted");
     box.querySelector(".live-start").addEventListener("click", () => start(box));
     box.querySelector(".live-restart").addEventListener("click", function () {
       stop(box);

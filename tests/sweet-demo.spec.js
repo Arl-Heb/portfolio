@@ -1,5 +1,6 @@
 // the playable demo on the Sweet Ranker case study
 const { test, expect } = require("./fixtures");
+const AxeBuilder = require("@axe-core/playwright").default;
 const { openRoute, watchPage } = require("./helpers");
 
 const round = page => page.locator(".sd-round");
@@ -90,6 +91,31 @@ test("a swipe picks one side once, and a small nudge picks nothing", async ({ pa
   await expect(page.locator(".sd-list li").first()).toHaveText(both[1]);
   await page.waitForTimeout(500);
   await expect(round(page)).toHaveText("Round 2 of 12");
+});
+
+test("no accessibility problems while playing or at the end", async ({ page }) => {
+  await open(page);
+  const scan = async () => (await new AxeBuilder({ page }).include(".sweet-demo").analyze()).violations.map(v => v.id);
+  expect(await scan()).toEqual([]);
+  for (let i = 1; i <= 12; i++) {
+    await expect(round(page)).toHaveText(`Round ${i} of 12`);
+    await page.locator(".sd-card").first().click();
+  }
+  await expect(page.locator(".sd-done")).toBeVisible();
+  expect(await scan()).toEqual([]);
+});
+
+test("demos download only when you get near them, and never on other pages", async ({ page }) => {
+  const demoFiles = [];
+  page.on("request", r => { if (/-demo\.(js|css)|\/sd-/.test(r.url())) demoFiles.push(r.url()); });
+  for (const route of ["home", "projects", "clash-hub", "sweet-ranker", "alley-apparel"]) {
+    await openRoute(page, route);
+    await page.waitForTimeout(500);
+  }
+  expect(demoFiles).toEqual([]);
+  await open(page);
+  expect(demoFiles.some(f => f.includes("sweet-demo.js?v="))).toBe(true);
+  expect(demoFiles.some(f => f.includes("canopy-demo"))).toBe(false);
 });
 
 test("without its script the demo leaves a link to the full game", async ({ page }) => {

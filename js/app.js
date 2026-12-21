@@ -425,30 +425,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // button or Esc closes it. works from the keyboard too: tab to an image,
   // Enter or Space opens it, focus stays inside until it closes, then goes
   // back to the image you opened
-  // a script only one page needs is fetched when that page first opens, so
-  // every other page doesn't pay for it. it carries the same ?v= as this file
-  // so a new version isn't served from an old cache
-  const ownTag = document.querySelector('script[src*="js/app.js"]');
-  const assetVersion = ((ownTag && ownTag.src.match(/\?v=\d+/)) || [""])[0];
-  const lazyScripts = {};
-  function lazyScript(file) {
-    if (!lazyScripts[file]) {
-      lazyScripts[file] = new Promise(function (done, failed) {
-        const tag = document.createElement("script");
-        tag.src = file + assetVersion;
-        tag.onload = done;
-        tag.onerror = function () {
-          // so opening the page again has another go
-          delete lazyScripts[file];
-          tag.remove();
-          failed();
-        };
-        document.head.appendChild(tag);
-      });
-    }
-    return lazyScripts[file];
-  }
-
   // a before and after picture: the slider under it, or a drag across the
   // picture itself, moves the line between the two versions
   function setUpCompare(box) {
@@ -569,6 +545,40 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // a demo has its own css and js, eg css/sweet-demo.css and js/sweet-demo.js.
+  // they download once you scroll within about a screen of the demo, so no
+  // other page pays for them. if they fail, what was in the box stays
+  const demoFiles = {};
+  // the ?v= on this file, so theirs match it
+  const version = new URL(document.querySelector('script[src*="js/app.js"]').src).search;
+  function demoFile(tag, attributes) {
+    return new Promise(function (resolve, reject) {
+      const el = Object.assign(document.createElement(tag), attributes);
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    });
+  }
+  function loadDemo(box, name, mount) {
+    const near = new IntersectionObserver(function (entries) {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      near.disconnect();
+      demoFiles[name] = demoFiles[name] || Promise.all([
+        demoFile("link", { rel: "stylesheet", href: `css/${name}.css${version}` }),
+        demoFile("script", { src: `js/${name}.js${version}` })
+      ]);
+      demoFiles[name].then(function () {
+        if (!box.isConnected) return; // moved on to another page while it loaded
+        mount();
+        box.classList.add("demo-ready");
+      }).catch(function () {
+        delete demoFiles[name]; // try again next time the page opens
+        box.classList.add("demo-ready"); // stop holding the space
+      });
+    }, { rootMargin: "800px 0px" });
+    near.observe(box);
+  }
+
   function renderCase(project) {
     const factsHTML = project.facts.map(([label, value]) =>
       `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
@@ -643,30 +653,17 @@ document.addEventListener("DOMContentLoaded", function () {
       img.setAttribute("aria-label", "View full size: " + (img.alt || "image"));
     });
 
-    // the clickable Canopy demo (js/canopy-demo.js) sets itself up here. like
-    // the other demos, its script is only fetched on the page that uses it
-    caseView.querySelectorAll(".canopy-demo").forEach(function (box) {
-      lazyScript("js/canopy-demo.js").then(() => { if (box.isConnected) window.CanopyDemo.mount(box); }).catch(() => {});
-    });
-
     // before and after pictures you wipe between
     caseView.querySelectorAll(".cs-compare").forEach(setUpCompare);
-
-    // the Trade Me rules demo. its script is only fetched on this page
-    caseView.querySelectorAll(".tm-demo").forEach(function (box) {
-      lazyScript("js/tm-demo.js").then(() => { if (box.isConnected) window.tmDemo(box); }).catch(() => {});
-    });
-
-    // live demos (js/live-demo.js) wait for their button to be pressed
-    if (window.liveDemo) caseView.querySelectorAll(".live-demo").forEach(window.liveDemo);
 
     // testing logs fill themselves in from testing.md
     caseView.querySelectorAll(".test-log").forEach(loadTestLog);
 
-    // the playable Sweet Ranker demo. without its file, the link inside stays
-    caseView.querySelectorAll(".sweet-demo").forEach(function (box) {
-      lazyScript("js/sweet-demo.js").then(() => { if (box.isConnected) window.sweetDemo(box); }).catch(() => {});
-    });
+    // the demos only download when you get near them
+    caseView.querySelectorAll(".sweet-demo").forEach(box => loadDemo(box, "sweet-demo", () => window.sweetDemo(box)));
+    caseView.querySelectorAll(".canopy-demo").forEach(box => loadDemo(box, "canopy-demo", () => window.CanopyDemo.mount(box)));
+    caseView.querySelectorAll(".tm-demo").forEach(box => loadDemo(box, "tm-demo", () => window.tmDemo(box)));
+    caseView.querySelectorAll(".live-demo").forEach(box => loadDemo(box, "live-demo", () => window.liveDemo(box)));
 
     // clips play on their own (muted has to be set in code for browsers to
     // allow that), unless motion is turned down, then they wait with controls

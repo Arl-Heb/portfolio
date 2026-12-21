@@ -3,8 +3,8 @@
 // the rules below are rules/patterns.js from the project, copied as they are,
 // so the demo gives the same findings as the real app. the AI second opinion
 // isn't here: it needs a paid API key, which has to stay on a server.
-// app.js loads this file only when the Trade Me case study opens, then calls
-// tmDemo(box). if it fails to load, the box keeps its note
+// app.js fetches this file and css/tm-demo.css when the demo is near the
+// screen, then calls tmDemo(box). if they fail to load, the box keeps its note
 (function () {
   // ~~~ rules/patterns.js, from the project ~~~
 
