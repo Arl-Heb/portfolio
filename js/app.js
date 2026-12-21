@@ -1096,6 +1096,13 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     const data = new FormData(contactForm);
+    // maxlength only stops typing and pasting, so the limits are checked
+    // here too in case a script filled the form in
+    const tooLong = [...contactForm.querySelectorAll("[maxlength]")].find(field => field.value.length > field.maxLength);
+    if (tooLong) {
+      formNote.textContent = "That's a bit long to send. Please shorten your " + tooLong.name + " and try again.";
+      return;
+    }
     // the hidden box only gets filled in by spam bots
     if (data.get("_gotcha")) return;
     if (!FORM_ENDPOINT) return openMailApp(data);
