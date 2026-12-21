@@ -8,6 +8,7 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
+| 22 Dec 2026 | Sweet Ranker gets five sets of lollies | Sweet Ranker case study, desktop and phone | The game split its lollies into dairy and bagged sets and gained a layout check at six screen sizes, so the text, numbers and screenshots were updated. The set sizes were counted from the game's own code, and its layout check was run here before writing about it. | improved | |
 | 22 Dec 2026 | Live demos on case studies | Clash Hub, FixIt, Op Shop Guide, Diego | Each page now has the real app in a phone or browser frame. Nothing is fetched from the app until "Try it here" is pressed, leaving the page turns it off, and it works from the keyboard. The security policy only allows framing these four apps. Tested with a stand-in page so tests never leave the machine. | pass | ★ |
 | 22 Dec 2026 | Trade Me rules demo | Trade Me Listing Checker | The checker's own rules file now runs in the page on a listing you type. Checked against the results in the project's unit tests, that an empty form is refused, and that listing text with HTML in it is shown as text and never run. | pass |  |
 | 22 Dec 2026 | Before and after wipe | Online car insurance, Sweet Ranker | Side by side pictures became one picture with a line to drag between the two versions. Works by mouse, touch and keyboard, and up and down swipes still scroll the page. | pass |  |
