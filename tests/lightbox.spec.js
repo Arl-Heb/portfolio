@@ -2,7 +2,8 @@
 const { test, expect } = require("./fixtures");
 const { openRoute } = require("./helpers");
 
-const IMG = "#caseView .cs-fig:not(.phone) img";
+// the pictures that open full size: not the ones inside a live demo or a wipe
+const IMG = "#caseView .cs-fig:not(.phone):not(.live-demo):not(.cs-compare) img";
 
 test.describe("image viewer", () => {
   test("opens on click, closes with its button, focus goes back", async ({ page }) => {

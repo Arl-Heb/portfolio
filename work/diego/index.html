@@ -9,17 +9,18 @@
   <base href="/">
   <!-- security: the browser only loads scripts, styles, fonts and images from
        this site, sends data only to Formspree (contact form) and GoatCounter
-       (visitor stats), and runs no inline code. a policy in a meta tag can't
+       (visitor stats), runs no inline code, and can only frame my own four live
+       demos (js/live-demo.js), which load when their button is pressed. a policy in a meta tag can't
        stop other sites framing this one or report violations; those need HTTP
        headers, which GitHub Pages doesn't allow -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://formspree.io https://*.goatcounter.com; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; frame-src https://alex-arleia-assignment.vercel.app https://fix-it-group-project.vercel.app https://mission-2-op-shop-website.vercel.app https://diego-the-owl.vercel.app; connect-src 'self' https://formspree.io https://*.goatcounter.com; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <!-- links out only tell other sites which domain you came from, not the page -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Diego the owl · Arleia Hebberd</title>
   <!-- tells the CSS scripts are running. the hero only hides itself (to fade
        in after the stars) when this is set, so with no JS it just shows -->
-  <script src="js/boot.js?v=42"></script>
+  <script src="js/boot.js?v=43"></script>
   <meta name="description" content="A 3D owl built entirely from basic Three.js shapes. A case study by Arleia Hebberd.">
   <meta name="theme-color" content="#151412">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -78,8 +79,8 @@
        (see fontsReady) so nothing jumps -->
   <link rel="preload" href="fonts/sora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=42">
-  <link rel="stylesheet" href="css/site.css?v=42">
+  <link rel="stylesheet" href="css/fonts.css?v=43">
+  <link rel="stylesheet" href="css/site.css?v=43">
 </head>
 <body>
   <!-- below is hidden until someone presses Tab, lets keyboard users skip the navbar -->
@@ -444,12 +445,12 @@
        in this order once it's ready -->
   <script defer src="vendor/three-r128.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"></script>
   <!-- safety net, kept separate so it still runs if the main script breaks -->
-  <script defer src="js/safety-net.js?v=42"></script>
-  <script defer src="js/charts.js?v=42"></script>
+  <script defer src="js/safety-net.js?v=43"></script>
+  <script defer src="js/charts.js?v=43"></script>
   <!-- all the project content lives in its own file -->
-  <script defer src="js/projects.js?v=42"></script>
-  <script defer src="js/ink.js?v=42"></script>
-  <script defer src="js/send-flight.js?v=42"></script>
-  <script defer src="js/app.js?v=42"></script>
+  <script defer src="js/projects.js?v=43"></script>
+  <script defer src="js/ink.js?v=43"></script>
+  <script defer src="js/send-flight.js?v=43"></script>
+  <script defer src="js/app.js?v=43"></script>
 </body>
 </html>
