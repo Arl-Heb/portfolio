@@ -36,9 +36,9 @@ const esc = value => value instanceof Html ? value.markup : String(value ?? "")
 // images over 1000px wide also have an 800px copy in img/sm for phones.
 // the number is the full size image's width, so the browser can pick
 const BIG_IMAGES = {
-  "ci-cover.webp": 1067, "ci-flow.webp": 3200, "ci-help-ba.webp": 2400,
+  "ci-cover.webp": 1067, "ci-flow.webp": 3200, 
   "ci-kit-garage.webp": 2400, "ci-kit-standard.webp": 2400,
-  "ci-listing-ba.webp": 2400, "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616,
+  "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616,
   "cr-mindmap.webp": 1547, "cr-screens.webp": 2400, "cr-styleguide.webp": 1104,
   "cr-survey.webp": 1703, "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245,
   "aa-cover.webp": 2400, "cn-audit.webp": 1300, "cn-delivery.webp": 1490, "cn-desktop.webp": 2400,
@@ -212,6 +212,47 @@ function clip(src, caption, poster) {
   return `<figure class="cs-fig wide cs-clip">
     <video src="img/${esc(src)}"${poster ? ` poster="img/${esc(poster)}"` : ""} autoplay muted loop playsinline preload="metadata"></video>
     <figcaption>${esc(caption)}</figcaption>
+  </figure>`;
+}
+
+// two versions of the same screen on top of each other, with a line you drag
+// to wipe between them. both pictures must be the same size (w by h)
+function compare(before, after, beforeName, afterName, caption, w, h) {
+  return `<figure class="cs-fig wide cs-compare">
+    <div class="compare-frame">
+      <img src="img/${esc(after)}"${imgSet(after)} alt="${esc(afterName)}: ${esc(caption)}" width="${w}" height="${h}" loading="lazy" decoding="async">
+      <img class="compare-before" src="img/${esc(before)}"${imgSet(before)} alt="${esc(beforeName)}: ${esc(caption)}" width="${w}" height="${h}" loading="lazy" decoding="async">
+      <span class="compare-line" aria-hidden="true"></span>
+      <span class="compare-tag" aria-hidden="true">${esc(beforeName)}</span>
+      <span class="compare-tag compare-tag-after" aria-hidden="true">${esc(afterName)}</span>
+    </div>
+    <input type="range" class="compare-range" min="0" max="100" value="50" aria-label="How much of the ${esc(beforeName)} version to show, ${esc(caption)}">
+    <figcaption>${esc(caption)}</figcaption>
+  </figure>`;
+}
+
+// the real app running inside the page, in a phone or browser frame. nothing
+// loads from the other site until the button is pressed (js/live-demo.js).
+// shape is "phone" or "browser", tips are a few things worth trying
+function live(url, name, shape, cover, tips, allow) {
+  const dots = shape === "browser" ? `<span class="frame-dots"><i></i><i></i><i></i></span>` : "";
+  return `<figure class="cs-fig live-demo live-${shape}" data-live="${esc(url)}" data-name="${esc(name)}"${allow ? ` data-allow="${esc(allow)}"` : ""}>
+    <div class="frame-${shape}">${dots}
+      <div class="live-screen">
+        <img class="live-cover" src="img/sm/${esc(cover)}" alt="" loading="lazy" decoding="async">
+        <div class="live-intro">
+          <b>${esc(name)}</b>
+          <ul>${tips.map(tip => `<li>${esc(tip)}</li>`).join("")}</ul>
+          <button type="button" class="btn btn-main live-start">Try it here</button>
+        </div>
+        <p class="live-wait" aria-hidden="true">Loading the live app…</p>
+      </div>
+    </div>
+    <div class="live-bar" hidden>
+      <button type="button" class="live-restart">Start again</button>
+      <button type="button" class="live-close">Close the demo</button>
+    </div>
+    <figcaption>The real ${esc(name)}, running from where it's hosted. Nothing loads until you press the button. <a href="${esc(url)}">Open it in its own tab</a></figcaption>
   </figure>`;
 }
 
@@ -573,6 +614,12 @@ window.PROJECTS = [
           <p class="cs-callout">How might we give players the stats they check most, in seconds, on the phone already in their hand?</p>`
       },
       {
+        title: "Try it",
+        html: `
+          <p>This is the app itself, running in a phone with live game data. The data comes through the serverless proxy described under The API wall.</p>
+          ${live("https://alex-arleia-assignment.vercel.app/", "Clash Hub", "phone", "cr-screens.webp", ["Search for a player or a clan by tag", "Open a player's recent matches", "On a phone, pull down to refresh"])}`
+      },
+      {
         title: "Defining the purpose",
         html: `
           <p>Before sketching anything I pinned down what the app is actually <em>for</em>. Three purposes, each tied to a real endpoint in the Clash Royale API so the design would stay buildable:</p>
@@ -711,6 +758,12 @@ window.PROJECTS = [
             <li><b>Templated or thin descriptions.</b></li>
             <li><b>Seller feedback that doesn't fit the price:</b> a new account with few reviews selling a high-value item.</li>
           </ul>`
+      },
+      {
+        title: "Try the rules",
+        html: `
+          <p>These are the checker's real rules, the same file the app runs, working in your browser. Type a listing or fill in an example. The AI second opinion isn't part of this, because its API key has to stay on a server.</p>
+          <div class="tm-demo"><p>The demo didn't load. The table in the next section shows what the rules return.</p></div>`
       },
       {
         title: "What the rules catch",
@@ -939,8 +992,9 @@ window.PROJECTS = [
       {
         title: "The redesign",
         html: `
-          ${fig("ci-listing-ba.webp", "Car listing, lo-fi before and hi-fi after: insurance sits right in the price panel", "wide")}
-          ${fig("ci-help-ba.webp", "What you need to know, before and after: Learn more on every cover card, and Diego in place of the plain AI button", "wide")}
+          <p>Drag across each screen to wipe between the lo-fi wireframe and the hi-fi design.</p>
+          ${compare("ci-listing-lofi.webp", "ci-listing-hifi.webp", "Lo-fi", "Hi-fi", "Car listing: insurance sits right in the price panel", 1067, 759)}
+          ${compare("ci-help-lofi.webp", "ci-help-hifi.webp", "Lo-fi", "Hi-fi", "What you need to know: Learn more on every cover card, and Diego in place of the plain AI button", 1067, 1038)}
           <p>The helper became Diego, the owl from my Three.js project, so it has a face people notice. The in-page Ask Diego button greys out while the chat is open, so it never shows twice.</p>`
       },
       {
@@ -982,6 +1036,12 @@ window.PROJECTS = [
           <p class="cs-callout">What if finding an op shop near you, that's open today, took one tap instead of a Reddit thread and ten map searches?</p>
           ${stats([["60", "op shops researched and mapped"], ["9", "categories to filter by"], ["1 tap", "from a shop to directions"]])}
           ${fig("opshop.webp", "The guide's home page", "browser")}`
+      },
+      {
+        title: "Try it",
+        html: `
+          <p>The live site, map and all. Everything it shows comes from the shop data I researched, described further down.</p>
+          ${live("https://mission-2-op-shop-website.vercel.app/", "Christchurch Op Shop Guide", "browser", "opshop.webp", ["Search by shop name or suburb", "Filter by category or by day", "Tap a pin on the map for that shop's details"])}`
       },
       {
         title: "Why it matters",
@@ -1085,6 +1145,12 @@ window.PROJECTS = [
           <p>When people spot a pothole, a broken streetlight or dumped rubbish, reporting it to the council should be quick. In practice, reports often arrive without the one thing the crew needs most: exactly where the problem is.</p>
           <p>The council also told us the same problem can be reported 20 times, and they can't update everyone who reported it.</p>
           <p class="cs-callout">How might we make reporting an issue take about two minutes on a phone, and make the location impossible to get wrong?</p>`
+      },
+      {
+        title: "Try it",
+        html: `
+          <p>This is the team's finished build, not a recording. The flow I designed and built runs from opening the app to pinning the exact spot on a map.</p>
+          ${live("https://fix-it-group-project.vercel.app/", "FixIt", "phone", "fixit-welcome-desk.webp", ["Go from the splash screen to the welcome page", "Pick an issue to report", "Pin the spot on the map. It asks for your location first, and you can say no"], "geolocation")}`
       },
       {
         title: "Three designs into one",
@@ -1325,6 +1391,7 @@ window.PROJECTS = [
         title: "How he's made",
         html: `
           ${clip("diego-clip.mp4", "Diego turning on his branch, recorded from the live build", "diego-clip-poster.webp")}
+          ${live("https://diego-the-owl.vercel.app/", "Diego the owl", "browser", "diego.webp", ["Drag to turn him around", "Scroll or pinch to zoom", "Wait a moment and watch him blink"])}
           <p>Everything you see is plain shapes. Two stretched spheres for the body and head. Layered discs for the round owl face. Stacked spheres for eyes, with a tiny bright dot to make them glossy. Lots of small flattened balls wrapped around the body like scales on a pinecone for feathers.</p>
           <p>The trees further away get a lighter, hazier colour so they read as distant. Soft clouds drift, specks float in the air, and Diego gently bobs like he's breathing and blinks every so often, so he feels alive even when nobody's touching the screen.</p>`
       }
@@ -1397,7 +1464,7 @@ window.PROJECTS = [
         title: "Before and after",
         html: `
           <p>The first version worked, but it was a phone layout stretched across a big screen. A wrong tap couldn't be undone, and a refresh lost your game.</p>
-          ${pair("sr-before.webp", "Before: small cards in a big empty panel", "sr-game.webp", "After: bigger cards, a live top 8 and your last picks", "browser")}
+          ${compare("sr-before.webp", "sr-game.webp", "Before", "After", "Small cards in a big empty panel became bigger cards, a live top 8 and your last picks. Drag across to compare", 2000, 1250)}
           ${baTable([
             ["Lollies", "34", "82, all with real photos"],
             ["Choosing a game", "Everything, at one fixed length", "Five sets of lollies and three lengths, from about a minute"],

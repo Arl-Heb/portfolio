@@ -27,6 +27,9 @@ npm run test:monkey               # a robot that clicks around at random (see be
 | `responsive.spec.js` | No sideways scrolling or content past the edge at 320, 357, 390, 768, 1024, 1440 and 1920px on every route |
 | `reduced-motion.spec.js` | With reduced motion, nothing animates and nothing is left hidden |
 | `security.spec.js` | No CSP violations or console errors; the policy allows no inline code and only this site for scripts, styles and fonts; no inline scripts, style blocks or event handlers; loading pages sends nothing to other sites; three.js carries an integrity hash and a changed copy is refused; testing log text can't become markup |
+| `live-demo.spec.js` | The live demos on case studies: nothing loads until the button is pressed, the right app opens in its frame, start again, close, keyboard, leaving the page turns it off, and the security policy lists exactly the apps that are framed |
+| `tm-demo.spec.js` | The Trade Me rules demo: same findings as the real checker, empty and bad input, listing text never run as HTML, and its script only fetched on that page |
+| `compare.spec.js` | Before and after pictures you wipe between: same size pictures, slider and keyboard, drag, touch |
 | `checklist.spec.js` | The standing checklist in `CHECKLIST.md`: no secrets, form length limits, no leftover files, exact versions, the Christchurch clock across daylight saving, no missing files or placeholder text |
 | `testing-log.spec.js` | The testing log starts as a short preview of the strongest tests, opens to every row in full and closes again |
 | `a11y.spec.js` | axe (WCAG 2.2 AA and best practices) on every route at 390 and 1440px |
