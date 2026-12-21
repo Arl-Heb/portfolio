@@ -354,6 +354,12 @@ window.PROJECTS = [
           <p class="cs-callout">So I built a custom store and ERP on a database the label owns, running on free plans with no monthly cost.</p>`
       },
       {
+        title: "Try Canopy",
+        html: `
+          <p>Here's a working copy of Canopy's main jobs to click around, on made-up stock. The phone is Canopy and the panel beside it is the store. Buy a pair in the store and it lands in Canopy to pack. Change a count in Canopy and the store updates. Count in a delivery, or turn the reorder suggestions into a supplier order.</p>
+          <div class="canopy-demo"><noscript><p>The demo needs JavaScript. The screens below show the same jobs.</p></noscript></div>`
+      },
+      {
         title: "Canopy: an ERP sized for a small label",
         html: `
           <p>An ERP (enterprise resource planning system) keeps a business's stock, purchasing, sales and records in one place, so every part of the business works from the same numbers. Big ERPs are built for warehouses and finance teams. Canopy covers the same core modules for a label that ships from home, on one shared database with the storefront.</p>
