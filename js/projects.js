@@ -322,18 +322,18 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "alley-apparel",
-    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built the whole system end to end: a custom storefront and Canopy, a mobile-first ERP that runs inventory, purchasing and deliveries, orders, the product catalogue and reporting from one database. It replaces a platform like Shopify and its paid apps, with the business rules enforced in PostgreSQL, where nothing can skip them.", result: "A working store and ERP in private preview, with live stock across every sales channel, no platform subscription and no monthly running cost. 224 database tests, 201 unit tests and 39 browser tests run on every change, against a 48-point security checklist.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
+    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built the whole system end to end: a custom storefront and Canopy, a mobile-first ERP that runs inventory, purchasing, sales on every channel, packing, discounts, customers, profit and reporting from one database. It replaces a platform like Shopify and its paid apps, with the business rules enforced in PostgreSQL, where nothing can skip them.", result: "A working store and ERP in private preview, with live stock across every sales channel, no platform subscription and no monthly running cost. 348 database tests, 251 unit tests and 41 browser tests run on every change, against a 48-point security checklist.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
     featured: true,
-    short: "A custom online store and Canopy, a mobile-first ERP for a small clothing label: inventory, purchasing, orders and reporting in one system.",
+    short: "A custom online store and Canopy, a mobile-first ERP for a small clothing label: inventory, purchasing, sales, packing and profit in one system.",
     types: ["dev", "design"],
     title: "Alley Apparel and the Canopy ERP",
     info: "Online store and ERP · Next.js, PostgreSQL",
-    summary: "Alley Apparel is a small independent label selling handmade harem pants across its own site, Trade Me and Designer Wardrobe. Instead of renting a store from a platform, I designed and built the whole system: the storefront customers see, and Canopy, a mobile-first ERP that runs inventory, purchasing, orders, the catalogue and reporting from one PostgreSQL database. This is how it fits together, with most of the engineering in the parts nobody sees.",
+    summary: "Alley Apparel is a small independent label selling handmade harem pants across its own site, Trade Me and Designer Wardrobe. Instead of renting a store from a platform, I designed and built the whole system: the storefront customers see, and Canopy, a mobile-first ERP that runs inventory, purchasing, sales on every channel, packing, discounts, customers and profit from one PostgreSQL database. This is how it fits together, with most of the engineering in the parts nobody sees.",
     tags: ["ERP", "Next.js", "PostgreSQL", "Security", "Testing", "Figma"],
     cover: "aa-cover.webp",
     facts: [
       ["My role", "Solo: design and build"],
-      ["Scope", "Storefront, plus an ERP for inventory, purchasing, orders, catalogue and reporting"],
+      ["Scope", "Storefront, plus an ERP for inventory, purchasing, sales, fulfilment, customers and finance"],
       ["Stack", "Next.js, TypeScript, Supabase (PostgreSQL, Auth, Storage), GitHub Actions, Netlify"],
       ["Design", "Figma, 14 rounds on Canopy's look"],
       ["Status", "Private preview. Card payments aren't switched on yet"]
@@ -406,11 +406,14 @@ window.PROJECTS = [
         html: `
           <p>An ERP (enterprise resource planning system) keeps a business's stock, purchasing, sales and records in one place, so every part of the business works from the same numbers. Big ERPs are built for warehouses and finance teams. Canopy covers the same core modules for a label that ships from home, on one shared database with the storefront.</p>
           <ul>
-            <li><b>Inventory:</b> stock per size with a full audit trail, running-low levels and stocktakes.</li>
-            <li><b>Purchasing:</b> expected deliveries from the makers, counted in against what was ordered, with differences flagged and a 7-day undo.</li>
-            <li><b>Sales and orders:</b> website orders and sales on Trade Me, Designer Wardrobe or in person, all taking from the same stock.</li>
-            <li><b>Catalogue:</b> styles, sizes, SKUs, photos and prices, with every price change recorded.</li>
-            <li><b>Reporting:</b> a dashboard built from stock history, and spreadsheet exports of counts, movements and prices.</li>
+            <li><b>Inventory:</b> stock per size with a full audit trail, running-low levels, and a stocktake mode on the phone that only saves the differences and refuses to save if stock moved mid-count.</li>
+            <li><b>Planning:</b> reorder suggestions worked out from eight weeks of sales speed, delivery time and how many days of stock to keep, ticked straight into a supplier order.</li>
+            <li><b>Purchasing:</b> supplier orders tracked from ordered to in transit to arrived, with landed cost (exchange rate, freight and duty), deliveries counted in against what was ordered, and short sizes chased, resent, credited or written off.</li>
+            <li><b>Sales and fulfilment:</b> website orders and sales on Trade Me, Designer Wardrobe or in person, all taking from the same stock; returns and exchanges; and a To pack today screen sorted by the 1 pm post cut-off, with every label printed at once.</li>
+            <li><b>Pricing and promotions:</b> discount codes (percent, dollars or free postage, with minimum spend, dates and use limits) and bundles such as any three pairs for a set price, all worked out in the database.</li>
+            <li><b>Customers:</b> buyers from every channel in one list, with repeat and lapsed buyers, notes, and a button to remove someone's details on request.</li>
+            <li><b>Finance:</b> profit and loss, expenses, profit per style after landed cost, fees and discounts, slow sellers, and exports ready for Xero.</li>
+            <li><b>Catalogue and reporting:</b> styles, sizes, SKUs, photos and prices with every price change recorded, a dashboard built from stock history, and a summary email every Monday at 8 AM with last week's sales, profit, best sellers and what to reorder.</li>
           </ul>
           <p>On a phone it's five tabs (Today, Stock, Orders, Products and More); on desktop, a sidebar. Each workflow was designed with its loading, success, error, empty and validation states, and protection against a double tap saving twice.</p>
           <ol class="cs-steps">
@@ -420,13 +423,14 @@ window.PROJECTS = [
             <li><b>Orders.</b> To pack, posted and needs a look. Each order moves forward only: packed, posted with an NZ Post tracking number, then delivered, with who and when recorded.</li>
             <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one as a draft. Photos are shrunk on the phone before they upload.</li>
             <li><b>Reports and alerts.</b> Stock counts, stock history and price history as spreadsheets, and a running-low level for each size.</li>
+            <li><b>Scheduled jobs.</b> An hourly job brings new Trade Me sales into an inbox to record or ignore, and a weekly job sends the Monday summary. Both run from GitHub Actions and only answer requests signed with a secret.</li>
           </ol>
           ${fig("cn-stock.webp", "Stock on a phone: every style by size, one style's counts and history, the adjust sheet showing now and after, and the saved note with Undo", "wide")}
           ${fig("cn-delivery.webp", "Recording a delivery: every style on one screen counted against what was expected, the differences called out before saving, then a summary", "wide")}
           ${fig("cn-desktop.webp", "On desktop: Stock with a side panel for the selected style, and Today", "wide")}
           ${fig("cn-states.webp", "States designed for every action: loading, empty, saving, done with undo, could not save, field errors, already recorded and offline", "wide")}
           ${decision("Errors that say what's true now", "If stock changed while the sheet was open, say because a website order came in, Canopy says what happened, shows the new count and offers to save with it. Nothing typed is lost.", "More states to design and build than a plain error message.")}
-          ${decision("Selling elsewhere in one tap", "Trade Me and Designer Wardrobe sales are recorded as Sold elsewhere with the channel, so the pair comes off the website straight away and the history shows where it went. Trade Me's API is limited to approved trading accounts and Designer Wardrobe has no API, so a quick manual step was the reliable option.", "It relies on someone recording the sale. Automatic Trade Me sync could come later.")}
+          ${decision("Selling elsewhere in one tap", "Trade Me and Designer Wardrobe sales are recorded as Sold elsewhere with the channel, so the pair comes off the website straight away and the history shows where it went. Designer Wardrobe has no API, so a quick manual step is the reliable option there. Trade Me sales are also pulled in hourly once its API access is approved, into an inbox where each one is recorded or ignored, never added blindly.", "Designer Wardrobe sales still rely on someone recording them.")}
           <p>It's one app with the store, sharing the same database, so stock is live everywhere: a pair recorded in Canopy is off the website on the next page load. That single source of truth is what makes it an ERP rather than an admin screen bolted onto a shop.</p>`
       },
       {
@@ -481,6 +485,7 @@ window.PROJECTS = [
             <li><b>A gate on the preview.</b> The free hosting plan has no password protection, so I built one: a signed cookie that never holds the password, a constant-time comparison, slowed-down wrong guesses and no open redirects. The preview is also hidden from search engines.</li>
             <li><b>Browser protections.</b> A Content Security Policy, HSTS and other security headers on every page, and a check for known vulnerable packages in CI.</li>
             <li><b>Supply chain.</b> Build tools and CI actions are pinned to exact versions and commits, and the CI checkout keeps no credentials, so a compromised tool update can't reach the database secrets used by the backup job.</li>
+            <li><b>Encrypted connections.</b> Tokens for outside services such as Xero are stored encrypted with AES-256-GCM, and scheduled jobs are refused unless they carry a secret, checked in constant time.</li>
             <li><b>Errors that give nothing away.</b> Branded error pages show a plain message and a short reference that matches the server log, never a stack trace.</li>
           </ul>`
       },
@@ -501,7 +506,7 @@ window.PROJECTS = [
       {
         title: "Testing",
         html: `
-          ${stats([["224", "database tests on security rules and stock functions"], ["201", "unit tests"], ["39", "browser tests on the shop and Canopy"], ["0", "axe accessibility issues on the shop"]])}
+          ${stats([["348", "database tests on security rules, stock, money and discounts"], ["251", "unit tests"], ["41", "browser tests on the shop and Canopy"], ["0", "axe accessibility issues on the shop"]])}
           ${testTable([
             ["Last pair race", "CI, real database", "12 connections check out the last pair at once. Exactly one wins and the held count is 1.", "pass"],
             ["Opposite order baskets", "CI, real database", "20 baskets with the same sizes in opposite orders. No deadlocks, because sizes are always locked in the same order.", "pass"],
@@ -519,7 +524,7 @@ window.PROJECTS = [
           <ul>
             <li><b>Card payments.</b> The database side of checkout is built and tested. Stripe goes live only once everything else is right.</li>
             <li><b>Order emails.</b> Thanks for your order and on its way emails are written and tested, and switch on with the shop's own domain.</li>
-            <li><b>More ERP modules.</b> Reorder suggestions, purchase orders, a stocktake mode, profit per style and a packing workflow are in progress.</li>
+            <li><b>Live connections.</b> The Trade Me sync and Xero connection are built and tested against sample data, and switch on once the label's API access is approved.</li>
           </ul>`
       }
     ]
