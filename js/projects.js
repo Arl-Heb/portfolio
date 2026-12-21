@@ -1431,7 +1431,7 @@ window.PROJECTS = [
         title: "Try it",
         html: `
           <p>Here's a small version you can play right now: 8 lollies, 12 quick picks. It chooses the matchups and works out your ranking the same way the full game does.</p>
-          <div class="sweet-demo"><p>The demo didn't load. <a href="https://sweet-ranker-uw98.vercel.app/">Play the full game instead</a>.</p></div>`
+          <div class="sweet-demo"><p>If the demo doesn't load, <a href="https://sweet-ranker-uw98.vercel.app/">play the full game instead</a>.</p></div>`
       },
       {
         title: "How it plays",

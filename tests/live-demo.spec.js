@@ -5,6 +5,15 @@ const { test, expect } = require("./fixtures");
 const { openRoute } = require("./helpers");
 const fs = require("fs");
 
+// a live demo's own files are fetched once you scroll near it
+async function open(page, slug) {
+  await openRoute(page, slug);
+  const demo = page.locator(".live-demo");
+  await demo.scrollIntoViewIfNeeded();
+  await expect(demo.locator(".live-start")).toBeVisible();
+  return demo;
+}
+
 const DEMOS = [
   ["clash-hub", "https://alex-arleia-assignment.vercel.app/", "Clash Hub", "phone"],
   ["fixit", "https://fix-it-group-project.vercel.app/", "FixIt", "phone"],
@@ -16,11 +25,9 @@ for (const [slug, url, name, shape] of DEMOS) {
   test(`${name}: nothing loads until the button is pressed, then the real app opens in a ${shape}`, async ({ page }) => {
     const asked = [];
     page.on("request", req => { if (/vercel\.app/.test(req.url())) asked.push(req.url()); });
-    await openRoute(page, slug);
-    const demo = page.locator(".live-demo");
+    const demo = await open(page, slug);
     await expect(demo).toHaveCount(1);
     await expect(demo).toHaveClass(new RegExp("live-" + shape));
-    await demo.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     // the speed promise: no frame and no request to the app yet
     await expect(demo.locator("iframe")).toHaveCount(0);
@@ -47,8 +54,7 @@ for (const [slug, url, name, shape] of DEMOS) {
 
 test.describe("live demo controls", () => {
   test("works from the keyboard, and focus is never lost", async ({ page }) => {
-    await openRoute(page, "diego");
-    const demo = page.locator(".live-demo");
+    const demo = await open(page, "diego");
     await demo.locator(".live-start").focus();
     await page.keyboard.press("Enter");
     await expect(demo.locator("iframe")).toHaveCount(1);
@@ -68,20 +74,19 @@ test.describe("live demo controls", () => {
   });
 
   test("leaving the page turns a running demo off", async ({ page }) => {
-    await openRoute(page, "diego");
+    await open(page, "diego");
     await page.locator(".live-start").click();
     await expect(page.locator(".live-demo iframe")).toHaveCount(1);
     await page.evaluate(() => { location.hash = "projects"; });
     await expect(page.locator("#workView")).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);
     // and it's ready to go again when you come back
-    await page.evaluate(() => { location.hash = "diego"; });
-    await expect(page.locator(".live-demo .live-start")).toBeVisible();
+    await open(page, "diego");
     await expect(page.locator("iframe")).toHaveCount(0);
   });
 
   test("the picture behind the button doesn't open the image viewer", async ({ page }) => {
-    await openRoute(page, "op-shop-guide");
+    await open(page, "op-shop-guide");
     const cover = page.locator(".live-demo .live-cover");
     await expect(cover).not.toHaveAttribute("role", "button");
     await page.locator(".live-demo .live-intro b").click();
@@ -90,9 +95,7 @@ test.describe("live demo controls", () => {
 
   test("fits a phone without sideways scrolling, before and after it starts @mobile", async ({ page }) => {
     for (const slug of ["clash-hub", "op-shop-guide"]) {
-      await openRoute(page, slug);
-      const demo = page.locator(".live-demo");
-      await demo.scrollIntoViewIfNeeded();
+      const demo = await open(page, slug);
       const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
       expect(await fits()).toBe(true);
       await demo.locator(".live-start").tap();
@@ -104,6 +107,17 @@ test.describe("live demo controls", () => {
       expect(box.height).toBeLessThan(page.viewportSize().height * 0.8);
     }
   });
+});
+
+test("if a live demo's files can't be fetched, the link out is still there", async ({ page }) => {
+  await page.route(/live-demo\.js/, route => route.abort());
+  await openRoute(page, "clash-hub");
+  const demo = page.locator(".live-demo");
+  await demo.scrollIntoViewIfNeeded();
+  await expect(demo).toHaveClass(/demo-ready/);
+  await expect(demo.locator(".live-start")).toBeHidden();
+  await expect(demo.locator("figcaption a")).toBeVisible();
+  await expect(demo.locator("figcaption a")).toHaveAttribute("href", "https://alex-arleia-assignment.vercel.app/");
 });
 
 test("the security policy only allows framing the demos that exist", () => {
