@@ -8,7 +8,7 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 
 | Date | Test | Where | What happened | Result | ★ |
 | --- | --- | --- | --- | --- | :---: |
-| 21 Dec 2026 | Audit for the common faults of AI-built apps | Whole repo and the live site, 16 point checklist | Checked secrets, input, leftovers, errors, dependencies, time zones, saves and links, with evidence for each. Six points (database, logins, ids, payments, cookies, money) have nothing to check on a static site. Three small failures, fixed below. The 16 points are now a standing checklist in CHECKLIST.md with tests. | pass | ★ |
+| 21 Dec 2026 | Audit against the 16 point checklist | Whole repo and the live site, 16 point checklist | Checked secrets, input, leftovers, errors, dependencies, time zones, saves and links, with evidence for each. Six points (database, logins, ids, payments, cookies, money) have nothing to check on a static site. Three small failures, fixed below. The 16 points are now a standing checklist in CHECKLIST.md with tests. | pass | ★ |
 | 21 Dec 2026 | Contact form length limits | Contact | The form had no limits on how much could be typed. Name is now 100 characters, email 254 and message 5,000, checked again when it sends. | fixed |  |
 | 21 Dec 2026 | Exact versions | package.json, CI | Packages used "this version or newer" ranges and CI used any Node 22. Both are now exact, and CI runs a vulnerability audit on every push and every Monday. | fixed |  |
 | 21 Dec 2026 | Leftover file | tests | Removed a scratch script nothing used. A test now fails if one is committed again. | fixed |  |
