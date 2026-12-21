@@ -1354,21 +1354,28 @@ window.PROJECTS = [
     links: [["Play it live", "https://sweet-ranker-uw98.vercel.app/"], ["View code on GitHub", "https://github.com/Arl-Heb/sweet-ranker"]],
     sections: [
       {
-        title: "The idea",
+        title: "Why I made it",
         html: `
-          <p>Everyone in New Zealand has an opinion on lollies. But hand someone a list of 82 and ask them to put it in order, and they'll give up somewhere around number five.</p>
-          <p class="cs-callout">Pineapple Lumps or Jaffas? That one you can answer in a second. So the whole game is that question, over and over, and the maths does the sorting.</p>
-          ${fig("sr-start.webp", "The start screen on desktop, with a wall of lollies that changes each visit", "browser")}`
+          <p>I always wonder what people like, especially my friends. I kept seeing swipe games for exactly that on social media like TikTok, where you pick between two things, but they never work well. So I made one that does, about something everyone here has an opinion on: lollies.</p>
+          <p>Hand someone a list of 82 lollies and ask them to put it in order, and they'll give up somewhere around number five.</p>
+          <p class="cs-callout">Pineapple Lumps or Jaffas? That one you can answer in a second. So the whole game is that question, over and over, and the maths does the sorting.</p>`
+      },
+      {
+        title: "Try it",
+        html: `
+          <p>Here's a small version you can play right now: 8 lollies, 12 quick picks. It chooses the matchups and works out your ranking the same way the full game does.</p>
+          <div class="sweet-demo"><p>The demo didn't load. <a href="https://sweet-ranker-uw98.vercel.app/">Play the full game instead</a>.</p></div>`
       },
       {
         title: "How it plays",
         html: `
           <ol class="cs-steps">
-            <li><b>Pick a length.</b> Quick is 99 rounds, Standard is 164 and Thorough is 246. More rounds means a more reliable list.</li>
+            <li><b>Pick a length.</b> In the full game, Quick is 99 rounds, Standard is 164 and Thorough is 246. More rounds means a more reliable list.</li>
             <li><b>Choose between two.</b> Swipe or tap on a phone, click or use the arrow keys on a computer.</li>
             <li><b>Never tried one?</b> Set it aside. It leaves the game and the game gets shorter, so nobody has to guess.</li>
             <li><b>Get your ranking.</b> A full list, a tier list from S down to D, and a picture of your top 10 to share.</li>
           </ol>
+          ${fig("sr-start.webp", "The start screen on desktop, with a wall of lollies that changes each visit", "browser")}
           <div class="cs-trio">
             ${fig("sr-phone-game.webp", "Picking on a phone", "phone")}
             ${fig("sr-phone-list.webp", "The full list", "phone")}
@@ -1381,7 +1388,7 @@ window.PROJECTS = [
           <p>With 82 lollies there are 3,321 possible pairs, and nobody is sitting through that. A Standard game asks about 164 of them, so the ranking has to be worked out from about 5% of the answers.</p>
           <p>The first version used Elo, the rating system from chess. It's great for choosing the next pair, because two lollies with close ratings are the most useful question to ask. But Elo updates after every pick, so an early win counts differently to a late one. The same answers in a different order gave a different list.</p>
           <p>So I split the job in two. Elo still picks the matchups. The final ranking comes from a Bradley-Terry model, which looks at every pick at once, so the order can't matter.</p>
-          <p>To check it, I took the picks from one finished Standard game, shuffled them 200 times, and ranked every shuffle both ways:</p>
+          <p>To check it, I simulated a full Standard game, shuffled its picks 200 times, and ranked every shuffle both ways:</p>
           ${stats([["6", "different winners with Elo"], ["1", "winner with the new ranking"], ["29", "places one lolly moved with Elo, 0 with the new one"]])}
           <p>One more fix was needed. A lolly that wins every round has no upper limit in that model, so its score shoots off to infinity. Each lolly gets one pretend win and one pretend loss against an average lolly, which keeps the scores sensible and pulls ones with only a few rounds towards the middle.</p>`
       },
@@ -1416,7 +1423,7 @@ window.PROJECTS = [
         html: `
           <p>The ranking and matchup code are plain functions, so they're easy to test. There are 19 tests, including that the order of picks never changes the result, that no pair shows more than twice while there are others left, and that undoing a pick puts the ratings back exactly. They run with a build and a security audit on every push.</p>
           <p>If I take it further, I'd like a shared leaderboard, so you can see how your number one compares with everyone else's.</p>
-          <p class="chart-cap">Many of the lolly photos in these screenshots are from <a href="https://github.com/Arl-Heb/sweet-ranker/blob/main/public/lollies/CREDITS.md">Open Food Facts contributors</a>, under CC BY-SA 3.0.</p>`
+          <p class="chart-cap">Many of the lolly photos on this page are from <a href="https://github.com/Arl-Heb/sweet-ranker/blob/main/public/lollies/CREDITS.md">Open Food Facts contributors</a>, under CC BY-SA 3.0.</p>`
       }
     ]
   }
