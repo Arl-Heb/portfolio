@@ -425,7 +425,32 @@ document.addEventListener("DOMContentLoaded", function () {
   // button or Esc closes it. works from the keyboard too: tab to an image,
   // Enter or Space opens it, focus stays inside until it closes, then goes
   // back to the image you opened
-  const zoomable = ".cs-fig:not(.phone) img";
+  // a before and after picture: the slider under it, or a drag across the
+  // picture itself, moves the line between the two versions
+  function setUpCompare(box) {
+    const frame = box.querySelector(".compare-frame");
+    const range = box.querySelector(".compare-range");
+    const show = () => frame.style.setProperty("--split", range.value + "%");
+    range.addEventListener("input", show);
+    show();
+    function dragTo(event) {
+      const rect = frame.getBoundingClientRect();
+      range.value = Math.round(Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * 100);
+      show();
+    }
+    frame.addEventListener("pointerdown", function (event) {
+      if (event.button) return;
+      frame.setPointerCapture(event.pointerId);
+      frame.classList.add("dragging");
+      dragTo(event);
+    });
+    frame.addEventListener("pointermove", event => { if (frame.classList.contains("dragging")) dragTo(event); });
+    ["pointerup", "pointercancel"].forEach(type => frame.addEventListener(type, () => frame.classList.remove("dragging")));
+    // stops the browser dragging the picture itself away
+    frame.addEventListener("dragstart", event => event.preventDefault());
+  }
+
+  const zoomable = ".cs-fig:not(.phone):not(.live-demo):not(.cs-compare) img";
   let lightboxOpen = null;
   let closeLightbox = null;
 
@@ -628,12 +653,17 @@ document.addEventListener("DOMContentLoaded", function () {
       img.setAttribute("aria-label", "View full size: " + (img.alt || "image"));
     });
 
+    // before and after pictures you wipe between
+    caseView.querySelectorAll(".cs-compare").forEach(setUpCompare);
+
     // testing logs fill themselves in from testing.md
     caseView.querySelectorAll(".test-log").forEach(loadTestLog);
 
     // the demos only download when you get near them
     caseView.querySelectorAll(".sweet-demo").forEach(box => loadDemo(box, "sweet-demo", () => window.sweetDemo(box)));
     caseView.querySelectorAll(".canopy-demo").forEach(box => loadDemo(box, "canopy-demo", () => window.CanopyDemo.mount(box)));
+    caseView.querySelectorAll(".tm-demo").forEach(box => loadDemo(box, "tm-demo", () => window.tmDemo(box)));
+    caseView.querySelectorAll(".live-demo").forEach(box => loadDemo(box, "live-demo", () => window.liveDemo(box)));
 
     // clips play on their own (muted has to be set in code for browsers to
     // allow that), unless motion is turned down, then they wait with controls
