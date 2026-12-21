@@ -1404,12 +1404,12 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "sweet-ranker",
-    tldr: { problem: "Asking someone to put 82 lollies in order is impossible. Asking which of two they'd rather eat is easy.", role: "Solo: idea, design and build", did: "A swipe game that turns quick this-or-that picks into a full ranking, with a tier list and a top 10 picture to share.", result: "Live, with 82 Kiwi lollies and a ranking that comes out the same whatever order you make your picks in.", evidence: ["The same picks shuffled 200 times: the old maths gave six different winners, the new maths gave one.", "The tricky bit: a fair ranking"] },
+    tldr: { problem: "Asking someone to put 82 lollies in order is impossible. Asking which of two they'd rather eat is easy.", role: "Solo: idea, design and build", did: "A game that turns quick this-or-that picks into a full ranking, with a tier list and a top 10 picture to share.", result: "Live, with 82 Kiwi lollies and a ranking that comes out the same whatever order you make your picks in.", evidence: ["The same picks shuffled 200 times: the old maths gave ten different winners, the new maths gave one.", "The tricky bit: a fair ranking"] },
     short: "A this-or-that game that ranks 82 Kiwi lollies and makes a top 10 to share.",
     types: ["dev", "design"],
     title: "Sweet Ranker",
     info: "Web game · React and Three.js",
-    summary: "A game that finds your favourite Kiwi lolly. You get two at a time and pick the one you'd rather eat, and at the end all 82 are sorted into your own ranking and tier list, with a top 10 picture to send to your friends.",
+    summary: "A game that finds your favourite Kiwi lolly. You get two at a time and pick the one you'd rather eat, and at the end they're all sorted into your own ranking and tier list, with a top 10 picture to send to your friends.",
     tags: ["React", "Three.js", "Vite", "Game design", "Algorithms", "Testing"],
     cover: "sr-game.webp",
     facts: [
@@ -1437,26 +1437,27 @@ window.PROJECTS = [
         title: "How it plays",
         html: `
           <ol class="cs-steps">
-            <li><b>Pick a length.</b> In the full game, Quick is 99 rounds, Standard is 164 and Thorough is 246. More rounds means a more reliable list.</li>
-            <li><b>Choose between two.</b> Swipe or tap on a phone, click or use the arrow keys on a computer.</li>
+            <li><b>Pick your lollies.</b> All 82, or a shorter game: 24 Kiwi classics, 29 chocolates or 53 dairy lollies.</li>
+            <li><b>Pick a length.</b> Lengths are shown in minutes, not rounds, because that's what people want to know. Quick with everything is about 3 minutes, and Kiwi classics is about 1.</li>
+            <li><b>Choose between two.</b> Tap on a phone, click or use the arrow keys on a computer.</li>
             <li><b>Never tried one?</b> Set it aside. It leaves the game and the game gets shorter, so nobody has to guess.</li>
             <li><b>Get your ranking.</b> A full list, a tier list from S down to D, and a picture of your top 10 to share.</li>
           </ol>
-          ${fig("sr-start.webp", "The start screen on desktop, with a wall of lollies that changes each visit", "browser")}
+          ${fig("sr-start.webp", "The start screen on desktop, with a wall of lollies that keeps changing", "browser")}
           <div class="cs-trio">
-            ${fig("sr-phone-game.webp", "Picking on a phone", "phone")}
-            ${fig("sr-phone-list.webp", "The full list", "phone")}
+            ${fig("sr-phone-start.webp", "Choosing a game", "phone")}
+            ${fig("sr-phone-game.webp", "Picking, with the cards stacked", "phone")}
             ${fig("sr-phone-tiers.webp", "The tier list", "phone")}
           </div>`
       },
       {
         title: "The tricky bit: a fair ranking",
         html: `
-          <p>With 82 lollies there are 3,321 possible pairs, and nobody is sitting through that. A Standard game asks about 164 of them, so the ranking has to be worked out from about 5% of the answers.</p>
+          <p>With 82 lollies there are 3,321 possible pairs, and nobody is sitting through that. A Standard game asks 132 of them, so the ranking has to be worked out from about 4% of the answers.</p>
           <p>The first version used Elo, the rating system from chess. It's great for choosing the next pair, because two lollies with close ratings are the most useful question to ask. But Elo updates after every pick, so an early win counts differently to a late one. The same answers in a different order gave a different list.</p>
           <p>So I split the job in two. Elo still picks the matchups. The final ranking comes from a Bradley-Terry model, which looks at every pick at once, so the order can't matter.</p>
           <p>To check it, I simulated a full Standard game, shuffled its picks 200 times, and ranked every shuffle both ways:</p>
-          ${stats([["6", "different winners with Elo"], ["1", "winner with the new ranking"], ["29", "places one lolly moved with Elo, 0 with the new one"]])}
+          ${stats([["10", "different winners with Elo"], ["1", "winner with the new ranking"], ["28", "places one lolly moved with Elo, 0 with the new one"]])}
           <p>One more fix was needed. A lolly that wins every round has no upper limit in that model, so its score shoots off to infinity. Each lolly gets one pretend win and one pretend loss against an average lolly, which keeps the scores sensible and pulls ones with only a few rounds towards the middle.</p>`
       },
       {
@@ -1466,14 +1467,15 @@ window.PROJECTS = [
           ${compare("sr-before.webp", "sr-game.webp", "Before", "After", "Small cards in a big empty panel became bigger cards, a live top 8 and your last picks. Drag across to compare", 2000, 1250)}
           ${baTable([
             ["Lollies", "34", "82, all with real photos"],
-            ["Game length", "One fixed length", "Quick, Standard or Thorough"],
+            ["Choosing a game", "Everything, at one fixed length", "Four sets of lollies and three lengths, from about a minute"],
             ["A lolly you've never had", "You had to guess", "Set it aside and play fewer rounds"],
             ["A wrong tap", "Stuck with it", "Undo, as far back as you like"],
             ["Refreshing the page", "Lost the game", "Picks up where you left off"],
             ["Ranking", "Elo, so pick order changed the result", "Fitted from every pick at once"],
             ["Sharing", "Copy as text", "A top 10 picture, or text"],
+            ["Phone", "Two small cards side by side", "Two big cards, stacked"],
             ["Desktop", "The phone layout, stretched", "Its own layout, with keyboard shortcuts"],
-            ["Tests", "None", "19, run on every push"]
+            ["Tests", "None", "22, run on every push"]
           ])}
           ${fig("sr-tiers.webp", "Results on desktop: your number one on the left, the tier list on the right", "browser")}`
       },
@@ -1488,7 +1490,7 @@ window.PROJECTS = [
       {
         title: "Testing and what's next",
         html: `
-          <p>The ranking and matchup code are plain functions, so they're easy to test. There are 19 tests, including that the order of picks never changes the result, that no pair shows more than twice while there are others left, and that undoing a pick puts the ratings back exactly. They run with a build and a security audit on every push.</p>
+          <p>The ranking and matchup code are plain functions, so they're easy to test. There are 22 tests, including that the order of picks never changes the result, that no pair shows more than twice while there are others left, and that undoing a pick puts the ratings back exactly. They run with a build and a security audit on every push.</p>
           <p>If I take it further, I'd like a shared leaderboard, so you can see how your number one compares with everyone else's.</p>
           <p class="chart-cap">Many of the lolly photos on this page are from <a href="https://github.com/Arl-Heb/sweet-ranker/blob/main/public/lollies/CREDITS.md">Open Food Facts contributors</a>, under CC BY-SA 3.0.</p>`
       }
