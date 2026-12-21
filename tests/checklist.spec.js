@@ -45,7 +45,11 @@ test("6: the contact form has length limits and won't send past them", async ({ 
 test("8: no leftover scratch files, and every site script is used", () => {
   expect(tracked.filter(f => /^tests\/[._]/.test(f) || /\.(bak|orig|tmp|old)$/.test(f))).toEqual([]);
   const html = fs.readFileSync("index.html", "utf8");
-  const unused = tracked.filter(f => /^js\/.*\.js$/.test(f)).filter(f => !html.includes(f));
+  // the demos aren't in index.html, app.js loads them on their own pages
+  const app = fs.readFileSync("js/app.js", "utf8");
+  const demos = [...app.matchAll(/loadDemo\(box, "([a-z-]+)"/g)].flatMap(m => [`js/${m[1]}.js`, `css/${m[1]}.css`]);
+  expect(demos.filter(f => !tracked.includes(f))).toEqual([]);
+  const unused = tracked.filter(f => /^js\/.*\.js$/.test(f)).filter(f => !html.includes(f) && !demos.includes(f));
   expect(unused).toEqual([]);
 });
 

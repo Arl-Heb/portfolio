@@ -520,6 +520,40 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // a demo has its own css and js, eg css/sweet-demo.css and js/sweet-demo.js.
+  // they download once you scroll within about a screen of the demo, so no
+  // other page pays for them. if they fail, what was in the box stays
+  const demoFiles = {};
+  // the ?v= on this file, so theirs match it
+  const version = new URL(document.querySelector('script[src*="js/app.js"]').src).search;
+  function demoFile(tag, attributes) {
+    return new Promise(function (resolve, reject) {
+      const el = Object.assign(document.createElement(tag), attributes);
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    });
+  }
+  function loadDemo(box, name, mount) {
+    const near = new IntersectionObserver(function (entries) {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      near.disconnect();
+      demoFiles[name] = demoFiles[name] || Promise.all([
+        demoFile("link", { rel: "stylesheet", href: `css/${name}.css${version}` }),
+        demoFile("script", { src: `js/${name}.js${version}` })
+      ]);
+      demoFiles[name].then(function () {
+        if (!box.isConnected) return; // moved on to another page while it loaded
+        mount();
+        box.classList.add("demo-ready");
+      }).catch(function () {
+        delete demoFiles[name]; // try again next time the page opens
+        box.classList.add("demo-ready"); // stop holding the space
+      });
+    }, { rootMargin: "800px 0px" });
+    near.observe(box);
+  }
+
   function renderCase(project) {
     const factsHTML = project.facts.map(([label, value]) =>
       `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
@@ -594,14 +628,12 @@ document.addEventListener("DOMContentLoaded", function () {
       img.setAttribute("aria-label", "View full size: " + (img.alt || "image"));
     });
 
-    // the clickable Canopy demo (js/canopy-demo.js) sets itself up here
-    if (window.CanopyDemo) caseView.querySelectorAll(".canopy-demo").forEach(window.CanopyDemo.mount);
-
     // testing logs fill themselves in from testing.md
     caseView.querySelectorAll(".test-log").forEach(loadTestLog);
 
-    // the playable Sweet Ranker demo. without its file, the link inside stays
-    if (window.sweetDemo) caseView.querySelectorAll(".sweet-demo").forEach(window.sweetDemo);
+    // the demos only download when you get near them
+    caseView.querySelectorAll(".sweet-demo").forEach(box => loadDemo(box, "sweet-demo", () => window.sweetDemo(box)));
+    caseView.querySelectorAll(".canopy-demo").forEach(box => loadDemo(box, "canopy-demo", () => window.CanopyDemo.mount(box)));
 
     // clips play on their own (muted has to be set in code for browsers to
     // allow that), unless motion is turned down, then they wait with controls
