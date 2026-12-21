@@ -336,7 +336,7 @@ window.PROJECTS = [
       ["My role", "Solo: design and build"],
       ["Scope", "Storefront, plus an ERP for inventory, purchasing, sales, fulfilment, customers and finance"],
       ["Stack", "Next.js, TypeScript, Supabase (PostgreSQL, Auth, Storage), GitHub Actions, Netlify"],
-      ["Design", "Figma, 14 rounds on Canopy's look"],
+      ["Design", "Figma, with one shared style kit"],
       ["Status", "Private preview. Card payments aren't switched on yet"]
     ],
     links: [],
@@ -353,54 +353,6 @@ window.PROJECTS = [
           </ul>
           <p>What the label really needed wasn't just a shop. It needed one system of record for stock, purchasing and orders across every channel: the job an ERP does in a bigger business, sized for a label run from a phone.</p>
           <p class="cs-callout">So I built a custom store and ERP on a database the label owns, running on free plans with no monthly cost.</p>`
-      },
-      {
-        title: "The store",
-        html: `
-          ${fig("aa-store-home.webp", "The store's home page: deep forest green, a photo of the pants being worn, and free shipping over $100 in the top bar", "browser")}
-          <p>The look comes from the brand kit: forest green, sage and warm clay, with Marcellus headings and Mulish for text. I compared seven font pairings first, because I didn't want it to look like every other template shop.</p>
-          ${fig("aa-store-shop.webp", "The shop page, filtering by size, colour and style, with every price shown as a launch price", "browser")}
-          <ul>
-            <li><b>Filters that answer real questions:</b> size only shows pants still in stock in that size, plus colour and style.</li>
-            <li><b>Live stock:</b> pages are prebuilt so they load fast and cost nothing to serve, then the exact number left for each size is fetched live.</li>
-            <li><b>Postage worked out for you:</b> NZ Post rates for one, two or three pairs and rural delivery, free over $100, shown at checkout instead of on every listing.</li>
-            <li><b>The pages a real shop needs:</b> delivery, returns, a size guide, FAQ, contact, a privacy policy for the Privacy Act 2020, and a returns policy that keeps Consumer Guarantees Act rights.</li>
-          </ul>
-          ${pair("aa-store-home-phone.webp", "The home page on a phone", "aa-store-product-phone.webp", "A product page on a phone, with a gallery of every photo", "phone")}
-          ${decision("A launch price, not a sale price", "The label wanted to show the pants as discounted from a higher price. A was price you've never actually charged can break the Fair Trading Act, so the store says Launch price instead.", "It's less eye-catching than a crossed-out price, but it's honest. Every price change is recorded, so a was price could be backed up later.")}`
-      },
-      {
-        title: "Designing Canopy",
-        html: `
-          <p>Canopy is the label's ERP, where stock, deliveries and orders are run, mostly on a phone between other jobs. The brief was simple to say and hard to get right: it should feel like a small fashion label's own software, premium and quiet, not a generic dashboard, while staying fast to use with one hand.</p>
-          <p>I wrote the brief as I went and refined it in Figma over 14 versions. Each round was judged against the screens doing real work, with real product photos and realistic stock, not placeholders.</p>
-          <ol class="cs-steps">
-            <li><b>Glass prototype (v1 to v5).</b> Bold green, frosted glass cards and a forest photo behind everything. It looked striking, but numbers on glass were hard to read and it felt like a template.</li>
-            <li><b>Editorial rethink (v6).</b> I audited the prototype screen by screen and wrote a new brief: stock data first, minimal glass, blur and shadow, and a plan for every state of every action.</li>
-            <li><b>Forest headers (v8).</b> The forest photo moved into headers, blurred under a deep green overlay, with fine line art. The line art didn't earn its place and was removed.</li>
-            <li><b>Hybrid (v9).</b> The early versions had the soul and the later ones had the structure, so the two were combined: the photo where you arrive, solid surfaces where you work.</li>
-            <li><b>All dark, then dark and cream (v11 to v13).</b> I tried deep green everywhere, then a dark frame around cream work sheets, then translucent green panels. Every version kept text at WCAG AA contrast.</li>
-            <li><b>Refined hybrid (v14, final).</b> Dark botanical for arriving, light botanical for working, one style kit for both.</li>
-          </ol>
-          ${fig("cn-audit.webp", "The planning board in Figma: what the audit of the glass prototype found, the redesign plan, and the rules for the hybrid", "wide")}
-          ${decision("Dark for arriving, light for working", "Sign in, the two-step code, the top of Today and every phone header sit on a blurred forest photo in deep green. Stock, orders, products, deliveries and settings are warm ivory panels with forest green headings and buttons. The tab bar and the desktop sidebar stay dark, so the frame never changes.", "Two treatments to keep consistent, so both share one style kit.")}
-          ${fig("cn-signin.webp", "Sign in and the two-step code, the dark botanical treatment on a blurred forest photo")}
-          ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour, so they're easy to read and pass WCAG AA contrast.", "Less atmosphere on the busiest screens, on purpose.")}
-          ${decision("Stock first, colour only when it matters", "Each style shows its count per size as plain numbers. Only running low and sold out sizes get colour, clay and soft red, so the problems stand out at a glance.", "Less colourful, but nothing competes with a size that needs reordering.")}
-          <p>Some things came out along the way: a personal greeting, keyboard shortcut hints, decorative line art and icons on buttons. They looked nice but didn't help anyone get a job done.</p>`
-      },
-      {
-        title: "The style kit",
-        html: `
-          <p>Everything in Canopy comes from one style kit in Figma, with colour, text and effect styles and a small set of components.</p>
-          ${fig("cn-kit.webp", "The Canopy style kit: colours with their jobs, the type scale, and every component with its states")}
-          ${decision("Newsreader and Public Sans", "I started with Bricolage Grotesque and Instrument Sans, then moved to Newsreader for titles, which gives the editorial feel, and Public Sans for everything you read and tap. A serif in a dense stock table is hard to scan, so it never appears in tables or form labels.", "A second font to load, kept to the weights actually used.")}
-          ${decision("Numbers that line up", "Counts and money use Public Sans with tabular numerals in fixed-width cells, so columns of stock line up and a 1 never shifts the row next to it.", "Slightly wider numbers than the default.")}
-          <ul>
-            <li><b>Colour:</b> deep forest, panel green and quiet green for the dark frame; warm ivory and white panels for work areas; a cream primary button on dark and forest green on ivory; clay for running low and soft red for sold out and errors, each with a darker wash for its cell.</li>
-            <li><b>Components:</b> buttons (primary, secondary, quiet, danger, saving and disabled), size cells (OK, low, out), status tags (paid, packed, posted, low, out, draft, live, short, new), the tab bar, a toast, text fields (default, focus, error) and a segmented control.</li>
-            <li><b>Rules:</b> 48 point controls, 56 point tab targets, 8 point spacing steps, 16 pixel screen margins, and text-only buttons, with an icon only where the word alone is unclear.</li>
-          </ul>`
       },
       {
         title: "Canopy: an ERP sized for a small label",
@@ -429,10 +381,37 @@ window.PROJECTS = [
           ${fig("cn-stock.webp", "Stock on a phone: every style by size, one style's counts and history, the adjust sheet showing now and after, and the saved note with Undo", "wide")}
           ${fig("cn-delivery.webp", "Recording a delivery: every style on one screen counted against what was expected, the differences called out before saving, then a summary", "wide")}
           ${fig("cn-desktop.webp", "On desktop: Stock with a side panel for the selected style, and Today", "wide")}
-          ${fig("cn-states.webp", "States designed for every action: loading, empty, saving, done with undo, could not save, field errors, already recorded and offline", "wide")}
           ${decision("Errors that say what's true now", "If stock changed while the sheet was open, say because a website order came in, Canopy says what happened, shows the new count and offers to save with it. Nothing typed is lost.", "More states to design and build than a plain error message.")}
           ${decision("Selling elsewhere in one tap", "Trade Me and Designer Wardrobe sales are recorded as Sold elsewhere with the channel, so the pair comes off the website straight away and the history shows where it went. Designer Wardrobe has no API, so a quick manual step is the reliable option there. Trade Me sales are also pulled in hourly once its API access is approved, into an inbox where each one is recorded or ignored, never added blindly.", "Designer Wardrobe sales still rely on someone recording them.")}
           <p>It's one app with the store, sharing the same database, so stock is live everywhere: a pair recorded in Canopy is off the website on the next page load. That single source of truth is what makes it an ERP rather than an admin screen bolted onto a shop.</p>`
+      },
+      {
+        title: "How the ERP fits together",
+        html: `
+          <p>The modules aren't separate tools glued together. They share one PostgreSQL database and one set of rules, so a pair moves through the business as one record from the supplier to the customer, and every screen reads the same numbers.</p>
+          ${flowChart([
+            { id: "plan", col: "C", row: 0, type: "end", text: "Start: reorder suggestion" },
+            { id: "po", col: "C", row: 1, type: "action", text: "Supplier order with landed cost" },
+            { id: "transit", col: "C", row: 2, type: "action", text: "In transit, with tracking" },
+            { id: "count", col: "C", row: 3, type: "decision", text: "Every size arrived?" },
+            { id: "stock", col: "C", row: 4, type: "action", text: "Stock ledger updated in one transaction" },
+            { id: "sell", col: "C", row: 5, type: "action", text: "Sold on the website, Trade Me, Designer Wardrobe or in person" },
+            { id: "pack", col: "C", row: 6, type: "action", text: "To pack today, label printed, posted" },
+            { id: "profit", col: "C", row: 7, type: "end", text: "End: profit per style and the Monday summary" },
+            { id: "short", col: "R", row: 3, type: "action", text: "Short sizes chased, resent or credited" }
+          ], [
+            ["plan", "bottom", "po", "top"], ["po", "bottom", "transit", "top"], ["transit", "bottom", "count", "top"],
+            ["count", "bottom", "stock", "top", "Yes"], ["count", "right", "short", "left", "No"],
+            ["stock", "bottom", "sell", "top"], ["sell", "bottom", "pack", "top"], ["pack", "bottom", "profit", "top"]
+          ], { name: "ERP flow", label: "How a pair moves through the ERP, from reorder to profit", action: "Step in the business" })}
+          <p class="chart-cap">One pair's journey through Canopy. Sales feed the next reorder suggestion, closing the loop.</p>
+          ${stats([["8", "ERP modules on one shared database"], ["1", "database function every stock movement goes through"], ["$0", "monthly platform or app fees"]])}
+          ${decision("One door for every stock movement", "Deliveries, website orders, Trade Me sales, returns and stocktakes all go through the same database function, which checks who's asking and writes the history and the running total together. Nothing else can change stock.", "Each new feature needs a proper database function, not a quick update, but stock can never drift from its history.")}
+          ${decision("Landed cost, so profit is real", "A supplier order records the currency, exchange rate, freight, duty and other costs, and spreads them over each pair. Profit per style then takes off postage, payment fees and discounts, so it shows what a style actually earns, not just its markup.", "More to enter per supplier order, kept to one screen.")}
+          ${decision("Reorders from sales speed", "Reorder suggestions use each size's last eight weeks of sales, the supplier's delivery time and how many days of stock to keep. Ticked suggestions become a supplier order in one step, and slow sellers with stock but no sale in 60 days are flagged instead.", "A brand new style needs a few weeks of sales before its suggestion means much.")}
+          ${decision("Discounts the browser can't fake", "Discount codes and bundles are checked and priced in the database: dates, minimum spend, use limits and which pairs count. The browser only sends the code.", "Every new kind of promotion needs a database change, on purpose.")}
+          ${decision("An inbox, not a blind import", "An hourly job brings new Trade Me sales into an inbox to record or ignore, so a cancelled sale never takes stock by mistake. It copies only what's needed to post the order, never the buyer's email or phone number.", "One tap per sale instead of none, in exchange for stock that's always right.")}
+          ${decision("Scheduled jobs on free tools", "The hourly Trade Me sync and the Monday 8 AM summary email run on a schedule from GitHub Actions with a read-only token. The app only answers those calls when they carry a secret, checked in constant time, and every run is logged.", "Schedules can run a few minutes late on a free plan, which is fine for these jobs.")}`
       },
       {
         title: "Stock that can't go wrong",
@@ -468,6 +447,30 @@ window.PROJECTS = [
           <p>Holds that run out are released by a job in the database every five minutes, which skips any order another checkout is in the middle of. If a payment arrives after its hold ran out and the pair has gone, the order is still marked paid and flagged in Canopy, and stock never goes below zero.</p>
           ${stats([["12 → 1", "checkouts racing for the last pair, and exactly one wins"], ["20", "baskets with the same sizes in opposite orders, and no deadlocks"]])}
           <p>Both races run on every change in CI against a real database with real connections, because concurrency bugs don't show up when you test one click at a time.</p>`
+      },
+      {
+        title: "The store",
+        html: `
+          ${fig("aa-store-home.webp", "The store's home page: deep forest green, a photo of the pants being worn, and free shipping over $100 in the top bar", "browser")}
+          <p>The look comes from the brand kit: forest green, sage and warm clay, with Marcellus headings and Mulish for text. I compared seven font pairings first, because I didn't want it to look like every other template shop.</p>
+          ${fig("aa-store-shop.webp", "The shop page, filtering by size, colour and style, with every price shown as a launch price", "browser")}
+          <ul>
+            <li><b>Filters that answer real questions:</b> size only shows pants still in stock in that size, plus colour and style.</li>
+            <li><b>Live stock:</b> pages are prebuilt so they load fast and cost nothing to serve, then the exact number left for each size is fetched live.</li>
+            <li><b>Postage worked out for you:</b> NZ Post rates for one, two or three pairs and rural delivery, free over $100, shown at checkout instead of on every listing.</li>
+            <li><b>The pages a real shop needs:</b> delivery, returns, a size guide, FAQ, contact, a privacy policy for the Privacy Act 2020, and a returns policy that keeps Consumer Guarantees Act rights.</li>
+          </ul>
+          ${pair("aa-store-home-phone.webp", "The home page on a phone", "aa-store-product-phone.webp", "A product page on a phone, with a gallery of every photo", "phone")}
+          ${decision("A launch price, not a sale price", "The label wanted to show the pants as discounted from a higher price. A was price you've never actually charged can break the Fair Trading Act, so the store says Launch price instead.", "It's less eye-catching than a crossed-out price, but it's honest. Every price change is recorded, so a was price could be backed up later.")}`
+      },
+      {
+        title: "Designing Canopy",
+        html: `
+          <p>Canopy is used mostly on a phone, between other jobs, so it had to be quick with one hand while still feeling like the label's own software rather than a generic dashboard. I designed it in Figma with one shared style kit, tested each round against real stock and product photos, and kept the final direction simple: a dark forest look where you arrive, and calm light panels where you work.</p>
+          ${fig("cn-signin.webp", "Sign in and the two-step code, the dark botanical treatment on a blurred forest photo")}
+          ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour, so they're easy to read and pass WCAG AA contrast.", "Less atmosphere on the busiest screens, on purpose.")}
+          <p>Every action was designed with its loading, saving, success, error, empty and offline states, and protection against a double tap saving twice.</p>
+          ${fig("cn-states.webp", "States designed for every action: loading, empty, saving, done with undo, could not save, field errors, already recorded and offline", "wide")}`
       },
       {
         title: "Cyber security",
@@ -528,6 +531,7 @@ window.PROJECTS = [
             <li><b>Live connections.</b> The Trade Me sync and Xero connection are built and tested against sample data, and switch on once the label's API access is approved.</li>
           </ul>`
       }
+
     ]
   },
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
