@@ -600,6 +600,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // testing logs fill themselves in from testing.md
     caseView.querySelectorAll(".test-log").forEach(loadTestLog);
 
+    // the playable Sweet Ranker demo. without its file, the link inside stays
+    if (window.sweetDemo) caseView.querySelectorAll(".sweet-demo").forEach(window.sweetDemo);
+
     // clips play on their own (muted has to be set in code for browsers to
     // allow that), unless motion is turned down, then they wait with controls
     const stillPlease = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
