@@ -41,6 +41,16 @@ test.describe("case study pages", () => {
     });
   }
 
+  test("/work/ on its own opens the Projects page instead of a 404", async ({ page }) => {
+    const res = await page.goto("/work/");
+    expect(res.status()).toBe(200);
+    await expect(page.locator("#workView")).toBeVisible();
+    await expect(page).toHaveURL(/\/#projects$/);
+    await expect(page).toHaveTitle("Projects · Arleia Hebberd");
+    const files = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"], script[src]')].map(e => e.href || e.src));
+    files.forEach(f => expect(f).not.toContain("/work/"));
+  });
+
   test("moving on from a case study page doesn't reload the site", async ({ page }) => {
     await page.goto("/work/clash-hub/");
     await expect(page.locator("#caseView")).toBeVisible();

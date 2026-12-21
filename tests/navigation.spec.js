@@ -89,6 +89,60 @@ test.describe("history", () => {
   });
 });
 
+test.describe("page fade", () => {
+  test("leaving a page mid fade doesn't leave it half faded, and the next page fades in fully", async ({ page }) => {
+    await page.goto("/#projects");
+    await expect(page.locator("#workView")).toBeVisible();
+    await page.evaluate(() => { location.hash = "about"; });
+    await page.waitForTimeout(80);
+    await page.evaluate(() => { location.hash = "contact"; });
+    await expect(page.locator("#contactView")).toBeVisible();
+    // About was left before its fade finished, Contact's fade runs to the end
+    await expect(page.locator("#aboutView")).not.toHaveClass(/page-in/);
+    await expect(page.locator("#contactView")).not.toHaveClass(/page-in/, { timeout: 5000 });
+    expect(await page.locator("#contactView").evaluate(el => getComputedStyle(el).opacity)).toBe("1");
+    // and About fades in properly when you come back
+    await page.evaluate(() => { location.hash = "about"; });
+    await expect(page.locator("#aboutView")).not.toHaveClass(/page-in/, { timeout: 5000 });
+    expect(await page.locator("#aboutView").evaluate(el => getComputedStyle(el).opacity)).toBe("1");
+  });
+
+  test("turning reduced motion on while the site is open stops the fades", async ({ page }) => {
+    await page.goto("/#projects");
+    await expect(page.locator("#workView")).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => { location.hash = "about"; });
+    await expect(page.locator("#aboutView")).toBeVisible();
+    await expect(page.locator("#aboutView")).not.toHaveClass(/page-in/);
+  });
+
+  test("turning reduced motion on part way through a fade finishes it", async ({ page }) => {
+    await page.goto("/#projects");
+    await expect(page.locator("#workView")).toBeVisible();
+    await page.evaluate(() => { location.hash = "about"; });
+    await expect(page.locator("#aboutView")).toHaveClass(/page-in/);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("#aboutView")).not.toHaveClass(/page-in/);
+    expect(await page.locator("#aboutView").evaluate(el => getComputedStyle(el).opacity)).toBe("1");
+  });
+
+  test("an animation inside a page doesn't cut its fade short", async ({ page }) => {
+    await page.goto("/#projects");
+    await expect(page.locator("#workView")).toBeVisible();
+    const fading = await page.evaluate(async () => {
+      const view = document.getElementById("aboutView");
+      const changed = new Promise(r => window.addEventListener("hashchange", r, { once: true }));
+      location.hash = "about";
+      await changed;
+      const before = view.classList.contains("page-in");
+      // the same event a finished animation inside the page sends up
+      view.querySelector("h1").dispatchEvent(new AnimationEvent("animationend", { animationName: "something-else", bubbles: true }));
+      return [before, view.classList.contains("page-in")];
+    });
+    expect(fading).toEqual([true, true]);
+  });
+});
+
 test.describe("page change accessibility", () => {
   test("focus moves to the new heading and the page is announced", async ({ page }) => {
     await openRoute(page, "projects");

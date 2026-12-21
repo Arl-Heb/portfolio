@@ -427,6 +427,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // back to the image you opened
   const zoomable = ".cs-fig:not(.phone) img";
   let lightboxOpen = null;
+  let closeLightbox = null;
 
   function openLightbox(img) {
     if (lightboxOpen) return;
@@ -454,6 +455,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const close = function () {
       if (lightboxOpen !== box) return;
       lightboxOpen = null;
+      closeLightbox = null;
       behind.forEach(el => el.inert = false);
       document.removeEventListener("keydown", onKey);
       box.classList.remove("open");
@@ -465,9 +467,23 @@ document.addEventListener("DOMContentLoaded", function () {
       // the close button is the only thing to focus in here, so Tab stays on it
       else if (ev.key === "Tab") { ev.preventDefault(); closeBtn.focus(); }
     };
-    box.addEventListener("click", close);
+    // a double click or double tap on an image used to open it and shut it
+    // straight away, as the second click landed on the viewer. clicks on the
+    // backdrop or picture right after it opens are ignored, the close button
+    // always works
+    // pressing the backdrop or picture would move focus off the close button
+    // to nothing, so keyboard and screen reader users lose their place
+    box.addEventListener("mousedown", function (ev) {
+      if (!ev.target.closest(".lightbox-close")) ev.preventDefault();
+    });
+    const openedAt = performance.now();
+    box.addEventListener("click", function (ev) {
+      if (!ev.target.closest(".lightbox-close") && performance.now() - openedAt < 400) return;
+      close();
+    });
     document.addEventListener("keydown", onKey);
     lightboxOpen = box;
+    closeLightbox = close;
     requestAnimationFrame(() => box.classList.add("open"));
     closeBtn.focus({ preventScroll: true });
   }
@@ -484,7 +500,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   // a page change closes it rather than leaving it over the new page
   window.addEventListener("hashchange", function () {
-    if (lightboxOpen) lightboxOpen.click();
+    if (closeLightbox) closeLightbox();
   });
 
   // each case study is at #slug (eg #clash-hub). hash pages so the stars
@@ -634,22 +650,42 @@ document.addEventListener("DOMContentLoaded", function () {
   // the page you land on fades and rises in, instead of just switching.
   // skipped on first load and for anyone who has motion turned down
   let firstView = true;
-  const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // read every page change, so turning reduced motion on while the site is
+  // open counts straight away (the CSS stops the fade, so it never ended)
+  const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function showView(name) {
-    Object.entries(views).forEach(([key, el]) => el.hidden = key !== name);
+    // a page you leave mid fade drops its fade, so it isn't left half faded
+    Object.entries(views).forEach(([key, el]) => {
+      el.hidden = key !== name;
+      if (key !== name) el.classList.remove("page-in");
+    });
     const el = views[name];
-    if (!firstView && !calmMotion) {
+    if (!firstView && !calmMotion.matches) {
       el.classList.remove("page-in");
       void el.offsetWidth; // restarts the animation if it's the same page, eg next project
       el.classList.add("page-in");
-      el.addEventListener("animationend", () => el.classList.remove("page-in"), { once: true });
+      // only the page's own fade ending counts: animations inside the page
+      // bubble up here too and used to cut the fade short. added once per
+      // page, it used to add another listener every visit
+      if (!el.pageInDone) {
+        el.pageInDone = function (ev) {
+          if (ev.target === el && ev.animationName === "page-in") el.classList.remove("page-in");
+        };
+        el.addEventListener("animationend", el.pageInDone);
+      }
     }
     firstView = false;
     currentView = name;
     document.body.dataset.view = name;
     fadeImages(el);
   }
+
+  // and turned on part way through a fade, the CSS stops it there, so it
+  // never ends. drop it
+  calmMotion.addEventListener("change", function () {
+    if (calmMotion.matches) Object.values(views).forEach(el => el.classList.remove("page-in"));
+  });
 
   // images fade in as they load instead of popping in
   function fadeImages(root) {
@@ -1060,6 +1096,13 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     const data = new FormData(contactForm);
+    // maxlength only stops typing and pasting, so the limits are checked
+    // here too in case a script filled the form in
+    const tooLong = [...contactForm.querySelectorAll("[maxlength]")].find(field => field.value.length > field.maxLength);
+    if (tooLong) {
+      formNote.textContent = "That's a bit long to send. Please shorten your " + tooLong.name + " and try again.";
+      return;
+    }
     // the hidden box only gets filled in by spam bots
     if (data.get("_gotcha")) return;
     if (!FORM_ENDPOINT) return openMailApp(data);

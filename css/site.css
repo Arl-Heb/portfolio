@@ -2385,10 +2385,12 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* badges go to the top of each project on small screens */
+  /* badges go to the top of each project on small screens, and wrap onto
+     a second line when three don't fit (they hung off the edge at 360px) */
   .badges {
     grid-row: 1;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: flex-start;
   }
 }
@@ -3005,9 +3007,18 @@ footer {
   white-space: normal;
 }
 
-/* long testing log: the rows past the first ten hide until you ask */
+/* long testing log: until you ask for all of it, only the first few rows
+   show and each one is cut to three lines. screen readers still get it all */
 .cs-table-wrap.collapsed tr.more {
   display: none;
+}
+
+.cs-table-wrap.collapsed .test-what {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .test-more {
