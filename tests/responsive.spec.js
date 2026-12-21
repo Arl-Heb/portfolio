@@ -34,3 +34,19 @@ test("400% zoom (320px wide) keeps every page readable without sideways scrollin
   await page.goto("/#about");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+// the type tags on each project sat on one line on phones, so a project with
+// three (FixIt, EcoLiving) ran past its card at 360px and "Development" was cut
+// off. found by the monkey test
+for (const width of [320, 360]) {
+  test(`project type tags stay inside their project at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/#projects");
+    await expect(page.locator("#workView")).toBeVisible();
+    const over = await page.locator("#workView .badges").evaluateAll(rows => rows.flatMap(row => {
+      const edge = row.getBoundingClientRect().right;
+      return [...row.children].filter(tag => tag.getBoundingClientRect().right > edge + 0.5).map(tag => tag.textContent.trim());
+    }));
+    expect(over).toEqual([]);
+  });
+}
