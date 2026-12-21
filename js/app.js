@@ -594,6 +594,9 @@ document.addEventListener("DOMContentLoaded", function () {
       img.setAttribute("aria-label", "View full size: " + (img.alt || "image"));
     });
 
+    // the clickable Canopy demo (js/canopy-demo.js) sets itself up here
+    if (window.CanopyDemo) caseView.querySelectorAll(".canopy-demo").forEach(window.CanopyDemo.mount);
+
     // testing logs fill themselves in from testing.md
     caseView.querySelectorAll(".test-log").forEach(loadTestLog);
 
