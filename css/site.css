@@ -3534,3 +3534,122 @@ svg[data-vista]:not(.live) *,
     min-height: 880px;
   }
 }
+
+/* the Trade Me rules demo and the live demos hold their space the same way.
+   a live demo shows only its link out until its files have arrived */
+.tm-demo:not(.demo-ready) {
+  min-height: 470px;
+}
+
+.live-phone:not(.demo-ready) {
+  min-height: min(820px, 80vh);
+}
+
+.live-browser:not(.demo-ready) {
+  min-height: min(700px, 80vh);
+}
+
+.live-demo:not(.live-mounted) > :not(figcaption) {
+  display: none;
+}
+
+/* ~~~ before and after pictures you wipe between (compare() in projects.js) ~~~
+   the "before" picture sits on top and is cut off at --split, set by the
+   slider underneath or by dragging across the picture */
+.cs-compare {
+  max-width: 760px;
+}
+
+.compare-frame {
+  --split: 50%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink-line) 35%, transparent);
+  border-radius: 2px;
+  cursor: ew-resize;
+  /* up and down still scrolls the page on a phone, sideways moves the line */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.cs-fig.cs-compare .compare-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  cursor: inherit;
+  filter: none;
+  -webkit-user-drag: none;
+}
+
+.cs-fig.cs-compare .compare-frame .compare-before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.compare-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--aqua);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* the round grip in the middle of the line */
+.compare-line::after {
+  content: "↔";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  background: var(--aqua);
+  color: #001a16;
+  font-size: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.compare-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(13, 13, 12, 0.82);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.compare-tag-after {
+  right: 10px;
+  left: auto;
+}
+
+.compare-range {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 8px 0 0;
+  accent-color: var(--aqua);
+  cursor: ew-resize;
+}
+
+.compare-range:focus-visible {
+  outline: 3px solid var(--aqua);
+  outline-offset: 2px;
+}
