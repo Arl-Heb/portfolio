@@ -51,6 +51,7 @@ const BIG_IMAGES = {
   "nz-employees.webp": 1191, "nz-erd.webp": 1287, "nz-sitemap.webp": 1507,
   "nz-styleguide.webp": 1110, "nz-trello.webp": 1480, "opshop.webp": 2000,
   "pf-hero.webp": 1600, "pf-storm.webp": 1600, "pf-taranaki.webp": 1600,
+  "sr-before.webp": 2000, "sr-game.webp": 2000, "sr-start.webp": 2000, "sr-tiers.webp": 2000,
   "tm-after.webp": 2000, "tm-report.webp": 2000,
   "tm.webp": 2000
 };
@@ -1330,40 +1331,92 @@ window.PROJECTS = [
     ]
   },
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // Student management system
+  // Sweet Ranker
+  // facts come from the repo. the shuffle test replays one finished game's
+  // picks through the old and new ranking code
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
-    slug: "student-management",
-    tldr: { problem: "A school needed to manage students, teachers, courses and grades with different access levels.", role: "Solo", did: "Analysed requirements, designed UML class diagrams, then built it in C++ around OOP.", result: "A 2,800-line working app with admin and teacher logins and student reports.", evidence: ["A UML design done before the code, and the OOP structure it led to: inheritance, polymorphism and aggregation.", "How it's built"] },
-    short: "A C++ student and grades system, designed in UML first.",
-    types: ["dev"],
-    title: "Student management system",
-    info: "Console app · C++",
-    summary: "A 2,800-line C++ app for managing students, teachers, courses and grades, with admin and teacher logins, masked password entry and student reports. Planned with UML first and built around object-oriented design.",
-    tags: ["C++", "OOP", "UML", "Reports"],
-    cover: "cpp-ink.svg",
+    slug: "sweet-ranker",
+    tldr: { problem: "Asking someone to put 82 lollies in order is impossible. Asking which of two they'd rather eat is easy.", role: "Solo: idea, design and build", did: "A swipe game that turns quick this-or-that picks into a full ranking, with a tier list and a top 10 picture to share.", result: "Live, with 82 Kiwi lollies and a ranking that comes out the same whatever order you make your picks in.", evidence: ["The same picks shuffled 200 times: the old maths gave six different winners, the new maths gave one.", "The tricky bit: a fair ranking"] },
+    short: "A this-or-that game that ranks 82 Kiwi lollies and makes a top 10 to share.",
+    types: ["dev", "design"],
+    title: "Sweet Ranker",
+    info: "Web game · React and Three.js",
+    summary: "A game that finds your favourite Kiwi lolly. You get two at a time and pick the one you'd rather eat, and at the end all 82 are sorted into your own ranking and tier list, with a top 10 picture to send to your friends.",
+    tags: ["React", "Three.js", "Vite", "Game design", "Algorithms", "Testing"],
+    cover: "sr-game.webp",
     facts: [
-      ["My role", "Solo: analysis, UML design, build and review"],
-      ["Stack", "C++"],
-      ["Context", "Yoobee, Development Principles II"]
+      ["My role", "Solo: idea, design and build"],
+      ["Stack", "React, Vite, Three.js, Framer Motion, Vitest, deployed on Vercel"],
+      ["Data", "82 Kiwi lollies, each with a real photo"],
+      ["Status", "Live, free to play, no sign up"]
     ],
-    links: [],
+    links: [["Play it live", "https://sweet-ranker-uw98.vercel.app/"], ["View code on GitHub", "https://github.com/Arl-Heb/sweet-ranker"]],
     sections: [
       {
-        title: "Design first",
-        html: `<p>Before writing code, I worked through the requirements, identified where OOP concepts fit, and drew UML class diagrams. The build then followed the design rather than the other way round.</p>`
+        title: "The idea",
+        html: `
+          <p>Everyone in New Zealand has an opinion on lollies. But hand someone a list of 82 and ask them to put it in order, and they'll give up somewhere around number five.</p>
+          <p class="cs-callout">Pineapple Lumps or Jaffas? That one you can answer in a second. So the whole game is that question, over and over, and the maths does the sorting.</p>
+          ${fig("sr-start.webp", "The start screen on desktop, with a wall of lollies that changes each visit", "browser")}`
       },
       {
-        title: "How it's built",
+        title: "How it plays",
         html: `
-          <ul>
-            <li><b>Inheritance:</b> Student and Teacher both inherit from a Person base class.</li>
-            <li><b>Polymorphism:</b> each person reports their own role through a shared interface.</li>
-            <li><b>Aggregation:</b> a Course points to its Teacher without owning them.</li>
-            <li><b>Reports:</b> a StudentReport builds on a general Report class.</li>
-            <li><b>Logins:</b> admins can create teacher accounts, and passwords are masked as you type.</li>
-            <li><b>Cross-platform details:</b> console colours and safe time handling on both Windows and other systems.</li>
-          </ul>`
+          <ol class="cs-steps">
+            <li><b>Pick a length.</b> Quick is 99 rounds, Standard is 164 and Thorough is 246. More rounds means a more reliable list.</li>
+            <li><b>Choose between two.</b> Swipe or tap on a phone, click or use the arrow keys on a computer.</li>
+            <li><b>Never tried one?</b> Set it aside. It leaves the game and the game gets shorter, so nobody has to guess.</li>
+            <li><b>Get your ranking.</b> A full list, a tier list from S down to D, and a picture of your top 10 to share.</li>
+          </ol>
+          <div class="cs-trio">
+            ${fig("sr-phone-game.webp", "Picking on a phone", "phone")}
+            ${fig("sr-phone-list.webp", "The full list", "phone")}
+            ${fig("sr-phone-tiers.webp", "The tier list", "phone")}
+          </div>`
+      },
+      {
+        title: "The tricky bit: a fair ranking",
+        html: `
+          <p>With 82 lollies there are 3,321 possible pairs, and nobody is sitting through that. A Standard game asks about 164 of them, so the ranking has to be worked out from about 5% of the answers.</p>
+          <p>The first version used Elo, the rating system from chess. It's great for choosing the next pair, because two lollies with close ratings are the most useful question to ask. But Elo updates after every pick, so an early win counts differently to a late one. The same answers in a different order gave a different list.</p>
+          <p>So I split the job in two. Elo still picks the matchups. The final ranking comes from a Bradley-Terry model, which looks at every pick at once, so the order can't matter.</p>
+          <p>To check it, I took the picks from one finished Standard game, shuffled them 200 times, and ranked every shuffle both ways:</p>
+          ${stats([["6", "different winners with Elo"], ["1", "winner with the new ranking"], ["29", "places one lolly moved with Elo, 0 with the new one"]])}
+          <p>One more fix was needed. A lolly that wins every round has no upper limit in that model, so its score shoots off to infinity. Each lolly gets one pretend win and one pretend loss against an average lolly, which keeps the scores sensible and pulls ones with only a few rounds towards the middle.</p>`
+      },
+      {
+        title: "Before and after",
+        html: `
+          <p>The first version worked, but it was a phone layout stretched across a big screen. A wrong tap couldn't be undone, and a refresh lost your game.</p>
+          ${pair("sr-before.webp", "Before: small cards in a big empty panel", "sr-game.webp", "After: bigger cards, a live top 8 and your last picks", "browser")}
+          ${baTable([
+            ["Lollies", "34", "82, all with real photos"],
+            ["Game length", "One fixed length", "Quick, Standard or Thorough"],
+            ["A lolly you've never had", "You had to guess", "Set it aside and play fewer rounds"],
+            ["A wrong tap", "Stuck with it", "Undo, as far back as you like"],
+            ["Refreshing the page", "Lost the game", "Picks up where you left off"],
+            ["Ranking", "Elo, so pick order changed the result", "Fitted from every pick at once"],
+            ["Sharing", "Copy as text", "A top 10 picture, or text"],
+            ["Desktop", "The phone layout, stretched", "Its own layout, with keyboard shortcuts"],
+            ["Tests", "None", "19, run on every push"]
+          ])}
+          ${fig("sr-tiers.webp", "Results on desktop: your number one on the left, the tier list on the right", "browser")}`
+      },
+      {
+        title: "Decisions",
+        html: `
+          ${decision("Real photos, not drawings", "You recognise a lolly by its packet or its shape, so every one is a real photo on plain white. Many come from Open Food Facts, and each of those is credited in the repo.", "A few lollies had no photo I could use, so they were left out.")}
+          ${decision("A game is just a list of picks", "The app only stores what you picked and what you set aside. Ratings, progress and the live top 8 are all worked out from that list, so undo is simply removing the last item, and saving a game is saving one short list.", "Everything is worked out again after each pick, which is fine at this size.")}
+          ${decision("The background comes second", "The floating 3D lollies are the heaviest part of the app, so they load after the game is on screen. Small screens get half as many, and they're switched off for anyone who has asked for reduced motion.", "The background pops in a moment after everything else.")}
+          ${decision("Music with no audio files", "The chiptune is generated in the browser with the Web Audio API, and it's off until you turn it on.", "Writing a tune in code is slower than dropping in an MP3.")}`
+      },
+      {
+        title: "Testing and what's next",
+        html: `
+          <p>The ranking and matchup code are plain functions, so they're easy to test. There are 19 tests, including that the order of picks never changes the result, that no pair shows more than twice while there are others left, and that undoing a pick puts the ratings back exactly. They run with a build and a security audit on every push.</p>
+          <p>If I take it further, I'd like a shared leaderboard, so you can see how your number one compares with everyone else's.</p>
+          <p class="chart-cap">Many of the lolly photos in these screenshots are from <a href="https://github.com/Arl-Heb/sweet-ranker/blob/main/public/lollies/CREDITS.md">Open Food Facts contributors</a>, under CC BY-SA 3.0.</p>`
       }
     ]
   }
