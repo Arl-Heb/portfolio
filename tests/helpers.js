@@ -3,7 +3,7 @@ const { expect } = require("@playwright/test");
 
 // every page the router knows, and the case studies with a page
 const PAGES = ["home", "projects", "about", "contact"];
-const CASE_STUDIES = ["this-site", "alley-apparel", "clash-hub", "trade-me-checker", "car-insurance", "op-shop-guide", "fixit", "nzftc", "ecoliving", "diego", "student-management"];
+const CASE_STUDIES = ["this-site", "alley-apparel", "clash-hub", "trade-me-checker", "car-insurance", "op-shop-guide", "fixit", "nzftc", "ecoliving", "diego", "sweet-ranker"];
 const ROUTES = [...PAGES, ...CASE_STUDIES];
 
 // collects console errors, uncaught errors and content security policy
