@@ -1,6 +1,6 @@
 // ~~~ Sweet Ranker demo (Sweet Ranker case study) ~~~
 // a small playable version of the game: 8 lollies and 12 quick picks instead
-// of 82 and 164. the matchups and the ranking work the same way as the real
+// of 82 and up to 205. the matchups and the ranking work the same way as the real
 // one: Elo chooses the next pair, then every pick is fitted at once for the
 // list. a game is a list of picks, so undo just drops the last one.
 // app.js loads this file and calls sweetDemo(box) when you scroll near the
