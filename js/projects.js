@@ -1370,8 +1370,8 @@ window.PROJECTS = [
         title: "How it plays",
         html: `
           <ol class="cs-steps">
-            <li><b>Pick your lollies.</b> All 82, or a shorter game: 24 Kiwi classics, 29 chocolates or 53 dairy lollies.</li>
-            <li><b>Pick a length.</b> Lengths are shown in minutes, not rounds, because that's what people want to know. Quick with everything is about 3 minutes, and Kiwi classics is about 1.</li>
+            <li><b>Pick your lollies.</b> All 82, or a shorter game: 24 Kiwi classics, 30 chocolates, 34 dairy lollies (the loose pick-and-mix kind) or 26 bagged ones.</li>
+            <li><b>Pick a length.</b> Lengths are shown in minutes, not rounds, because that's what people want to know. Quick with everything is about 3 minutes, and a Quick game of any other set is about 1.</li>
             <li><b>Choose between two.</b> Tap on a phone, click or use the arrow keys on a computer.</li>
             <li><b>Never tried one?</b> Set it aside. It leaves the game and the game gets shorter, so nobody has to guess.</li>
             <li><b>Get your ranking.</b> A full list, a tier list from S down to D, and a picture of your top 10 to share.</li>
@@ -1400,7 +1400,7 @@ window.PROJECTS = [
           ${pair("sr-before.webp", "Before: small cards in a big empty panel", "sr-game.webp", "After: bigger cards, a live top 8 and your last picks", "browser")}
           ${baTable([
             ["Lollies", "34", "82, all with real photos"],
-            ["Choosing a game", "Everything, at one fixed length", "Four sets of lollies and three lengths, from about a minute"],
+            ["Choosing a game", "Everything, at one fixed length", "Five sets of lollies and three lengths, from about a minute"],
             ["A lolly you've never had", "You had to guess", "Set it aside and play fewer rounds"],
             ["A wrong tap", "Stuck with it", "Undo, as far back as you like"],
             ["Refreshing the page", "Lost the game", "Picks up where you left off"],
@@ -1408,7 +1408,7 @@ window.PROJECTS = [
             ["Sharing", "Copy as text", "A top 10 picture, or text"],
             ["Phone", "Two small cards side by side", "Two big cards, stacked"],
             ["Desktop", "The phone layout, stretched", "Its own layout, with keyboard shortcuts"],
-            ["Tests", "None", "22, run on every push"]
+            ["Tests", "None", "22, plus a layout check at six screen sizes, on every push"]
           ])}
           ${fig("sr-tiers.webp", "Results on desktop: your number one on the left, the tier list on the right", "browser")}`
       },
@@ -1423,7 +1423,8 @@ window.PROJECTS = [
       {
         title: "Testing and what's next",
         html: `
-          <p>The ranking and matchup code are plain functions, so they're easy to test. There are 22 tests, including that the order of picks never changes the result, that no pair shows more than twice while there are others left, and that undoing a pick puts the ratings back exactly. They run with a build and a security audit on every push.</p>
+          <p>The ranking and matchup code are plain functions, so they're easy to test. There are 22 tests, including that the order of picks never changes the result, that no pair shows more than twice while there are others left, and that undoing a pick puts the ratings back exactly.</p>
+          <p>Looks are tested too. A script plays a whole game in a real browser at six screen sizes, from a small phone to a desktop, and fails if any writing is covered, cut off or off the side of the screen. All of it runs on every push, along with a build and a security audit.</p>
           <p>If I take it further, I'd like a shared leaderboard, so you can see how your number one compares with everyone else's.</p>
           <p class="chart-cap">Many of the lolly photos on this page are from <a href="https://github.com/Arl-Heb/sweet-ranker/blob/main/public/lollies/CREDITS.md">Open Food Facts contributors</a>, under CC BY-SA 3.0.</p>`
       }
