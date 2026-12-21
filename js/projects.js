@@ -41,7 +41,8 @@ const BIG_IMAGES = {
   "ci-listing-ba.webp": 2400, "cr-features.webp": 1391, "cr-lofi-hifi.webp": 1616,
   "cr-mindmap.webp": 1547, "cr-screens.webp": 2400, "cr-styleguide.webp": 1104,
   "cr-survey.webp": 1703, "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245,
-  "aa-cover.webp": 2400, "aa-store-home.webp": 2400, "aa-store-shop.webp": 2400,
+  "aa-cover.webp": 2400, "cn-audit.webp": 1300, "cn-delivery.webp": 1490, "cn-desktop.webp": 2400,
+  "cn-kit.webp": 1400, "cn-signin.webp": 1040, "cn-states.webp": 1880, "cn-stock.webp": 1940, "aa-store-home.webp": 2400, "aa-store-shop.webp": 2400,
   "diego-clip-poster.webp": 1280, "diego.webp": 2000, "eco-final.webp": 1432,
   "eco-moodboard.webp": 1600, "eco-persona.webp": 1536, "eco-sitemap.webp": 1571,
   "eco-sketch.webp": 1195, "eco-work.webp": 1021,
@@ -321,17 +322,18 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "alley-apparel",
-    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built a custom store and a private back office, Canopy, with the stock rules living in the database where nothing can skip them.", result: "A working store and back office in private preview on free hosting. 197 database tests, 151 unit tests and 39 browser tests run on every change.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
+    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built the whole system end to end: a custom storefront and Canopy, a mobile-first ERP that runs inventory, purchasing, sales on every channel, packing, discounts, customers, profit and reporting from one database. It replaces a platform like Shopify and its paid apps, with the business rules enforced in PostgreSQL, where nothing can skip them.", result: "A working store and ERP in private preview, with live stock across every sales channel, no platform subscription and no monthly running cost. 348 database tests, 251 unit tests and 41 browser tests run on every change, against a 48-point security checklist.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
     featured: true,
-    short: "A custom online store and Canopy, its private back office: stock, deliveries and orders for a small clothing label.",
+    short: "A custom online store and Canopy, a mobile-first ERP for a small clothing label: inventory, purchasing, sales, packing and profit in one system.",
     types: ["dev", "design"],
-    title: "Alley Apparel and Canopy",
-    info: "Online store and back office · Next.js, PostgreSQL",
-    summary: "Alley Apparel is a small independent label selling handmade harem pants. Instead of renting a store from a platform, I designed and built a custom one: the store customers see, and Canopy, a private back office for stock, deliveries and orders that works on a phone. This is how it fits together, with most of the work in the parts nobody sees.",
-    tags: ["Next.js", "PostgreSQL", "Security", "Testing", "Figma", "Accessibility"],
+    title: "Alley Apparel and the Canopy ERP",
+    info: "Online store and ERP · Next.js, PostgreSQL",
+    summary: "Alley Apparel is a small independent label selling handmade harem pants across its own site, Trade Me and Designer Wardrobe. Instead of renting a store from a platform, I designed and built the whole system: the storefront customers see, and Canopy, a mobile-first ERP that runs inventory, purchasing, sales on every channel, packing, discounts, customers and profit from one PostgreSQL database. This is how it fits together, with most of the engineering in the parts nobody sees.",
+    tags: ["ERP", "Next.js", "PostgreSQL", "Security", "Testing", "Figma"],
     cover: "aa-cover.webp",
     facts: [
       ["My role", "Solo: design and build"],
+      ["Scope", "Storefront, plus an ERP for inventory, purchasing, sales, fulfilment, customers and finance"],
       ["Stack", "Next.js, TypeScript, Supabase (PostgreSQL, Auth, Storage), GitHub Actions, Netlify"],
       ["Design", "Figma, 14 rounds on Canopy's look"],
       ["Status", "Private preview. Card payments aren't switched on yet"]
@@ -348,7 +350,8 @@ window.PROJECTS = [
             <li><b>Control:</b> the platform owns the checkout, the look and the rules. If it changes its prices or its terms, the store has to go along with it.</li>
             <li><b>Data:</b> stock history and customers' details belong somewhere the label controls and backs up itself.</li>
           </ul>
-          <p class="cs-callout">So I built a custom store, back office and database the label owns, running on free plans.</p>`
+          <p>What the label really needed wasn't just a shop. It needed one system of record for stock, purchasing and orders across every channel: the job an ERP does in a bigger business, sized for a label run from a phone.</p>
+          <p class="cs-callout">So I built a custom store and ERP on a database the label owns, running on free plans with no monthly cost.</p>`
       },
       {
         title: "The store",
@@ -368,25 +371,67 @@ window.PROJECTS = [
       {
         title: "Designing Canopy",
         html: `
-          <p>Canopy is where the label's stock and orders are run. I wrote the brief as I went and refined it in Figma over 14 versions, from a frosted glass prototype to the final look: premium and quiet, like a small fashion label's own software rather than a generic dashboard.</p>
-          ${decision("Dark for arriving, light for working", "Sign in, the two-step code and the top of Today sit on a blurred forest photo in deep green. The screens for counting stock, recording deliveries and packing orders are calm ivory panels with forest green buttons.", "Two looks to keep consistent, so both live in one style kit in Figma.")}
-          ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour so they're easy to read and pass contrast.", "Less atmosphere on the busiest screens, on purpose.")}
-          ${decision("Newsreader and Public Sans", "Newsreader gives headings an editorial feel. Public Sans does everything else, because a serif in a dense stock table is hard to scan.", "A second font to load, kept to the weights actually used.")}
-          ${decision("Stock first, colour only when it matters", "Each style shows its count per size as plain numbers. Only low and sold out sizes get a colour, so the problems stand out at a glance.", "Less colourful, but nothing competes with a size that needs reordering.")}
-          <p>Some things I took out along the way: a personal greeting, keyboard shortcut hints and decorative line art. They looked nice but didn't help anyone run the store.</p>`
+          <p>Canopy is the label's ERP, where stock, deliveries and orders are run, mostly on a phone between other jobs. The brief was simple to say and hard to get right: it should feel like a small fashion label's own software, premium and quiet, not a generic dashboard, while staying fast to use with one hand.</p>
+          <p>I wrote the brief as I went and refined it in Figma over 14 versions. Each round was judged against the screens doing real work, with real product photos and realistic stock, not placeholders.</p>
+          <ol class="cs-steps">
+            <li><b>Glass prototype (v1 to v5).</b> Bold green, frosted glass cards and a forest photo behind everything. It looked striking, but numbers on glass were hard to read and it felt like a template.</li>
+            <li><b>Editorial rethink (v6).</b> I audited the prototype screen by screen and wrote a new brief: stock data first, minimal glass, blur and shadow, and a plan for every state of every action.</li>
+            <li><b>Forest headers (v8).</b> The forest photo moved into headers, blurred under a deep green overlay, with fine line art. The line art didn't earn its place and was removed.</li>
+            <li><b>Hybrid (v9).</b> The early versions had the soul and the later ones had the structure, so the two were combined: the photo where you arrive, solid surfaces where you work.</li>
+            <li><b>All dark, then dark and cream (v11 to v13).</b> I tried deep green everywhere, then a dark frame around cream work sheets, then translucent green panels. Every version kept text at WCAG AA contrast.</li>
+            <li><b>Refined hybrid (v14, final).</b> Dark botanical for arriving, light botanical for working, one style kit for both.</li>
+          </ol>
+          ${fig("cn-audit.webp", "The planning board in Figma: what the audit of the glass prototype found, the redesign plan, and the rules for the hybrid", "wide")}
+          ${decision("Dark for arriving, light for working", "Sign in, the two-step code, the top of Today and every phone header sit on a blurred forest photo in deep green. Stock, orders, products, deliveries and settings are warm ivory panels with forest green headings and buttons. The tab bar and the desktop sidebar stay dark, so the frame never changes.", "Two treatments to keep consistent, so both share one style kit.")}
+          ${fig("cn-signin.webp", "Sign in and the two-step code, the dark botanical treatment on a blurred forest photo")}
+          ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour, so they're easy to read and pass WCAG AA contrast.", "Less atmosphere on the busiest screens, on purpose.")}
+          ${decision("Stock first, colour only when it matters", "Each style shows its count per size as plain numbers. Only running low and sold out sizes get colour, clay and soft red, so the problems stand out at a glance.", "Less colourful, but nothing competes with a size that needs reordering.")}
+          <p>Some things came out along the way: a personal greeting, keyboard shortcut hints, decorative line art and icons on buttons. They looked nice but didn't help anyone get a job done.</p>`
       },
       {
-        title: "What Canopy does",
+        title: "The style kit",
         html: `
+          <p>Everything in Canopy comes from one style kit in Figma, with colour, text and effect styles and a small set of components.</p>
+          ${fig("cn-kit.webp", "The Canopy style kit: colours with their jobs, the type scale, and every component with its states")}
+          ${decision("Newsreader and Public Sans", "I started with Bricolage Grotesque and Instrument Sans, then moved to Newsreader for titles, which gives the editorial feel, and Public Sans for everything you read and tap. A serif in a dense stock table is hard to scan, so it never appears in tables or form labels.", "A second font to load, kept to the weights actually used.")}
+          ${decision("Numbers that line up", "Counts and money use Public Sans with tabular numerals in fixed-width cells, so columns of stock line up and a 1 never shifts the row next to it.", "Slightly wider numbers than the default.")}
+          <ul>
+            <li><b>Colour:</b> deep forest, panel green and quiet green for the dark frame; warm ivory and white panels for work areas; a cream primary button on dark and forest green on ivory; clay for running low and soft red for sold out and errors, each with a darker wash for its cell.</li>
+            <li><b>Components:</b> buttons (primary, secondary, quiet, danger, saving and disabled), size cells (OK, low, out), status tags (paid, packed, posted, low, out, draft, live, short, new), the tab bar, a toast, text fields (default, focus, error) and a segmented control.</li>
+            <li><b>Rules:</b> 48 point controls, 56 point tab targets, 8 point spacing steps, 16 pixel screen margins, and text-only buttons, with an icon only where the word alone is unclear.</li>
+          </ul>`
+      },
+      {
+        title: "Canopy: an ERP sized for a small label",
+        html: `
+          <p>An ERP (enterprise resource planning system) keeps a business's stock, purchasing, sales and records in one place, so every part of the business works from the same numbers. Big ERPs are built for warehouses and finance teams. Canopy covers the same core modules for a label that ships from home, on one shared database with the storefront.</p>
+          <ul>
+            <li><b>Inventory:</b> stock per size with a full audit trail, running-low levels, and a stocktake mode on the phone that only saves the differences and refuses to save if stock moved mid-count.</li>
+            <li><b>Planning:</b> reorder suggestions worked out from eight weeks of sales speed, delivery time and how many days of stock to keep, ticked straight into a supplier order.</li>
+            <li><b>Purchasing:</b> supplier orders tracked from ordered to in transit to arrived, with landed cost (exchange rate, freight and duty), deliveries counted in against what was ordered, and short sizes chased, resent, credited or written off.</li>
+            <li><b>Sales and fulfilment:</b> website orders and sales on Trade Me, Designer Wardrobe or in person, all taking from the same stock; returns and exchanges; and a To pack today screen sorted by the 1 pm post cut-off, with every label printed at once.</li>
+            <li><b>Pricing and promotions:</b> discount codes (percent, dollars or free postage, with minimum spend, dates and use limits) and bundles such as any three pairs for a set price, all worked out in the database.</li>
+            <li><b>Customers:</b> buyers from every channel in one list, with repeat and lapsed buyers, notes, and a button to remove someone's details on request.</li>
+            <li><b>Finance:</b> profit and loss, expenses, profit per style after landed cost, fees and discounts, slow sellers, and exports ready for Xero.</li>
+            <li><b>Catalogue and reporting:</b> styles, sizes, SKUs, photos and prices with every price change recorded, a dashboard built from stock history, and a summary email every Monday at 8 AM with last week's sales, profit, best sellers and what to reorder.</li>
+          </ul>
+          <p>On a phone it's five tabs (Today, Stock, Orders, Products and More); on desktop, a sidebar. Each workflow was designed with its loading, success, error, empty and validation states, and protection against a double tap saving twice.</p>
           <ol class="cs-steps">
-            <li><b>Today.</b> What needs doing now: orders to pack, sizes running low or sold out, and deliveries on the way, with the week's sales.</li>
-            <li><b>Stock.</b> Every style by size. One way to change a count, showing now, change and after, with a reason: received, returned, damaged, stocktake, or sold elsewhere on Trade Me, Designer Wardrobe or in person.</li>
-            <li><b>Deliveries.</b> A delivery from the makers is entered size by size and saved all at once or not at all, so a half-recorded delivery can't happen.</li>
+            <li><b>Today.</b> What needs doing now: orders to pack, sizes running low or sold out, and deliveries on the way, with the week's sales and recent sales from every channel.</li>
+            <li><b>Stock.</b> Every style by size, with its own history page. There's one way to change a count, and it shows now, change and after before you save, with a reason: received, returned, damaged, stocktake, or sold elsewhere on Trade Me, Designer Wardrobe or in person. A change can be undone for two minutes, checked on the server.</li>
+            <li><b>Purchasing and deliveries.</b> An expected delivery is entered against a supplier order, so Today shows pairs on the way and each size reads "3 of 4" as it's counted in. The delivery saves all at once or not at all, so a half-recorded delivery can't happen, and it can be undone for 7 days if it was entered wrong.</li>
             <li><b>Orders.</b> To pack, posted and needs a look. Each order moves forward only: packed, posted with an NZ Post tracking number, then delivered, with who and when recorded.</li>
-            <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one. Photos are shrunk on the phone before they upload.</li>
-            <li><b>Reports.</b> Stock counts, stock history and price history as spreadsheets.</li>
+            <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one as a draft. Photos are shrunk on the phone before they upload.</li>
+            <li><b>Reports and alerts.</b> Stock counts, stock history and price history as spreadsheets, and a running-low level for each size.</li>
+            <li><b>Scheduled jobs.</b> An hourly job brings new Trade Me sales into an inbox to record or ignore, and a weekly job sends the Monday summary. Both run from GitHub Actions and only answer requests signed with a secret.</li>
           </ol>
-          <p>It's one app with the store, sharing the same database, so a pair sold on Trade Me and recorded in Canopy is off the website straight away.</p>`
+          ${fig("cn-stock.webp", "Stock on a phone: every style by size, one style's counts and history, the adjust sheet showing now and after, and the saved note with Undo", "wide")}
+          ${fig("cn-delivery.webp", "Recording a delivery: every style on one screen counted against what was expected, the differences called out before saving, then a summary", "wide")}
+          ${fig("cn-desktop.webp", "On desktop: Stock with a side panel for the selected style, and Today", "wide")}
+          ${fig("cn-states.webp", "States designed for every action: loading, empty, saving, done with undo, could not save, field errors, already recorded and offline", "wide")}
+          ${decision("Errors that say what's true now", "If stock changed while the sheet was open, say because a website order came in, Canopy says what happened, shows the new count and offers to save with it. Nothing typed is lost.", "More states to design and build than a plain error message.")}
+          ${decision("Selling elsewhere in one tap", "Trade Me and Designer Wardrobe sales are recorded as Sold elsewhere with the channel, so the pair comes off the website straight away and the history shows where it went. Designer Wardrobe has no API, so a quick manual step is the reliable option there. Trade Me sales are also pulled in hourly once its API access is approved, into an inbox where each one is recorded or ignored, never added blindly.", "Designer Wardrobe sales still rely on someone recording them.")}
+          <p>It's one app with the store, sharing the same database, so stock is live everywhere: a pair recorded in Canopy is off the website on the next page load. That single source of truth is what makes it an ERP rather than an admin screen bolted onto a shop.</p>`
       },
       {
         title: "Stock that can't go wrong",
@@ -426,10 +471,12 @@ window.PROJECTS = [
       {
         title: "Cyber security",
         html: `
-          <p>It's a store with customers' names and addresses in it, so I treated security as part of the build, not a check at the end.</p>
+          <p>It's a store with customers' names and addresses in it, so I treated security as part of the build, not a check at the end. Every change is checked against a 48-point security and quality checklist, drawn from public scans of real web apps and the Next.js security releases, and the project's docs record where it stands on each point.</p>
           <ul>
             <li><b>Private code.</b> The repository is private. This page describes how it works, not where anything lives.</li>
             <li><b>Locked-down back office.</b> Signing in to Canopy takes a password and a six digit code from an authenticator app. Every page and action checks on the server, and the database checks again, so a missed check in one layer isn't enough.</li>
+            <li><b>Rate limits on every guess.</b> Wrong passwords, wrong six digit codes and reset emails are each limited per visitor or per account, then locked out for 15 minutes. Failed tries are logged without ever recording what was typed.</li>
+            <li><b>Sessions scripts can't read.</b> Sign-in cookies are HttpOnly, so even a script injected into a page couldn't steal a Canopy session.</li>
             <li><b>Deny by default.</b> Row Level Security is on for every table, and new tables start with no access for anyone. A test fails CI if any table is missing it, or if a visitor can write anywhere.</li>
             <li><b>Secrets stay on the server.</b> The build fails if a server-only key is imported into browser code, and every pull request gets a secret scan.</li>
             <li><b>Never trust the browser.</b> Prices, totals, user ids and stock levels sent by a browser are ignored and worked out on the server.</li>
@@ -437,7 +484,17 @@ window.PROJECTS = [
             <li><b>Spreadsheet injection.</b> Report text that starts with characters like = or + is neutralised, so a style name can't run as a formula when the file opens in Excel.</li>
             <li><b>A gate on the preview.</b> The free hosting plan has no password protection, so I built one: a signed cookie that never holds the password, a constant-time comparison, slowed-down wrong guesses and no open redirects. The preview is also hidden from search engines.</li>
             <li><b>Browser protections.</b> A Content Security Policy, HSTS and other security headers on every page, and a check for known vulnerable packages in CI.</li>
+            <li><b>Supply chain.</b> Build tools and CI actions are pinned to exact versions and commits, and the CI checkout keeps no credentials, so a compromised tool update can't reach the database secrets used by the backup job.</li>
+            <li><b>Encrypted connections.</b> Tokens for outside services such as Xero are stored encrypted with AES-256-GCM, and scheduled jobs are refused unless they carry a secret, checked in constant time.</li>
+            <li><b>Errors that give nothing away.</b> Branded error pages show a plain message and a short reference that matches the server log, never a stack trace.</li>
           </ul>`
+      },
+      {
+        title: "Performance",
+        html: `
+          <p>A performance pass found that every page was downloading code and fonts it never used: a validation library in browser code that only needed to check an id, and the back office's fonts loading on the shop. Each area now loads only its own code and fonts, with a lint rule so it can't creep back in.</p>
+          ${stats([["853 → 641 KB", "home page weight on a phone"], ["588 → 377 KB", "shop page weight"], ["520 → 375 KB", "each Canopy screen"], ["28 KB", "unused JavaScript left, down from 99 KB"]])}
+          <p>Shop and product pages now score 95 to 98 for performance in Lighthouse on a phone, up from the low to mid 80s.</p>`
       },
       {
         title: "Backups and hosting",
@@ -449,12 +506,13 @@ window.PROJECTS = [
       {
         title: "Testing",
         html: `
-          ${stats([["197", "database tests on security rules and stock functions"], ["151", "unit tests"], ["39", "browser tests on the shop and Canopy"], ["0", "axe accessibility issues on the shop"]])}
+          ${stats([["348", "database tests on security rules, stock, money and discounts"], ["251", "unit tests"], ["41", "browser tests on the shop and Canopy"], ["0", "axe accessibility issues on the shop"]])}
           ${testTable([
             ["Last pair race", "CI, real database", "12 connections check out the last pair at once. Exactly one wins and the held count is 1.", "pass"],
             ["Opposite order baskets", "CI, real database", "20 baskets with the same sizes in opposite orders. No deadlocks, because sizes are always locked in the same order.", "pass"],
             ["Who can do what", "Database tests", "Visitors, customers, each admin role and admins without two-step sign-in, checked against every table and function.", "pass"],
             ["Rewriting history", "Database tests", "Editing or deleting stock or order history is refused, even for the database owner.", "pass"],
+            ["Daylight saving", "Unit tests, NZ dates", "The 30-day chart skipped a day when the clocks went forward. Days are now counted on the New Zealand calendar, with tests either side of the change.", "fixed"],
             ["Restore from backup", "GitHub Actions, nightly", "Each backup is restored into an empty database and counted before it's kept.", "pass"],
             ["Storage blocked in the browser", "Shop, private browsing", "The bag broke when the browser blocked saved data. It now works for that visit instead of failing.", "fixed"],
             ["Accessibility", "Shop, phone and desktop", "Built to WCAG 2.2 AA. axe found 0 issues and Lighthouse scored 100 for accessibility, best practices and SEO.", "pass"]
@@ -466,7 +524,7 @@ window.PROJECTS = [
           <ul>
             <li><b>Card payments.</b> The database side of checkout is built and tested. Stripe goes live only once everything else is right.</li>
             <li><b>Order emails.</b> Thanks for your order and on its way emails are written and tested, and switch on with the shop's own domain.</li>
-            <li><b>Canopy's new look in code.</b> The app works today with an earlier design. Next is bringing in the final Figma design, plus undo and a per-style history that so far only exist in the design.</li>
+            <li><b>Live connections.</b> The Trade Me sync and Xero connection are built and tested against sample data, and switch on once the label's API access is approved.</li>
           </ul>`
       }
     ]
