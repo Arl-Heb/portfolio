@@ -44,7 +44,8 @@ test("6: the contact form has length limits and won't send past them", async ({ 
 
 test("8: no leftover scratch files, and every site script is used", () => {
   expect(tracked.filter(f => /^tests\/[._]/.test(f) || /\.(bak|orig|tmp|old)$/.test(f))).toEqual([]);
-  const html = fs.readFileSync("index.html", "utf8");
+  // in the page itself, or fetched by app.js when one page needs it
+  const html = fs.readFileSync("index.html", "utf8") + fs.readFileSync("js/app.js", "utf8");
   const unused = tracked.filter(f => /^js\/.*\.js$/.test(f)).filter(f => !html.includes(f));
   expect(unused).toEqual([]);
 });

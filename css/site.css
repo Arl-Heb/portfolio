@@ -3995,3 +3995,430 @@ svg[data-vista]:not(.live) *,
 @media (prefers-reduced-motion: reduce) {
   .cd-toast { transition: none; }
 }
+
+/* ~~~ live demos in case studies (js/live-demo.js) ~~~
+   the real app in a phone or browser frame. the frame shows the project's
+   picture and a button, and the app only loads once the button is pressed */
+.cs-fig.live-demo {
+  margin: 28px 0 34px;
+}
+
+.live-phone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* wider than the screenshot phones, real apps need at least 360px */
+.live-phone .frame-phone {
+  width: min(100%, 406px);
+}
+
+.live-browser .frame-browser {
+  max-width: 980px;
+}
+
+.live-screen {
+  position: relative;
+  overflow: hidden;
+  background: #0d0d0c;
+}
+
+.live-phone .live-screen {
+  height: min(740px, 72vh);
+  border-radius: 28px;
+}
+
+.live-browser .live-screen {
+  height: min(620px, 74vh);
+}
+
+/* the project's picture, dimmed so the words on top are easy to read */
+.cs-fig.live-demo .live-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  cursor: default;
+  filter: brightness(0.3) saturate(0.8);
+}
+
+.live-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.live-intro b {
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.cs-body .live-intro ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-body .live-intro li {
+  max-width: 300px;
+  margin: 0 0 6px;
+  color: var(--text-soft);
+  font-size: 14.5px;
+}
+
+.live-start {
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cs-body .live-wait {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--grey);
+  font-size: 14.5px;
+}
+
+/* once it's started the picture and words go, and the app fades in when
+   it has loaded (a blank frame flashes white otherwise) */
+.live-demo.on .live-cover,
+.live-demo.on .live-intro {
+  display: none;
+}
+
+.live-demo.on .live-wait {
+  display: flex;
+}
+
+.live-screen iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.live-demo.loaded .live-screen iframe {
+  opacity: 1;
+}
+
+.live-bar {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.live-bar[hidden] {
+  display: none;
+}
+
+.live-bar button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.live-bar button:hover {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.live-phone figcaption {
+  max-width: 406px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-screen iframe {
+    transition: none;
+  }
+}
+
+/* ~~~ Trade Me rules demo (js/tm-demo.js) ~~~
+   a small form and a report, in the same boxes and pills as the rest */
+.tm-demo {
+  max-width: 760px;
+  margin: 24px 0 10px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--ink-line) 18%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--night) 70%, black);
+}
+
+.tm-form {
+  display: grid;
+  gap: 14px;
+}
+
+.tm-field {
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.tm-field input,
+.tm-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--night) 60%, black);
+  color: var(--text);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.tm-field input:focus,
+.tm-field textarea:focus {
+  outline: none;
+  border-color: var(--aqua);
+}
+
+.tm-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tm-buttons .btn {
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tm-sample {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tm-sample:hover {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.tm-report {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--ink-line) 18%, transparent);
+}
+
+.cs-body .tm-demo p,
+.cs-body .tm-demo li {
+  max-width: none;
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.cs-body .tm-demo .tm-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.cs-body .tm-findings {
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-body .tm-findings li {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-left: 2px solid color-mix(in srgb, var(--ink-line) 40%, transparent);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.tm-findings b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* the listing's own words, set apart from what the rule made of them */
+.cs-body .tm-demo .tm-evidence {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.tm-evidence span {
+  color: var(--grey);
+}
+
+.cs-body .tm-demo .tm-note {
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.cs-body .tm-demo .tm-error {
+  color: #e8a79d;
+}
+
+@media (max-width: 600px) {
+  .tm-demo {
+    padding: 16px;
+  }
+
+  .tm-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ~~~ before and after pictures you wipe between (compare() in projects.js) ~~~
+   the "before" picture sits on top and is cut off at --split, set by the
+   slider underneath or by dragging across the picture */
+.cs-compare {
+  max-width: 760px;
+}
+
+.compare-frame {
+  --split: 50%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink-line) 35%, transparent);
+  border-radius: 2px;
+  cursor: ew-resize;
+  /* up and down still scrolls the page on a phone, sideways moves the line */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.cs-fig.cs-compare .compare-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  cursor: inherit;
+  filter: none;
+  -webkit-user-drag: none;
+}
+
+.cs-fig.cs-compare .compare-frame .compare-before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.compare-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--aqua);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* the round grip in the middle of the line */
+.compare-line::after {
+  content: "↔";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  background: var(--aqua);
+  color: #001a16;
+  font-size: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.compare-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(13, 13, 12, 0.82);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.compare-tag-after {
+  right: 10px;
+  left: auto;
+}
+
+.compare-range {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 8px 0 0;
+  accent-color: var(--aqua);
+  cursor: ew-resize;
+}
+
+.compare-range:focus-visible {
+  outline: 3px solid var(--aqua);
+  outline-offset: 2px;
+}
