@@ -1,6 +1,6 @@
 # Standing checklist
 
-Sixteen checks for the common faults of AI-built apps. Go through them before merging any change, and in full whenever the site gains something new (a form, a login, a database, a payment, a new package).
+Sixteen checks for common faults in web apps. Go through them before merging any change, and in full whenever the site gains something new (a form, a login, a database, a payment, a new package).
 
 This portfolio is a static site on GitHub Pages: no server, database, logins, cookies or payments of its own. Points marked **n/a today** have nothing to check yet. The moment the site gains the thing they're about, they apply in full. `tests/checklist.spec.js` fails if a database, cookie or payment library appears, as a reminder to come back here.
 
