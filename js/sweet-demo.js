@@ -3,8 +3,8 @@
 // of 82 and 164. the matchups and the ranking work the same way as the real
 // one: Elo chooses the next pair, then every pick is fitted at once for the
 // list. a game is a list of picks, so undo just drops the last one.
-// app.js calls sweetDemo(box) when the case study opens. if this file fails to
-// load, the box keeps its link to the full game
+// app.js loads this file and calls sweetDemo(box) when you scroll near the
+// demo. if it fails to load, the box keeps its link to the full game
 (function () {
   const LOLLIES = [
     ["Pineapple Lumps", "sd-lumps.webp"], ["Jaffas", "sd-jaffas.webp"], ["Jet Planes", "sd-planes.webp"],
