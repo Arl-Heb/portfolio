@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return `
       <li class="project drift" data-types="${esc(project.types.join(" "))}">
         ${project.cover
-          ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 90vw, 340px")} alt="" loading="lazy" decoding="async">`
+          ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 260px, 340px")} alt="" loading="lazy" decoding="async">`
           : `<div class="project-thumb project-thumb-empty">${esc(project.tags[0])}</div>`}
         <div>
           <h2 class="project-title">${titleHTML}</h2>
@@ -79,9 +79,15 @@ document.addEventListener("DOMContentLoaded", function () {
   const orbitRing = document.getElementById("orbitRing");
   const orbitProjects = projects.filter(p => p.sections.length);
 
+  // a card is never wider than 400px and the 800px picture is sharp at up to
+  // 3 times that, so this asks for the small one. saying "400px" made phones
+  // with dense screens (2.6x and up) fetch the full 2000px covers, about
+  // 450 KB the home page didn't need
+  const ORBIT_SIZES = "260px";
+
   orbitRing.innerHTML = orbitProjects.map(p => `
     <a class="orbit-card" href="#${esc(p.slug)}" draggable="false">
-      ${p.cover ? `<img src="img/${esc(p.cover)}"${imgSet(p.cover, "400px")} alt="" draggable="false" loading="lazy" decoding="async">` : `<div class="orbit-noimg">${esc(p.tags[0])}</div>`}
+      ${p.cover ? `<img src="img/${esc(p.cover)}"${imgSet(p.cover, ORBIT_SIZES)} alt="" draggable="false" loading="lazy" decoding="async">` : `<div class="orbit-noimg">${esc(p.tags[0])}</div>`}
       <span class="orbit-shade" aria-hidden="true"></span>
       <div class="orbit-text">
         <span class="orbit-label">Project ${String(orbitProjects.indexOf(p) + 1).padStart(2, "0")}</span>
@@ -215,7 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // scrolling speeds it up for a moment, hovering slows it to a stop.
       // it eases between them, it used to freeze dead and jump back to speed
       const push = Math.max(-0.03, Math.min(0.03, scrollPush * 0.0004));
-      const target = orbitPaused ? 0 : baseSpeed + push;
+      const target = orbitPaused || now < holdUntil ? 0 : baseSpeed + push;
       // a flick coasts for a bit, everything else settles a little quicker
       const keep = Math.abs(orbitSpeed) > Math.abs(target) + 0.01 ? 0.975 : 0.95;
       orbitSpeed += (target - orbitSpeed) * ease(keep, frames);
@@ -254,6 +260,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (swipeRow) return; // the row scrolls itself
     dragging = true;
     seekAngle = null;
+    holdUntil = 0;
     startOrbit();
     dragMoved = false;
     dragStartX = event.clientX;
@@ -333,6 +340,49 @@ document.addEventListener("DOMContentLoaded", function () {
       startOrbit();
     });
     card.addEventListener("blur", () => orbitPaused = false);
+  });
+
+  // ~~~ previous and next ~~~
+  // the ring could only be turned by dragging, which not everyone can do, so
+  // there are two buttons as well and the arrow keys work when the ring or a
+  // card has focus. a step glides the next card to the front and holds it
+  // there for a few seconds before the ring carries on by itself
+  const orbitStatus = document.getElementById("orbitStatus");
+  let holdUntil = 0;
+
+  function stepOrbit(by) {
+    if (swipeRow) {
+      // on phones the cards are a row you swipe, so a step scrolls one card
+      const card = orbitCards[0].getBoundingClientRect().width + 16;
+      orbitEl.scrollBy({ left: by * card, behavior: orbitMotion ? "smooth" : "auto" });
+      return;
+    }
+    // from where it's heading, so quick presses add up instead of being lost
+    const from = seekAngle !== null ? seekAngle : orbitAngle;
+    const index = Math.round(-from / step) + by;
+    seekAngle = -index * step;
+    holdUntil = performance.now() + 4000;
+    if (!orbitMotion) {
+      orbitAngle = seekAngle;
+      seekAngle = null;
+      placeOrbit();
+    }
+    startOrbit();
+    const front = ((index % orbitCards.length) + orbitCards.length) % orbitCards.length;
+    orbitStatus.textContent = orbitProjects[front].title + ", project " + (front + 1) + " of " + orbitCards.length;
+  }
+
+  document.getElementById("orbitPrev").addEventListener("click", () => stepOrbit(-1));
+  document.getElementById("orbitNext").addEventListener("click", () => stepOrbit(1));
+
+  // left and right arrows move between the cards, like tabs do
+  orbitEl.addEventListener("keydown", function (event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const on = orbitCards.indexOf(document.activeElement);
+    if (on === -1) return;
+    event.preventDefault();
+    const by = event.key === "ArrowRight" ? 1 : -1;
+    orbitCards[(on + by + orbitCards.length) % orbitCards.length].focus();
   });
 
   sizeOrbit();

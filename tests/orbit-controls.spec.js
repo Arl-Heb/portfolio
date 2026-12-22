@@ -1,0 +1,107 @@
+// the project ring's previous and next buttons and arrow keys. dragging was
+// the only way to turn it, which WCAG 2.2 (2.5.7) says needs another way
+const { test, expect } = require("./fixtures");
+const { openRoute } = require("./helpers");
+
+const frontTitle = page => page.locator(".orbit-card.orbit-front h3").textContent();
+
+async function ready(page) {
+  await openRoute(page, "home");
+  await page.locator("#orbit").scrollIntoViewIfNeeded();
+  await expect(page.locator(".orbit-card.orbit-front")).toHaveCount(1);
+}
+
+test.describe("project ring controls", () => {
+  test("Next and Previous bring the neighbouring card to the front and say which", async ({ page }) => {
+    await ready(page);
+    const titles = await page.locator(".orbit-card h3").allTextContents();
+    // step to a known place first, the ring has been turning by itself
+    await page.locator("#orbitNext").click();
+    await expect(page.locator("#orbitStatus")).toContainText(" of " + titles.length);
+    const said = await page.locator("#orbitStatus").textContent();
+    const at = titles.findIndex(t => said.startsWith(t + ","));
+    expect(at).toBeGreaterThanOrEqual(0);
+    await expect.poll(() => frontTitle(page)).toBe(titles[at]);
+
+    await page.locator("#orbitNext").click();
+    const next = titles[(at + 1) % titles.length];
+    await expect(page.locator("#orbitStatus")).toHaveText(`${next}, project ${(at + 1) % titles.length + 1} of ${titles.length}`);
+    await expect.poll(() => frontTitle(page)).toBe(next);
+
+    await page.locator("#orbitPrev").click();
+    await page.locator("#orbitPrev").click();
+    const before = titles[(at - 1 + titles.length) % titles.length];
+    await expect.poll(() => frontTitle(page)).toBe(before);
+  });
+
+  test("the ring waits on the card you stepped to before turning again", async ({ page }) => {
+    await ready(page);
+    await page.locator("#orbitNext").click();
+    const said = await page.locator("#orbitStatus").textContent();
+    await page.waitForTimeout(2500);
+    // still the same card at the front 2.5 seconds later
+    expect(said.startsWith(await frontTitle(page) + ",")).toBe(true);
+  });
+
+  test("the buttons work from the keyboard and are big enough to press", async ({ page }) => {
+    await ready(page);
+    await expect(page.locator("#orbitPrev")).toHaveAttribute("aria-label", "Previous project");
+    await expect(page.locator("#orbitNext")).toHaveAttribute("aria-label", "Next project");
+    await page.locator("#orbitNext").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#orbitStatus")).not.toHaveText("");
+    for (const id of ["#orbitPrev", "#orbitNext"]) {
+      const box = await page.locator(id).boundingBox();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("left and right arrows move between the cards", async ({ page }) => {
+    await ready(page);
+    const cards = page.locator(".orbit-card");
+    await cards.nth(2).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(cards.nth(3)).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(cards.nth(1)).toBeFocused();
+    // and it wraps round the ends
+    await cards.first().focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(cards.last()).toBeFocused();
+    // the focused card is the one that comes to the front
+    await expect.poll(() => page.locator(".orbit-card.orbit-front").evaluate(el => el === document.activeElement)).toBe(true);
+  });
+
+  test("with reduced motion a step jumps straight there", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await ready(page);
+    await page.locator("#orbitNext").click();
+    const said = await page.locator("#orbitStatus").textContent();
+    expect(said.startsWith(await frontTitle(page) + ",")).toBe(true);
+  });
+
+  test("on a phone the buttons scroll the row of cards @mobile", async ({ page }) => {
+    await openRoute(page, "home");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    const before = await page.locator("#orbit").evaluate(el => el.scrollLeft);
+    await page.locator("#orbitNext").tap();
+    await expect.poll(() => page.locator("#orbit").evaluate(el => el.scrollLeft)).toBeGreaterThan(before + 100);
+    await page.locator("#orbitPrev").tap();
+    await expect.poll(() => page.locator("#orbit").evaluate(el => el.scrollLeft)).toBeLessThan(before + 50);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
+
+  test("phones fetch the small card pictures, not the full size ones @mobile", async ({ page }) => {
+    const big = [];
+    page.on("request", req => { const m = req.url().match(/\/img\/([^/]+\.webp)$/); if (m) big.push(m[1]); });
+    await openRoute(page, "home");
+    await page.locator("#orbit").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    // covers that have a small version must use it
+    const covers = await page.evaluate(() => window.PROJECTS.map(p => p.cover));
+    const hasSmall = await page.locator(".orbit-card img[srcset]").evaluateAll(imgs => imgs.map(img => img.getAttribute("src").split("/").pop()));
+    expect(big.filter(name => covers.includes(name) && hasSmall.includes(name))).toEqual([]);
+  });
+});
