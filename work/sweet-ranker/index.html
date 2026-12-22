@@ -20,7 +20,7 @@
   <title>Sweet Ranker · Arleia Hebberd</title>
   <!-- tells the CSS scripts are running. the hero only hides itself (to fade
        in after the stars) when this is set, so with no JS it just shows -->
-  <script src="js/boot.js?v=46"></script>
+  <script src="js/boot.js?v=47"></script>
   <meta name="description" content="A this-or-that game that ranks 82 Kiwi lollies and makes a top 10 to share. A case study by Arleia Hebberd.">
   <meta name="theme-color" content="#0c0f15">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -79,8 +79,8 @@
        (see fontsReady) so nothing jumps -->
   <link rel="preload" href="fonts/sora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=46">
-  <link rel="stylesheet" href="css/site.css?v=46">
+  <link rel="stylesheet" href="css/fonts.css?v=47">
+  <link rel="stylesheet" href="css/site.css?v=47">
 </head>
 <body>
   <!-- below is hidden until someone presses Tab, lets keyboard users skip the navbar -->
@@ -237,8 +237,10 @@
             <button type="button" data-filter="dev" aria-pressed="false">Development</button>
             <button type="button" data-filter="design" aria-pressed="false">UX/UI</button>
             <button type="button" data-filter="ba" aria-pressed="false">Business analysis</button>
+            <button type="button" data-filter="demo" aria-pressed="false">With a demo</button>
           </div>
         </div>
+        <p class="sr-only" id="filterStatus" role="status"></p>
         <ul class="project-list" id="projectList"></ul>
       </div>
     </section>
@@ -468,12 +470,13 @@
        in this order once it's ready -->
   <script defer src="vendor/three-r128.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"></script>
   <!-- safety net, kept separate so it still runs if the main script breaks -->
-  <script defer src="js/safety-net.js?v=46"></script>
-  <script defer src="js/charts.js?v=46"></script>
+  <script defer src="js/safety-net.js?v=47"></script>
+  <script defer src="js/charts.js?v=47"></script>
   <!-- all the project content lives in its own file -->
-  <script defer src="js/projects.js?v=46"></script>
-  <script defer src="js/ink.js?v=46"></script>
-  <script defer src="js/send-flight.js?v=46"></script>
-  <script defer src="js/app.js?v=46"></script>
+  <script defer src="js/image-sizes.js?v=47"></script>
+  <script defer src="js/projects.js?v=47"></script>
+  <script defer src="js/ink.js?v=47"></script>
+  <script defer src="js/send-flight.js?v=47"></script>
+  <script defer src="js/app.js?v=47"></script>
 </body>
 </html>

@@ -563,6 +563,14 @@ svg[data-vista] {
   color: var(--black);
 }
 
+/* how many projects each filter shows */
+.filter-count {
+  margin-left: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+
 .project-list {
   margin: 40px 0 0;
   padding: 0;
@@ -1104,6 +1112,7 @@ svg[data-vista] {
 .cs-cover {
   display: block;
   width: 100%;
+  height: auto;
   max-height: 560px;
   object-fit: cover;
   object-position: top;
@@ -1114,6 +1123,91 @@ svg[data-vista] {
 /* the numbered process strip under the cover */
 .cs-process {
   margin: 48px 0 16px;
+}
+
+/* ~~~ the rail beside a case study ~~~
+   a slim list of the sections in the left margin, only where there's room
+   for it (wide screens) and only once the full list above has scrolled away.
+   the section being read is marked with the four point star */
+.cs-rail {
+  display: none;
+}
+
+@media (min-width: 1400px) {
+  .cs-rail {
+    display: block;
+    position: fixed;
+    top: 50%;
+    left: max(20px, calc((100vw - 1040px) / 2 - 196px));
+    z-index: 5;
+    width: 164px;
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s;
+  }
+
+  .cs-rail.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .cs-rail ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs-rail button {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    min-height: 28px;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: var(--grey);
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: color 0.25s ease, opacity 0.25s ease;
+  }
+
+  .cs-rail button span {
+    flex: none;
+    width: 18px;
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .cs-rail button:hover {
+    color: var(--text);
+    opacity: 1;
+  }
+
+  .cs-rail button.on {
+    color: var(--aqua);
+    opacity: 1;
+  }
+
+  /* the number turns into the star on the section being read */
+  .cs-rail button.on span {
+    color: transparent;
+    background: var(--aqua);
+    -webkit-mask: var(--star) center / 11px 11px no-repeat;
+    mask: var(--star) center / 11px 11px no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-rail {
+    transition: none;
+  }
 }
 
 .cs-process h2 {
@@ -1684,6 +1778,9 @@ svg[data-vista] {
 .cs-fig img {
   display: block;
   max-width: 100%;
+  /* the tags carry each picture's real size so its space is held before it
+     loads. auto keeps that as a shape only, the sizes here still decide */
+  height: auto;
   max-height: 720px;
   border-radius: 12px;
   background: #fff;
@@ -2962,6 +3059,23 @@ footer {
   cursor: zoom-in;
   filter: brightness(0.86);
   transition: filter 0.3s ease, opacity 0.6s ease;
+}
+
+/* the same sizing as above, written as a width the browser can work out
+   before the picture has loaded: the narrowest of the column, 760px, as wide
+   as 520px tall allows, and the picture's real width. app.js gives each
+   picture its --ratio and --natural (from js/image-sizes.js). without this
+   an unloaded picture took almost no room, so the page grew by thousands of
+   pixels as you scrolled and a jump to a later section landed in the wrong
+   place */
+.cs-fig:not(.phone) img.sized {
+  /* the 2px is the picture's border, which the 520px and 760px include */
+  width: min(100%, 760px, calc(518px * var(--ratio) + 2px), calc(var(--natural) + 2px));
+}
+
+/* wide figures have no 760px limit */
+.cs-fig.wide img.sized {
+  width: min(100%, calc(518px * var(--ratio) + 2px), calc(var(--natural) + 2px));
 }
 
 .cs-fig:not(.phone) img:hover {

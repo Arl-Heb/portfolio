@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
       : `<span class="project-soon">Case study coming soon</span>`;
 
     return `
-      <li class="project drift" data-types="${esc(project.types.join(" "))}">
+      <li class="project drift" data-types="${esc(project.types.join(" "))}${hasDemo(project) ? " demo" : ""}">
         ${project.cover
           ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 260px, 340px")} alt="" loading="lazy" decoding="async">`
           : `<div class="project-thumb project-thumb-empty">${esc(project.tags[0])}</div>`}
@@ -401,8 +401,22 @@ document.addEventListener("DOMContentLoaded", function () {
     driftWatcher.observe(card);
   });
 
-  // filter buttons, All / Development / UX/UI / Business analysis
+  // filter buttons: All, the three kinds of work, and the ones with a demo
   const filterButtons = document.querySelectorAll(".filters button");
+  const filterStatus = document.getElementById("filterStatus");
+
+  // each button says how many projects it would show, so nobody has to press
+  // one to find out
+  filterButtons.forEach(function (button) {
+    const filter = button.dataset.filter;
+    const count = [...document.querySelectorAll(".project")].filter(item => filter === "all" || item.dataset.types.split(" ").includes(filter)).length;
+    const badge = document.createElement("span");
+    badge.className = "filter-count";
+    badge.textContent = count;
+    // read out as "Development, 9 projects" rather than "Development 9"
+    badge.setAttribute("aria-label", ", " + count + " projects");
+    button.appendChild(badge);
+  });
 
   filterButtons.forEach(function (button) {
     button.addEventListener("click", function () {
@@ -412,10 +426,14 @@ document.addEventListener("DOMContentLoaded", function () {
       filterButtons.forEach(b => b.setAttribute("aria-pressed", b === button));
 
       // show a project if it matches, hide it if it doesn't
+      let showing = 0;
       document.querySelectorAll(".project").forEach(function (item) {
         const types = item.dataset.types.split(" ");
         item.hidden = !(filter === "all" || types.includes(filter));
+        if (!item.hidden) showing++;
       });
+      // screen readers hear what changed, the list is below the buttons
+      filterStatus.textContent = "Showing " + showing + (showing === 1 ? " project" : " projects");
     });
   });
 
@@ -591,6 +609,42 @@ document.addEventListener("DOMContentLoaded", function () {
   const caseView = document.getElementById("caseView");
   let currentView = "home"; // the stars read this to know what to show
 
+  // ~~~ the rail beside a case study ~~~
+  // a case study can be eleven sections long and the list of them is only at
+  // the top, so on wide screens a slim copy sits in the left margin once
+  // you've scrolled past that list, and marks the section you're reading
+  let railWatchers = [];
+
+  function setUpRail() {
+    railWatchers.forEach(watcher => watcher.disconnect());
+    railWatchers = [];
+    const rail = caseView.querySelector(".cs-rail");
+    if (!rail || !("IntersectionObserver" in window)) return;
+    const buttons = [...rail.querySelectorAll("button")];
+    const sections = [...caseView.querySelectorAll(".cs-section")];
+
+    // the section crossing a line a third of the way down the screen is the
+    // one being read. before the first section reaches that line (you're
+    // still at the top, where the full list is) nothing is, so the rail hides
+    const crossing = new Set();
+    const reading = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) crossing.add(entry.target);
+        else crossing.delete(entry.target);
+      });
+      const at = sections.findIndex(section => crossing.has(section));
+      rail.classList.toggle("show", at !== -1);
+      if (at === -1) return;
+      buttons.forEach(function (button, i) {
+        button.classList.toggle("on", i === at);
+        if (i === at) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-33% 0px -66% 0px" });
+    sections.forEach(section => reading.observe(section));
+    railWatchers = [reading];
+  }
+
   // project links only ever go to web pages or email, so anything else
   // (eg a javascript: link) is dropped rather than put on the page
   function safeUrl(url) {
@@ -651,6 +705,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const processHTML = project.sections.map((section, i) =>
       `<li><button type="button" data-jump="${esc(sectionId(section.title))}"><span>${i + 1}</span>${esc(section.title)}</button></li>`).join("");
 
+    // the same list again, for the rail that follows you down a long case study
+    const railHTML = project.sections.map((section, i) =>
+      `<li><button type="button" data-jump="${esc(sectionId(section.title))}"><span aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${esc(section.title)}</button></li>`).join("");
+
     const sectionsHTML = project.sections.map((section, i) => `
       <section class="cs-section" id="${esc(sectionId(section.title))}">
         <div class="cs-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</div>
@@ -690,20 +748,37 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="buttons">${linksHTML}</div>
         </header>
         ${tldrHTML}
-        ${project.cover ? `<img class="cs-cover" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 100vw, 1100px")} alt="${esc(project.title)}">` : ""}
+        ${project.cover ? `<img class="cs-cover" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 100vw, 1100px")}${dims(project.cover)} alt="${esc(project.title)}">` : ""}
         <nav class="cs-process" aria-label="Case study sections">
           <h2>The process</h2>
           <ol>${processHTML}</ol>
         </nav>
         ${sectionsHTML}
+        <nav class="cs-rail" aria-label="On this page">
+          <ol>${railHTML}</ol>
+        </nav>
         <a class="cs-next" href="#${esc(next.slug)}">
           <span>Next project</span>
           <b>${esc(next.title)} →</b>
         </a>
       </div>`;
 
+    // each plain figure gets its shape and real width as CSS variables, so
+    // the stylesheet can size it before it loads (see img.sized in site.css).
+    // framed and side by side pictures already have a set width
+    caseView.querySelectorAll(".cs-fig img[width][height]").forEach(function (img) {
+      if (img.closest(".cs-pair, .cs-trio, .frame-browser, .frame-phone, .cs-compare, .live-demo")) return;
+      img.style.setProperty("--ratio", (img.getAttribute("width") / img.getAttribute("height")).toFixed(4));
+      // a picture with a small and a big version is drawn at the width its
+      // "sizes" says (760px, see imgSet in projects.js), not its real width
+      img.style.setProperty("--natural", img.hasAttribute("srcset") ? "760px" : img.getAttribute("width") + "px");
+      img.classList.add("sized");
+    });
+
     // chart widths and staggers, set through the style API (see charts.js)
     applyChartStyles(caseView);
+
+    setUpRail();
 
     // images that open full size can be reached and opened from the keyboard
     caseView.querySelectorAll(zoomable).forEach(function (img) {

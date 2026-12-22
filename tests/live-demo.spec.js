@@ -109,6 +109,32 @@ test.describe("live demo controls", () => {
   });
 });
 
+test.describe("when the live app is slow or can't be reached", () => {
+  test("after ten seconds it says so and points at the link out", async ({ page }) => {
+    await page.clock.install();
+    // the app never answers
+    await page.route(/diego-the-owl\.vercel\.app/, () => {});
+    const demo = await open(page, "diego");
+    await demo.locator(".live-start").click();
+    const wait = demo.locator(".live-wait");
+    await expect(wait).toHaveText("Loading the live app…");
+    await expect(wait).toHaveAttribute("role", "status");
+    await page.clock.fastForward(10500);
+    await expect(wait).toContainText("Still loading");
+    // closing puts the message back for next time
+    await demo.locator(".live-close").click();
+    await expect(wait).toHaveText("Loading the live app…");
+  });
+
+  test("offline, it says the app can't load instead of waiting", async ({ page, context }) => {
+    const demo = await open(page, "diego");
+    await context.setOffline(true);
+    await demo.locator(".live-start").click();
+    await expect(demo.locator(".live-wait")).toContainText("offline");
+    await context.setOffline(false);
+  });
+});
+
 test("if a live demo's files can't be fetched, the link out is still there", async ({ page }) => {
   await page.route(/live-demo\.js/, route => route.abort());
   await openRoute(page, "clash-hub");

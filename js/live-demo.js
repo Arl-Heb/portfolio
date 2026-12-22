@@ -11,7 +11,11 @@
   // but it can't send this page somewhere else
   const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
 
+  const WAITING = "Loading the live app…";
+
   function stop(box) {
+    clearTimeout(box.slowTimer);
+    box.querySelector(".live-wait").textContent = WAITING;
     const frame = box.querySelector("iframe");
     if (frame) frame.remove();
     box.classList.remove("on", "loaded");
@@ -28,7 +32,20 @@
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     // only FixIt asks where you are, for its map pin. the browser still asks first
     if (box.dataset.allow) frame.allow = box.dataset.allow;
-    frame.addEventListener("load", () => box.classList.add("loaded"));
+    frame.addEventListener("load", function () {
+      clearTimeout(box.slowTimer);
+      box.classList.add("loaded");
+    });
+    // the app is on another site, so it can be slow to wake up or not there
+    // at all. say so instead of leaving "Loading" up for ever
+    const wait = box.querySelector(".live-wait");
+    if (navigator.onLine === false) {
+      wait.textContent = "You look to be offline, so the live app can't load. It'll be here when you're back online.";
+    } else {
+      box.slowTimer = setTimeout(function () {
+        if (!box.classList.contains("loaded")) wait.textContent = "Still loading. If it doesn't appear, the link below opens it in its own tab.";
+      }, 10000);
+    }
     frame.src = box.dataset.live;
     screen.appendChild(frame);
     box.classList.add("on");
