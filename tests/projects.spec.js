@@ -8,7 +8,12 @@ test.describe("project filters", () => {
     const filters = await page.locator(".filters button").evaluateAll(bs => bs.map(b => b.dataset.filter));
     for (const filter of filters) {
       await page.locator(`.filters button[data-filter="${filter}"]`).click();
-      const expected = await page.evaluate(f => window.PROJECTS.filter(p => f === "all" || p.types.includes(f)).length, filter);
+      // "demo" isn't a type of work, it's the projects with something to try
+      const expected = await page.evaluate(f => window.PROJECTS.filter(p => f === "all" || p.types.includes(f)
+        || (f === "demo" && p.sections.some(s => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo)\b/.test(s.html)))).length, filter);
+      // the number on the button is the number it shows
+      await expect(page.locator(`.filters button[data-filter="${filter}"] .filter-count`)).toHaveText(String(expected));
+      await expect(page.locator("#filterStatus")).toHaveText(`Showing ${expected} ${expected === 1 ? "project" : "projects"}`);
       await expect(page.locator(`.filters button[data-filter="${filter}"]`)).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator("#projectList .project:not([hidden])")).toHaveCount(expected);
     }

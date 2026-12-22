@@ -7,10 +7,13 @@ const fs = require("fs");
 
 const test = base.test.extend({
   site: [async ({ page }, use) => {
-    await page.route(/goatcounter\.com/, r => r.fulfill({ status: 204, body: "" }));
+    // set on the whole browser context, not just the page, so a link that
+    // opens a new tab is covered too
+    const context = page.context();
+    await context.route(/goatcounter\.com/, r => r.fulfill({ status: 204, body: "" }));
     // the live demos frame my apps on Vercel. tests get a stand-in page, so
     // nothing leaves this machine and a test can tell which app was asked for
-    await page.route(/\.vercel\.app\//, r => r.fulfill({ contentType: "text/html", body: `<!doctype html><title>stand-in</title><body style="margin:0;background:#123;color:#fff;font:16px sans-serif"><h1 id="standin">Stand-in for ${new URL(r.request().url()).host}</h1><button>inside the demo</button></body>` }));
+    await context.route(/\.vercel\.app(\/|$)/, r => r.fulfill({ contentType: "text/html", body: `<!doctype html><title>stand-in</title><body style="margin:0;background:#123;color:#fff;font:16px sans-serif"><h1 id="standin">Stand-in for ${new URL(r.request().url()).host}</h1><button>inside the demo</button></body>` }));
     if (process.env.OFFLINE) {
       if (process.env.THREE_LOCAL) {
         await page.route(/cdnjs\.cloudflare\.com\/.*three\.min\.js/, r => r.fulfill({ body: fs.readFileSync(process.env.THREE_LOCAL), contentType: "text/javascript", headers: { "Access-Control-Allow-Origin": "*" } }));
@@ -18,6 +21,9 @@ const test = base.test.extend({
       await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: "", contentType: "text/css" }));
     }
     await use(page);
+    // leave the page before the stand-ins above are taken away, so a demo
+    // frame that's still loading can't slip a request out to the real app
+    await page.goto("about:blank").catch(() => {});
   }, { auto: true }]
 });
 

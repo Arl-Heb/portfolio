@@ -15,11 +15,11 @@ import subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
-NIGHT = (21, 20, 18)        # --night
+NIGHT = (12, 15, 21)        # --night
 TEXT = (239, 235, 226)      # --text
 GREY = (162, 157, 146)      # --grey
 AQUA = (127, 227, 212)      # --aqua
-LINE = (58, 56, 52)
+LINE = (46, 52, 64)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_BOLD = os.path.join(ROOT, "fonts", "sora-latin-700-normal.woff2")

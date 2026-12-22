@@ -49,6 +49,9 @@ for (const [slug, url, name, shape] of DEMOS) {
     expect(await frame.getAttribute("allow")).toBe(slug === "fixit" ? "geolocation" : null);
     // there's always a plain link out too
     await expect(demo.locator("figcaption a")).toHaveAttribute("href", url);
+    // it says "in its own tab", so it does, without handing the new tab a way back to this page
+    await expect(demo.locator("figcaption a")).toHaveAttribute("target", "_blank");
+    await expect(demo.locator("figcaption a")).toHaveAttribute("rel", "noopener");
   });
 }
 
@@ -106,6 +109,32 @@ test.describe("live demo controls", () => {
       // room is left above or below to scroll the page past it
       expect(box.height).toBeLessThan(page.viewportSize().height * 0.8);
     }
+  });
+});
+
+test.describe("when the live app is slow or can't be reached", () => {
+  test("after ten seconds it says so and points at the link out", async ({ page }) => {
+    await page.clock.install();
+    // the app never answers
+    await page.route(/diego-the-owl\.vercel\.app/, () => {});
+    const demo = await open(page, "diego");
+    await demo.locator(".live-start").click();
+    const wait = demo.locator(".live-wait");
+    await expect(wait).toHaveText("Loading the live app…");
+    await expect(wait).toHaveAttribute("role", "status");
+    await page.clock.fastForward(10500);
+    await expect(wait).toContainText("Still loading");
+    // closing puts the message back for next time
+    await demo.locator(".live-close").click();
+    await expect(wait).toHaveText("Loading the live app…");
+  });
+
+  test("offline, it says the app can't load instead of waiting", async ({ page, context }) => {
+    const demo = await open(page, "diego");
+    await context.setOffline(true);
+    await demo.locator(".live-start").click();
+    await expect(demo.locator(".live-wait")).toContainText("offline");
+    await context.setOffline(false);
   });
 });
 

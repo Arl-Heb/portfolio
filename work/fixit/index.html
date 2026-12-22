@@ -20,9 +20,9 @@
   <title>FixIt · Arleia Hebberd</title>
   <!-- tells the CSS scripts are running. the hero only hides itself (to fade
        in after the stars) when this is set, so with no JS it just shows -->
-  <script src="js/boot.js?v=45"></script>
+  <script src="js/boot.js?v=50"></script>
   <meta name="description" content="Report a street issue to the council in about two minutes. A case study by Arleia Hebberd.">
-  <meta name="theme-color" content="#151412">
+  <meta name="theme-color" content="#0c0f15">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- the one address search engines should list, whichever way someone
        arrives (the old github.io link forwards here) -->
@@ -79,8 +79,8 @@
        (see fontsReady) so nothing jumps -->
   <link rel="preload" href="fonts/sora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=45">
-  <link rel="stylesheet" href="css/site.css?v=45">
+  <link rel="stylesheet" href="css/fonts.css?v=50">
+  <link rel="stylesheet" href="css/site.css?v=50">
 </head>
 <body>
   <!-- below is hidden until someone presses Tab, lets keyboard users skip the navbar -->
@@ -166,7 +166,13 @@
         <!-- the faint ellipse the cards travel along, tilted flat into the scene -->
         <div class="orbit-path" id="orbitPath" aria-hidden="true"></div>
       </div>
-      <p class="orbit-hint"><span class="for-mouse">Drag to spin · click a card to open it</span><span class="for-touch">Swipe to spin · tap a card to open it</span><span class="for-row">Swipe for more · tap a card to open it</span></p>
+      <!-- the buttons do what a drag does, for anyone who can't or doesn't want to drag -->
+      <div class="orbit-controls">
+        <button type="button" class="orbit-step" id="orbitPrev" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <p class="orbit-hint"><span class="for-mouse">Drag to spin · click a card to open it</span><span class="for-touch">Swipe to spin · tap a card to open it</span><span class="for-row">Swipe for more · tap a card to open it</span></p>
+        <button type="button" class="orbit-step" id="orbitNext" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <p class="sr-only" id="orbitStatus" role="status"></p>
     </section>
 
 
@@ -177,7 +183,7 @@
     <section class="section about-teaser">
       <div class="container">
         <div class="flourish" aria-hidden="true"></div>
-        <p class="teaser-text">An IT degree plus UX and business analysis training. I start with the problem and the people, then build something that works.</p>
+        <p class="teaser-text">An IT degree, UX and business analysis training, and years of leading teams. I start with the problem and the people, then build something that works. Lately I'm most curious about AI, and where it makes a system better for the people using it.</p>
         <p class="now-line"><span class="now-dot" aria-hidden="true"></span><b>Now</b><span class="now-text"></span></p>
         <a class="project-link" href="#about">More about me →</a>
       </div>
@@ -231,8 +237,10 @@
             <button type="button" data-filter="dev" aria-pressed="false">Development</button>
             <button type="button" data-filter="design" aria-pressed="false">UX/UI</button>
             <button type="button" data-filter="ba" aria-pressed="false">Business analysis</button>
+            <button type="button" data-filter="demo" aria-pressed="false">With a demo</button>
           </div>
         </div>
+        <p class="sr-only" id="filterStatus" role="status"></p>
         <ul class="project-list" id="projectList"></ul>
       </div>
     </section>
@@ -258,6 +266,7 @@
         <div>
           <p>I bring three things together. A technical foundation in programming, databases, systems and security from my IT degree. Years of leading teams in fast-paced operations, so I know what it takes for a new system to work in real life. And business analysis and UX training, which taught me to start with the problem and the people, not the tool.</p>
           <p>I like understanding why something works, whether it solves the real problem, and how it could be better. I enjoy the whole path from figuring out what people actually need, to designing it, to building it, and I volunteer as a TechMate Digital Coach helping people build confidence with technology.</p>
+          <p>Technology is moving fast, AI most of all, and that's the part I find most interesting. Not AI for its own sake, but where it takes a slow or frustrating job off someone's hands. My <a href="#trade-me-checker">Trade Me Listing Checker</a> is a small example: plain rules do the checking, and AI is only asked when the rules aren't sure.</p>
 
           <!-- a main section of About, so a real h2, styled small like the other subheadings -->
           <h2 class="about-sub">Experience and education</h2>
@@ -292,6 +301,7 @@
         <div class="stack-groups">
           <div>
             <h4>Frontend</h4>
+            <p class="stack-what">What you see, click and move through.</p>
             <ul>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F7DF1E" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg><span>JavaScript</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg><span>HTML</span></li>
@@ -300,9 +310,11 @@
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#61DAFB" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg><span>React</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#9135FF" d="M13.056 23.238a.57.57 0 0 1-1.02-.355v-5.202c0-.63-.512-1.143-1.144-1.143H5.148a.57.57 0 0 1-.464-.903l3.777-5.29c.54-.753 0-1.804-.93-1.804H.57a.574.574 0 0 1-.543-.746.6.6 0 0 1 .08-.157L5.008.78a.57.57 0 0 1 .467-.24h14.589a.57.57 0 0 1 .466.903l-3.778 5.29c-.54.755 0 1.806.93 1.806h5.745c.238 0 .424.138.513.322a.56.56 0 0 1-.063.603z"/></svg><span>Vite</span></li>
             </ul>
+            <p class="seen-in">Seen in <a href="#clash-hub">Clash Hub</a>, the <a href="#op-shop-guide">Op Shop Guide</a>, <a href="#sweet-ranker">Sweet Ranker</a> and <a href="#diego">Diego</a></p>
           </div>
           <div>
             <h4>Backend and data</h4>
+            <p class="stack-what">Where the information is kept and the rules are checked.</p>
             <ul>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5FA04E" d="M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z"/></svg><span>Node.js</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.262 16.666h1.146l6.975-9.325H19.22zm9.778 1.441v.004l-4.334-5.706-.557.74 4.873 6.682H.945V4.173h9.505l5.026 6.7.574-.772-4.374-5.928h.003l-.719-.945H0v17.544h24zM10.917 8.705a3.8 3.8 0 0 0-1.292-1.183q-.796-.45-1.916-.45c-.746 0-1.37.14-1.906.424a3.76 3.76 0 0 0-1.31 1.12 4.9 4.9 0 0 0-.75 1.581 7.17 7.17 0 0 0 0 3.696c.148.567.402 1.101.75 1.573a3.5 3.5 0 0 0 1.31 1.066q.803.39 1.906.389 1.77 0 2.739-.868.966-.867 1.328-2.457h-1.139q-.271 1.084-.977 1.734-.704.651-1.952.65-.812 0-1.392-.342a3.1 3.1 0 0 1-.957-.869 3.5 3.5 0 0 1-.551-1.182 5 5 0 0 1-.17-1.133 9 9 0 0 0-.015-.286 4.5 4.5 0 0 1 .015-.829c.047-.418.147-.83.296-1.223A3.7 3.7 0 0 1 5.54 9.05a2.9 2.9 0 0 1 .922-.742q.541-.28 1.246-.28c.47 0 .869.093 1.23.28q.541.281.922.742.379.461.587 1.057t.225 1.246H5.625l.004.957h6.182a7.3 7.3 0 0 0-.18-1.924 4.9 4.9 0 0 0-.715-1.68z"/></svg><span>Express</span></li>
@@ -312,17 +324,21 @@
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3FCF8E" d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></svg><span>Supabase</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#777BB4" d="M7.01 10.207h-.944l-.515 2.648h.838c.556 0 .97-.105 1.242-.314.272-.21.455-.559.55-1.049.092-.47.05-.802-.124-.995-.175-.193-.523-.29-1.047-.29zM12 5.688C5.373 5.688 0 8.514 0 12s5.373 6.313 12 6.313S24 15.486 24 12c0-3.486-5.373-6.312-12-6.312zm-3.26 7.451c-.261.25-.575.438-.917.551-.336.108-.765.164-1.285.164H5.357l-.327 1.681H3.652l1.23-6.326h2.65c.797 0 1.378.209 1.744.628.366.418.476 1.002.33 1.752a2.836 2.836 0 0 1-.305.847c-.143.255-.33.49-.561.703zm4.024.715l.543-2.799c.063-.318.039-.536-.068-.651-.107-.116-.336-.174-.687-.174H11.46l-.704 3.625H9.388l1.23-6.327h1.367l-.327 1.682h1.218c.767 0 1.295.134 1.586.401s.378.7.263 1.299l-.572 2.944h-1.389zm7.597-2.265a2.782 2.782 0 0 1-.305.847c-.143.255-.33.49-.561.703a2.44 2.44 0 0 1-.917.551c-.336.108-.765.164-1.286.164h-1.18l-.327 1.682h-1.378l1.23-6.326h2.649c.797 0 1.378.209 1.744.628.366.417.477 1.001.331 1.751zM17.766 10.207h-.943l-.516 2.648h.838c.557 0 .971-.105 1.242-.314.272-.21.455-.559.551-1.049.092-.47.049-.802-.125-.995s-.524-.29-1.047-.29z"/></svg><span>PHP</span></li>
             </ul>
+            <p class="seen-in">Seen in the <a href="#trade-me-checker">Trade Me Listing Checker</a>, the <a href="#nzftc">NZFTC system</a> and <a href="#alley-apparel">Alley Apparel</a></p>
           </div>
           <div>
             <h4>Maps, APIs and AI</h4>
+            <p class="stack-what">Bringing in maps, live data and AI from other services.</p>
             <ul>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#199900" d="M17.69 0c-.355.574-8.432 4.74-10.856 8.649-2.424 3.91-3.116 6.988-2.237 9.882.879 2.893 2.559 2.763 3.516 3.717.958.954 2.257 2.113 4.332 1.645 2.717-.613 5.335-2.426 6.638-7.508 1.302-5.082.448-9.533-.103-11.99A35.395 35.395 0 0 0 17.69 0zm-.138.858l-9.22 21.585-.574-.577Z"/></svg><span>Leaflet maps</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span>REST APIs</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg><span>AI APIs in apps</span></li>
             </ul>
+            <p class="seen-in">Seen in the <a href="#op-shop-guide">Op Shop Guide</a> and <a href="#fixit">FixIt</a> (maps), <a href="#clash-hub">Clash Hub</a> (live game data) and the <a href="#trade-me-checker">Trade Me Listing Checker</a> (AI as a second opinion)</p>
           </div>
           <div>
             <h4>Tools</h4>
+            <p class="stack-what">For designing, tracking and shipping the work.</p>
             <ul>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F24E1E" d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z"/></svg><span>Figma</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F03C2E" d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></svg><span>Git</span></li>
@@ -359,6 +375,15 @@
             </ul>
           </div>
           <div>
+            <h3>Testing and quality</h3>
+            <ul>
+              <li>Written test plans and test cases (<a href="#clash-hub">Clash Hub</a>)</li>
+              <li>Automated tests that run on every change (<a href="#this-site">this site</a>, <a href="#trade-me-checker">Trade Me checker</a>)</li>
+              <li>Usability sessions scored with SUS (<a href="#car-insurance">car insurance</a>)</li>
+              <li>Accessibility and security checks before release</li>
+            </ul>
+          </div>
+          <div>
             <h3>Certifications</h3>
             <ul>
               <li>EC-Council cybersecurity (CEH)</li>
@@ -374,7 +399,7 @@
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <!-- Contact Page                                  -->
     <!-- its own page now, so clicking Contact doesn't fling you to the bottom
-         of the home page. the form just opens your email app, no server needed -->
+         of the home page. the form posts to Formspree, which emails it to me -->
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <div id="contactView" class="view" hidden>
     <section class="section contact-page page-top">
@@ -445,12 +470,13 @@
        in this order once it's ready -->
   <script defer src="vendor/three-r128.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"></script>
   <!-- safety net, kept separate so it still runs if the main script breaks -->
-  <script defer src="js/safety-net.js?v=45"></script>
-  <script defer src="js/charts.js?v=45"></script>
+  <script defer src="js/safety-net.js?v=50"></script>
+  <script defer src="js/charts.js?v=50"></script>
   <!-- all the project content lives in its own file -->
-  <script defer src="js/projects.js?v=45"></script>
-  <script defer src="js/ink.js?v=45"></script>
-  <script defer src="js/send-flight.js?v=45"></script>
-  <script defer src="js/app.js?v=45"></script>
+  <script defer src="js/image-sizes.js?v=50"></script>
+  <script defer src="js/projects.js?v=50"></script>
+  <script defer src="js/ink.js?v=50"></script>
+  <script defer src="js/send-flight.js?v=50"></script>
+  <script defer src="js/app.js?v=50"></script>
 </body>
 </html>

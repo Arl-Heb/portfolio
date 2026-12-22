@@ -13,10 +13,10 @@ test.describe("before and after compare", () => {
     for (let i = 0; i < 2; i++) {
       const box = boxes.nth(i);
       await box.scrollIntoViewIfNeeded();
-      const sizes = await box.locator("img").evaluateAll(async imgs => {
-        await Promise.all(imgs.map(img => img.decode().catch(() => {})));
-        return imgs.map(img => [img.naturalWidth, img.naturalHeight, img.getAttribute("width"), img.getAttribute("height"), img.alt]);
-      });
+      // wait for both to arrive. (decode() alone isn't enough: in WebKit it
+      // doesn't start a lazy picture loading, found by the WebKit run in CI)
+      await expect.poll(() => box.locator("img").evaluateAll(imgs => imgs.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+      const sizes = await box.locator("img").evaluateAll(imgs => imgs.map(img => [img.naturalWidth, img.naturalHeight, img.getAttribute("width"), img.getAttribute("height"), img.alt]));
       expect(sizes[0].slice(0, 2)).toEqual(sizes[1].slice(0, 2));
       // the sizes written in the page are the real ones, so nothing jumps as they load
       sizes.forEach(([w, h, attrW, attrH]) => expect([String(w), String(h)]).toEqual([attrW, attrH]));

@@ -7,6 +7,17 @@ const chrome = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PA
 // software WebGL so the Three.js stars run on machines without a GPU
 const args = ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 
+// Firefox and Safari's engine (WebKit) are run by GitHub Actions, where they
+// can be installed: CROSS_BROWSER=1 npx playwright test --project=firefox.
+// they run the tests about how the site behaves (pages, keyboard, forms,
+// layout, accessibility). the ones that read WebGL pixels or use Chrome's own
+// tools stay Chrome-only
+const CROSS_TESTS = /(navigation|contact|responsive|a11y|orbit-controls|content|case-rail|lightbox|compare|reduced-motion|signposts|images)\.spec\.js/;
+const cross = process.env.CROSS_BROWSER ? [
+  { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 }, launchOptions: {} }, testMatch: CROSS_TESTS, grepInvert: /@mobile|@chromium/ },
+  { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 }, launchOptions: {} }, testMatch: CROSS_TESTS, grepInvert: /@mobile|@chromium/ }
+] : [];
+
 module.exports = defineConfig({
   testDir: "tests",
   testMatch: /.*\.spec\.js/,
@@ -24,7 +35,8 @@ module.exports = defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, grepInvert: /@mobile/ },
-    { name: "mobile", use: { ...devices["Pixel 7"], browserName: "chromium" }, grep: /@mobile/ }
+    { name: "mobile", use: { ...devices["Pixel 7"], browserName: "chromium" }, grep: /@mobile/ },
+    ...cross
   ],
   webServer: {
     command: "node tests/serve.mjs 4173",

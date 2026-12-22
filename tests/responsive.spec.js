@@ -2,7 +2,7 @@
 const { test, expect } = require("./fixtures");
 const { ROUTES } = require("./helpers");
 
-const WIDTHS = [320, 357, 390, 768, 1024, 1440, 1920];
+const WIDTHS = [320, 357, 375, 390, 768, 1024, 1440, 1920];
 // rows that are meant to scroll sideways on their own (a swipe row, wide charts)
 const ALLOWED = ".swipe-row, .filters, .fc-scroll, .cs-table-wrap";
 
@@ -48,5 +48,38 @@ for (const width of [320, 360]) {
       return [...row.children].filter(tag => tag.getBoundingClientRect().right > edge + 0.5).map(tag => tag.textContent.trim());
     }));
     expect(over).toEqual([]);
+  });
+}
+
+// sharp screens: a phone at 3x and a laptop at 2x. the layout is the same as
+// at 1x, the stars aren't drawn sharper than the quality level allows (drawing
+// 9 pixels for every 1 is what makes a phone hot), and the sharper version of
+// a picture is the one asked for
+for (const [name, width, height, scale] of [["phone at 3x", 390, 844, 3], ["laptop at 2x", 1440, 900, 2]]) {
+  test.describe(`high-DPI, ${name}`, () => {
+    test.use({ viewport: { width, height }, deviceScaleFactor: scale });
+
+    test("no sideways scrolling, and the stars stay within their sharpness limit", async ({ page }) => {
+      for (const route of ["home", "projects", "about", "clash-hub"]) {
+        await page.goto("/" + (route === "home" ? "" : "#" + route));
+        await page.waitForTimeout(300);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), route).toBeLessThanOrEqual(0);
+      }
+      await page.goto("/");
+      const canvas = page.locator("#stars");
+      await expect(canvas).toBeAttached();
+      // a browser with no WebGL has no stars to measure (see stars.spec.js)
+      if (await page.evaluate(() => document.documentElement.dataset.quality) === "none") return;
+      const drawn = await canvas.evaluate(el => el.width / el.getBoundingClientRect().width);
+      expect(drawn).toBeGreaterThanOrEqual(1);
+      expect(drawn).toBeLessThanOrEqual(2.01);
+    });
+
+    test("a case study picture is fetched at the sharper size", async ({ page }) => {
+      await page.goto("/#clash-hub");
+      const cover = page.locator("#caseView .cs-cover");
+      await expect(cover).toBeVisible();
+      await expect.poll(() => cover.evaluate(img => img.currentSrc)).toMatch(/\/img\/(?!sm\/)/);
+    });
   });
 }

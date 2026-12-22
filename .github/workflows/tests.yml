@@ -48,3 +48,39 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+  # the same behaviour tests in Firefox and in WebKit (Safari's engine). kept
+  # as its own job that reports without blocking, as these browsers can't be
+  # run where the site is developed, so a failure here is news to look at
+  # rather than a reason to stop a deploy
+  cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Browser tests in ${{ matrix.browser }}
+        run: npx playwright test --project=${{ matrix.browser }}
+        env:
+          CROSS_BROWSER: "1"
+          # see tests/serve.mjs: WebKit can't load an http://localhost page
+          # whose policy says to upgrade every request to https
+          WEBKIT_LOCAL: ${{ matrix.browser == 'webkit' && '1' || '' }}
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@6f51ac03b9356f520e9adb1b1b7802705f340c2b # v4.5.0
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 14

@@ -112,6 +112,8 @@
 
 .live-demo.on .live-wait {
   display: flex;
+  padding: 24px;
+  text-align: center;
 }
 
 .live-screen iframe {

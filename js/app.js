@@ -53,9 +53,9 @@ document.addEventListener("DOMContentLoaded", function () {
       : `<span class="project-soon">Case study coming soon</span>`;
 
     return `
-      <li class="project drift" data-types="${esc(project.types.join(" "))}">
+      <li class="project drift" data-types="${esc(project.types.join(" "))}${hasDemo(project) ? " demo" : ""}">
         ${project.cover
-          ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 90vw, 340px")} alt="" loading="lazy" decoding="async">`
+          ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 260px, 340px")} alt="" loading="lazy" decoding="async">`
           : `<div class="project-thumb project-thumb-empty">${esc(project.tags[0])}</div>`}
         <div>
           <h2 class="project-title">${titleHTML}</h2>
@@ -79,9 +79,15 @@ document.addEventListener("DOMContentLoaded", function () {
   const orbitRing = document.getElementById("orbitRing");
   const orbitProjects = projects.filter(p => p.sections.length);
 
+  // a card is never wider than 400px and the 800px picture is sharp at up to
+  // 3 times that, so this asks for the small one. saying "400px" made phones
+  // with dense screens (2.6x and up) fetch the full 2000px covers, about
+  // 450 KB the home page didn't need
+  const ORBIT_SIZES = "260px";
+
   orbitRing.innerHTML = orbitProjects.map(p => `
     <a class="orbit-card" href="#${esc(p.slug)}" draggable="false">
-      ${p.cover ? `<img src="img/${esc(p.cover)}"${imgSet(p.cover, "400px")} alt="" draggable="false" loading="lazy" decoding="async">` : `<div class="orbit-noimg">${esc(p.tags[0])}</div>`}
+      ${p.cover ? `<img src="img/${esc(p.cover)}"${imgSet(p.cover, ORBIT_SIZES)} alt="" draggable="false" loading="lazy" decoding="async">` : `<div class="orbit-noimg">${esc(p.tags[0])}</div>`}
       <span class="orbit-shade" aria-hidden="true"></span>
       <div class="orbit-text">
         <span class="orbit-label">Project ${String(orbitProjects.indexOf(p) + 1).padStart(2, "0")}</span>
@@ -215,7 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // scrolling speeds it up for a moment, hovering slows it to a stop.
       // it eases between them, it used to freeze dead and jump back to speed
       const push = Math.max(-0.03, Math.min(0.03, scrollPush * 0.0004));
-      const target = orbitPaused ? 0 : baseSpeed + push;
+      const target = orbitPaused || now < holdUntil ? 0 : baseSpeed + push;
       // a flick coasts for a bit, everything else settles a little quicker
       const keep = Math.abs(orbitSpeed) > Math.abs(target) + 0.01 ? 0.975 : 0.95;
       orbitSpeed += (target - orbitSpeed) * ease(keep, frames);
@@ -254,6 +260,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (swipeRow) return; // the row scrolls itself
     dragging = true;
     seekAngle = null;
+    holdUntil = 0;
     startOrbit();
     dragMoved = false;
     dragStartX = event.clientX;
@@ -335,6 +342,49 @@ document.addEventListener("DOMContentLoaded", function () {
     card.addEventListener("blur", () => orbitPaused = false);
   });
 
+  // ~~~ previous and next ~~~
+  // the ring could only be turned by dragging, which not everyone can do, so
+  // there are two buttons as well and the arrow keys work when the ring or a
+  // card has focus. a step glides the next card to the front and holds it
+  // there for a few seconds before the ring carries on by itself
+  const orbitStatus = document.getElementById("orbitStatus");
+  let holdUntil = 0;
+
+  function stepOrbit(by) {
+    if (swipeRow) {
+      // on phones the cards are a row you swipe, so a step scrolls one card
+      const card = orbitCards[0].getBoundingClientRect().width + 16;
+      orbitEl.scrollBy({ left: by * card, behavior: orbitMotion ? "smooth" : "auto" });
+      return;
+    }
+    // from where it's heading, so quick presses add up instead of being lost
+    const from = seekAngle !== null ? seekAngle : orbitAngle;
+    const index = Math.round(-from / step) + by;
+    seekAngle = -index * step;
+    holdUntil = performance.now() + 4000;
+    if (!orbitMotion) {
+      orbitAngle = seekAngle;
+      seekAngle = null;
+      placeOrbit();
+    }
+    startOrbit();
+    const front = ((index % orbitCards.length) + orbitCards.length) % orbitCards.length;
+    orbitStatus.textContent = orbitProjects[front].title + ", project " + (front + 1) + " of " + orbitCards.length;
+  }
+
+  document.getElementById("orbitPrev").addEventListener("click", () => stepOrbit(-1));
+  document.getElementById("orbitNext").addEventListener("click", () => stepOrbit(1));
+
+  // left and right arrows move between the cards, like tabs do
+  orbitEl.addEventListener("keydown", function (event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const on = orbitCards.indexOf(document.activeElement);
+    if (on === -1) return;
+    event.preventDefault();
+    const by = event.key === "ArrowRight" ? 1 : -1;
+    orbitCards[(on + by + orbitCards.length) % orbitCards.length].focus();
+  });
+
   sizeOrbit();
   placeOrbit();
   // waits a frame so the page views below are set up first
@@ -351,8 +401,22 @@ document.addEventListener("DOMContentLoaded", function () {
     driftWatcher.observe(card);
   });
 
-  // filter buttons, All / Development / UX/UI / Business analysis
+  // filter buttons: All, the three kinds of work, and the ones with a demo
   const filterButtons = document.querySelectorAll(".filters button");
+  const filterStatus = document.getElementById("filterStatus");
+
+  // each button says how many projects it would show, so nobody has to press
+  // one to find out
+  filterButtons.forEach(function (button) {
+    const filter = button.dataset.filter;
+    const count = [...document.querySelectorAll(".project")].filter(item => filter === "all" || item.dataset.types.split(" ").includes(filter)).length;
+    const badge = document.createElement("span");
+    badge.className = "filter-count";
+    badge.textContent = count;
+    // read out as "Development, 9 projects" rather than "Development 9"
+    badge.setAttribute("aria-label", ", " + count + " projects");
+    button.appendChild(badge);
+  });
 
   filterButtons.forEach(function (button) {
     button.addEventListener("click", function () {
@@ -362,10 +426,14 @@ document.addEventListener("DOMContentLoaded", function () {
       filterButtons.forEach(b => b.setAttribute("aria-pressed", b === button));
 
       // show a project if it matches, hide it if it doesn't
+      let showing = 0;
       document.querySelectorAll(".project").forEach(function (item) {
         const types = item.dataset.types.split(" ");
         item.hidden = !(filter === "all" || types.includes(filter));
+        if (!item.hidden) showing++;
       });
+      // screen readers hear what changed, the list is below the buttons
+      filterStatus.textContent = "Showing " + showing + (showing === 1 ? " project" : " projects");
     });
   });
 
@@ -541,6 +609,42 @@ document.addEventListener("DOMContentLoaded", function () {
   const caseView = document.getElementById("caseView");
   let currentView = "home"; // the stars read this to know what to show
 
+  // ~~~ the rail beside a case study ~~~
+  // a case study can be eleven sections long and the list of them is only at
+  // the top, so on wide screens a slim copy sits in the left margin once
+  // you've scrolled past that list, and marks the section you're reading
+  let railWatchers = [];
+
+  function setUpRail() {
+    railWatchers.forEach(watcher => watcher.disconnect());
+    railWatchers = [];
+    const rail = caseView.querySelector(".cs-rail");
+    if (!rail || !("IntersectionObserver" in window)) return;
+    const buttons = [...rail.querySelectorAll("button")];
+    const sections = [...caseView.querySelectorAll(".cs-section")];
+
+    // the section crossing a line a third of the way down the screen is the
+    // one being read. before the first section reaches that line (you're
+    // still at the top, where the full list is) nothing is, so the rail hides
+    const crossing = new Set();
+    const reading = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) crossing.add(entry.target);
+        else crossing.delete(entry.target);
+      });
+      const at = sections.findIndex(section => crossing.has(section));
+      rail.classList.toggle("show", at !== -1);
+      if (at === -1) return;
+      buttons.forEach(function (button, i) {
+        button.classList.toggle("on", i === at);
+        if (i === at) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-33% 0px -66% 0px" });
+    sections.forEach(section => reading.observe(section));
+    railWatchers = [reading];
+  }
+
   // project links only ever go to web pages or email, so anything else
   // (eg a javascript: link) is dropped rather than put on the page
   function safeUrl(url) {
@@ -601,6 +705,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const processHTML = project.sections.map((section, i) =>
       `<li><button type="button" data-jump="${esc(sectionId(section.title))}"><span>${i + 1}</span>${esc(section.title)}</button></li>`).join("");
 
+    // the same list again, for the rail that follows you down a long case study
+    const railHTML = project.sections.map((section, i) =>
+      `<li><button type="button" data-jump="${esc(sectionId(section.title))}"><span aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${esc(section.title)}</button></li>`).join("");
+
     const sectionsHTML = project.sections.map((section, i) => `
       <section class="cs-section" id="${esc(sectionId(section.title))}">
         <div class="cs-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</div>
@@ -640,20 +748,37 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="buttons">${linksHTML}</div>
         </header>
         ${tldrHTML}
-        ${project.cover ? `<img class="cs-cover" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 100vw, 1100px")} alt="${esc(project.title)}">` : ""}
+        ${project.cover ? `<img class="cs-cover" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 100vw, 1100px")}${dims(project.cover)} alt="${esc(project.title)}">` : ""}
         <nav class="cs-process" aria-label="Case study sections">
           <h2>The process</h2>
           <ol>${processHTML}</ol>
         </nav>
         ${sectionsHTML}
+        <nav class="cs-rail" aria-label="On this page">
+          <ol>${railHTML}</ol>
+        </nav>
         <a class="cs-next" href="#${esc(next.slug)}">
           <span>Next project</span>
           <b>${esc(next.title)} →</b>
         </a>
       </div>`;
 
+    // each plain figure gets its shape and real width as CSS variables, so
+    // the stylesheet can size it before it loads (see img.sized in site.css).
+    // framed and side by side pictures already have a set width
+    caseView.querySelectorAll(".cs-fig img[width][height]").forEach(function (img) {
+      if (img.closest(".cs-pair, .cs-trio, .frame-browser, .frame-phone, .cs-compare, .live-demo")) return;
+      img.style.setProperty("--ratio", (img.getAttribute("width") / img.getAttribute("height")).toFixed(4));
+      // a picture with a small and a big version is drawn at the width its
+      // "sizes" says (760px, see imgSet in projects.js), not its real width
+      img.style.setProperty("--natural", img.hasAttribute("srcset") ? "760px" : img.getAttribute("width") + "px");
+      img.classList.add("sized");
+    });
+
     // chart widths and staggers, set through the style API (see charts.js)
     applyChartStyles(caseView);
+
+    setUpRail();
 
     // images that open full size can be reached and opened from the keyboard
     caseView.querySelectorAll(zoomable).forEach(function (img) {
@@ -1051,7 +1176,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // the page goes from night to a stormy slate near the bottom
 
-  const night = { night: "#151412", inkLine: "#ebe6da", trail: "#ffd98a", text: "#efebe2", textSoft: "#cfcabe", grey: "#a29d92", aqua: "#7fe3d4" };
+  const night = { night: "#0c0f15", inkLine: "#ebe6da", trail: "#ffd98a", text: "#efebe2", textSoft: "#cfcabe", grey: "#a29d92", aqua: "#7fe3d4" };
   // text stays light the whole way so it doesn't feel like a jump
   const storm = { night: "#3d474f", inkLine: "#e9eef1", trail: "#ffd98a", text: "#f3f5f6", textSoft: "#d6dde1", grey: "#b3bdc4", aqua: "#86ece0" };
 
@@ -1268,7 +1393,39 @@ document.addEventListener("DOMContentLoaded", function () {
     // dots and glows, so phones go without it. it's one of the most
     // expensive settings for a phone's graphics chip
     const phoneScreen = window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches;
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !phoneScreen, alpha: true });
+
+    // ~~~ Rendering quality ~~~
+    // four levels, picked once from what the device says about itself.
+    // stars: how many background stars. sharpness: the most canvas pixels
+    // drawn per screen pixel. smooth: antialiasing, which only softens hard
+    // edges and costs a phone's graphics chip a lot. the frame-rate check in
+    // animate() still turns the sharpness down on any device that struggles,
+    // so a wrong guess here corrects itself
+    const QUALITY = {
+      low: { stars: 1000, sharpness: 1.5, smooth: false },
+      balanced: { stars: window.innerWidth < 600 ? 1800 : 3000, sharpness: 2, smooth: false },
+      high: { stars: 4500, sharpness: 2, smooth: true },
+      ultra: { stars: 7000, sharpness: 2, smooth: true }
+    };
+    const cores = navigator.hardwareConcurrency || 4;
+    const memory = navigator.deviceMemory || 4; // in GB, browsers cap what they report at 8
+    const savingData = navigator.connection && navigator.connection.saveData;
+    const qualityName = savingData || memory <= 2 || cores <= 2 ? "low"
+      : phoneScreen ? "balanced"
+        : cores >= 12 && memory >= 8 && window.innerWidth >= 1920 ? "ultra"
+          : "high";
+    const quality = QUALITY[qualityName];
+    // so it can be seen in the browser's inspector, and by the tests
+    document.documentElement.dataset.quality = qualityName;
+
+    // ask for the WebGL context here, with the same settings three.js would
+    // use, and hand it over. that way a browser with no WebGL (found by
+    // running the tests in Firefox on a machine with no graphics card) is
+    // spotted quietly, without three.js writing an error to the console
+    const glSettings = { alpha: true, depth: true, stencil: true, antialias: quality.smooth, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "default" };
+    const gl = canvas.getContext("webgl2", glSettings) || canvas.getContext("webgl", glSettings) || canvas.getContext("experimental-webgl", glSettings);
+    if (!gl) throw new Error("WebGL isn't available in this browser");
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, context: gl, antialias: quality.smooth, alpha: true });
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
@@ -1370,10 +1527,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // ~~~ Starfield ~~~
-    // fewer stars on phones so it doesn't lag
-    const starCount = window.innerWidth < 600 ? 1800 : 4500;
+    // how many depends on the quality level, so a phone isn't asked for 4500
+    const starCount = quality.stars;
     const starPositions = new Float32Array(starCount * 3); // x, y, z for every star
     const starColours = new Float32Array(starCount * 3);   // r, g, b for every star
+    const starPhases = new Float32Array(starCount);        // where each star is in its twinkle
 
     // white, pale blue, pale aqua and pale violet, so it's not all plain white
     const tints = [[1, 1, 1], [0.85, 0.9, 1], [0.75, 0.95, 0.92], [0.85, 0.8, 1]];
@@ -1391,23 +1549,71 @@ document.addEventListener("DOMContentLoaded", function () {
       starColours[i * 3] = tint[0] * brightness;
       starColours[i * 3 + 1] = tint[1] * brightness;
       starColours[i * 3 + 2] = tint[2] * brightness;
+      starPhases[i] = Math.random();
     }
 
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
     starGeometry.setAttribute("color", new THREE.BufferAttribute(starColours, 3));
+    starGeometry.setAttribute("phase", new THREE.BufferAttribute(starPhases, 1));
 
-    const starMaterial = new THREE.PointsMaterial({
-      size: 1.4,
-      map: starTexture,
+    // the stars drift towards you and twinkle. both used to be done (or not
+    // done at all, for the twinkle) in JavaScript: every frame it moved all
+    // 4500 stars one by one and sent the whole list to the graphics card
+    // again. now the card does it in this small shader from two numbers,
+    // how far the sky has drifted and what the time is, so nothing is
+    // re-sent and each star can twinkle to its own beat for free
+    const starMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        map: { value: starTexture },
+        drift: { value: 0 },      // how far the stars have moved towards the camera
+        size: { value: 1.4 },     // star size in scene units
+        scale: { value: 1 },      // turns scene units into pixels, set on resize
+        time: { value: 0 },
+        opacity: { value: 1 },
+        twinkle: { value: reduceMotion ? 0 : 0.4 } // how much a star dims at the bottom of a twinkle
+      },
+      vertexShader: `
+        attribute float phase;
+        uniform float drift;
+        uniform float size;
+        uniform float scale;
+        uniform float time;
+        uniform float twinkle;
+        varying vec3 starColour;
+        void main() {
+          // a star that passes the camera (z 60) comes back in at the far end
+          vec3 place = position;
+          place.z = mod(place.z + drift + 390.0, 450.0) - 390.0;
+          vec4 seen = modelViewMatrix * vec4(place, 1.0);
+          gl_Position = projectionMatrix * seen;
+          // further away is smaller
+          gl_PointSize = size * scale / -seen.z;
+          // mostly full brightness, with a short dip now and then. each star
+          // has its own speed and starting point so they never pulse together
+          float wave = sin(time * (0.7 + phase * 1.6) + phase * 44.0) * 0.5 + 0.5;
+          starColour = color * (1.0 - twinkle * smoothstep(0.6, 1.0, wave));
+        }`,
+      fragmentShader: `
+        uniform sampler2D map;
+        uniform float opacity;
+        varying vec3 starColour;
+        void main() {
+          gl_FragColor = vec4(starColour, opacity) * texture2D(map, gl_PointCoord);
+        }`,
       vertexColors: true,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending // overlapping stars glow brighter instead of covering each other
     });
+    let starDrift = 0;
 
     const starGroup = new THREE.Group();
-    starGroup.add(new THREE.Points(starGeometry, starMaterial));
+    const starPoints = new THREE.Points(starGeometry, starMaterial);
+    // the shader moves the stars, so three.js can't work out for itself
+    // whether they're in view. they always are
+    starPoints.frustumCulled = false;
+    starGroup.add(starPoints);
     scene.add(starGroup);
 
     // ~~~ Shared star sprites ~~~
@@ -1492,8 +1698,9 @@ document.addEventListener("DOMContentLoaded", function () {
       // capped at 2. phones used to be 1.5 but the stars came out fuzzy when
       // stretched to the screen, so they get 2 and draw less often instead.
       // pixelDrop goes up if the device is struggling (see animate below)
-      renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio, 2) - pixelDrop));
+      renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio, quality.sharpness) - pixelDrop));
       renderer.setSize(width, height, false);
+      starMaterial.uniforms.scale.value = renderer.getPixelRatio() * height * 0.5;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
 
@@ -1740,13 +1947,12 @@ document.addEventListener("DOMContentLoaded", function () {
       const quiet = currentView !== "home" && currentView !== "projects" && currentView !== "about";
       driftPace += ((quiet && !flight ? 0.4 : 1) - driftPace) * perFrame(0.97);
       const moveBy = frames * driftPace;
-      for (let i = 0; i < starCount; i++) {
-        let z = starPositions[i * 3 + 2] + speed * moveBy;
-        if (z > 60) z -= 450; // star flew past the camera, send it back to the far end
-        starPositions[i * 3 + 2] = z;
-      }
-      starGeometry.attributes.position.needsUpdate = true;
-      starMaterial.size = 1.4 + warp * 1.6 + (flight ? 1 : 0); // bigger stars while warping feels faster
+      // the shader places every star from this one number (see starMaterial).
+      // kept within one lap of the sky so it stays exact however long the tab is open
+      starDrift = (starDrift + speed * moveBy) % 450;
+      starMaterial.uniforms.drift.value = starDrift;
+      starMaterial.uniforms.time.value = seconds;
+      starMaterial.uniforms.size.value = 1.4 + warp * 1.6 + (flight ? 1 : 0); // bigger stars while warping feels faster
 
       // ~~~ what each page should show ~~~
       const intro = reduceMotion ? 1 : Math.min(1, Math.max(0, (seconds - 2.0) / 2.4));
@@ -1757,7 +1963,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // About keeps more of the sky than contact and case studies
       const skyGoal = currentView === "home" || currentView === "projects" ? 1 : currentView === "about" ? 0.8 : 0.45;
       fade.sky = ease(fade.sky, skyGoal, amount);
-      starMaterial.opacity = fade.sky;
+      starMaterial.uniforms.opacity.value = fade.sky;
 
       // Matariki stars appear one by one after the warp, brightest first
       matariki.forEach(function (star, i) {
@@ -1876,6 +2082,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // no stars, but everything else works. the CSS background shows instead
       console.warn("Stars couldn't start, carrying on without them:", error);
       canvas.style.display = "none";
+      document.documentElement.dataset.quality = "none";
       showHeroText();
     }
   }

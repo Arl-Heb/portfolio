@@ -7,7 +7,7 @@ body {
   display: grid;
   place-items: center;
   padding: 32px max(5vw, 16px);
-  background: radial-gradient(ellipse 120% 90% at 50% 40%, #151412 55%, #0c0b0a 100%);
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, #0c0f15 55%, #06080c 100%);
   color: #efebe2;
   font-family: Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;

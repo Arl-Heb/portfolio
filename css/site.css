@@ -11,7 +11,8 @@
   --text-soft: #cfcabe;
   --grey: #a29d92;
   --line: rgba(235, 230, 218, 0.12);
-  --night: #151412;   /* the background, the drawings use it too so keep them matching */
+  --night: #0c0f15;   /* the background: a deep midnight blue-black. the drawings use it too so keep them matching */
+  --surface: #131822; /* cards and panels that sit on top of the night */
   --ink-line: #ebe6da; /* line colour for the drawings */
   --trail: #ffd98a;   /* gold, for the dragon fire */
   --mint: #7fe3d4;    /* main buttons */
@@ -562,6 +563,14 @@ svg[data-vista] {
   color: var(--black);
 }
 
+/* how many projects each filter shows */
+.filter-count {
+  margin-left: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+
 .project-list {
   margin: 40px 0 0;
   padding: 0;
@@ -847,7 +856,7 @@ svg[data-vista] {
 /* ~~~ Skills Section ~~~ */
 .skill-groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(24px, 3vw, 48px);
   margin-top: clamp(48px, 6vw, 80px);
 }
@@ -883,6 +892,34 @@ svg[data-vista] {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* a plain words line under each group name, and where to see it used */
+.stack-groups .stack-what {
+  margin: -6px 0 12px;
+  color: var(--grey);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.stack-groups .seen-in {
+  margin: 12px 0 0;
+  color: var(--grey);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.seen-in a,
+.skill-groups li a {
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--aqua) 60%, transparent);
+  text-underline-offset: 3px;
+}
+
+.seen-in a:hover,
+.skill-groups li a:hover {
+  color: var(--aqua);
 }
 
 .stack-groups li {
@@ -1075,6 +1112,7 @@ svg[data-vista] {
 .cs-cover {
   display: block;
   width: 100%;
+  height: auto;
   max-height: 560px;
   object-fit: cover;
   object-position: top;
@@ -1085,6 +1123,91 @@ svg[data-vista] {
 /* the numbered process strip under the cover */
 .cs-process {
   margin: 48px 0 16px;
+}
+
+/* ~~~ the rail beside a case study ~~~
+   a slim list of the sections in the left margin, only where there's room
+   for it (wide screens) and only once the full list above has scrolled away.
+   the section being read is marked with the four point star */
+.cs-rail {
+  display: none;
+}
+
+@media (min-width: 1400px) {
+  .cs-rail {
+    display: block;
+    position: fixed;
+    top: 50%;
+    left: max(20px, calc((100vw - 1040px) / 2 - 196px));
+    z-index: 5;
+    width: 164px;
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s;
+  }
+
+  .cs-rail.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .cs-rail ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs-rail button {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    min-height: 28px;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: var(--grey);
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: color 0.25s ease, opacity 0.25s ease;
+  }
+
+  .cs-rail button span {
+    flex: none;
+    width: 18px;
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .cs-rail button:hover {
+    color: var(--text);
+    opacity: 1;
+  }
+
+  .cs-rail button.on {
+    color: var(--aqua);
+    opacity: 1;
+  }
+
+  /* the number turns into the star on the section being read */
+  .cs-rail button.on span {
+    color: transparent;
+    background: var(--aqua);
+    -webkit-mask: var(--star) center / 11px 11px no-repeat;
+    mask: var(--star) center / 11px 11px no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-rail {
+    transition: none;
+  }
 }
 
 .cs-process h2 {
@@ -1363,7 +1486,7 @@ svg[data-vista] {
   border: 1px dashed rgba(255, 255, 255, 0.35);
   border-radius: 8px;
   color: var(--grey);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .ia-root .ia-feature { margin: 0; }
@@ -1374,7 +1497,7 @@ svg[data-vista] {
   padding-left: 18px;
   position: relative;
   color: #ff9b6a;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .ia-shortcut::before {
@@ -1537,7 +1660,7 @@ svg[data-vista] {
   .sev-row { grid-template-columns: 1fr auto; }
   .sev-track, .sev-scale { grid-column: 1 / -1; grid-row: 2; }
   .sev-foot > span, .sev-foot .sev-score { display: none; }
-  .sev-scale { font-size: 10.5px; }
+  .sev-scale { font-size: 12px; }
 }
 
 /* bar chart */
@@ -1655,6 +1778,9 @@ svg[data-vista] {
 .cs-fig img {
   display: block;
   max-width: 100%;
+  /* the tags carry each picture's real size so its space is held before it
+     loads. auto keeps that as a shape only, the sizes here still decide */
+  height: auto;
   max-height: 720px;
   border-radius: 12px;
   background: #fff;
@@ -2103,7 +2229,7 @@ svg[data-vista] {
     radial-gradient(1px 1px at 30% 60%, rgba(127, 227, 212, 0.6), transparent),
     radial-gradient(ellipse at 100% 100%, rgba(111, 157, 255, 0.22), transparent 60%),
     radial-gradient(ellipse at 0% 60%, rgba(185, 168, 255, 0.14), transparent 55%),
-    linear-gradient(#1b1a17, #1b1a17) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
     conic-gradient(from var(--spin), rgba(127, 227, 212, 0.6), rgba(111, 157, 255, 0.15), rgba(185, 168, 255, 0.6), rgba(127, 227, 212, 0.15), rgba(127, 227, 212, 0.6)) border-box;
   text-decoration: none;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
@@ -2158,7 +2284,7 @@ svg[data-vista] {
   display: block;
   margin-bottom: 4px;
   color: var(--aqua);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
 }
@@ -2235,7 +2361,7 @@ svg[data-vista] {
     transform: translate(-50%, -50%) translateY(120px) rotateX(78deg);
   }
 
-  .orbit-hint {
+  .orbit-controls {
     margin-top: 8px;
   }
 
@@ -2254,10 +2380,54 @@ svg[data-vista] {
 }
 
 .orbit-hint {
-  margin: 48px 0 0;
+  margin: 0;
   text-align: center;
   color: var(--grey);
   font-size: 13px;
+}
+
+/* the hint with a previous and next button either side of it */
+.orbit-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 40px;
+}
+
+.orbit-step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.orbit-step svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.orbit-step:hover {
+  background: color-mix(in srgb, var(--aqua) 16%, transparent);
+  color: var(--aqua);
+}
+
+.orbit-step:active {
+  transform: scale(0.94);
 }
 
 /* small preview image on each Projects row */
@@ -2274,7 +2444,7 @@ svg[data-vista] {
 .project-thumb-empty {
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.2), transparent 60%), #151412;
+  background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.2), transparent 60%), var(--night);
   color: var(--aqua);
   font-family: var(--display);
   font-size: 26px;
@@ -2295,7 +2465,7 @@ svg[data-vista] {
 
 .cs-tldr > div {
   padding: 18px 20px;
-  background: #1b1a17;
+  background: var(--surface);
 }
 
 .cs-tldr span {
@@ -2313,7 +2483,7 @@ svg[data-vista] {
 
 /* the result gets a little more light, it's the bit people look for */
 .cs-tldr .cs-tldr-result {
-  background: linear-gradient(160deg, rgba(127, 227, 212, 0.12), #1b1a17 70%);
+  background: linear-gradient(160deg, rgba(127, 227, 212, 0.12), var(--surface) 70%);
 }
 
 .cs-tldr-result p {
@@ -2330,8 +2500,11 @@ svg[data-vista] {
 }
 
 .cs-tldr-jump {
+  /* tall enough to press (24px is the WCAG 2.2 minimum, it was 21) without
+     pushing the line it sits in apart */
+  min-height: 24px;
   margin-left: 4px;
-  padding: 0;
+  padding: 0 4px;
   border: 0;
   background: none;
   color: var(--aqua);
@@ -2494,12 +2667,12 @@ footer {
     display: none;
   }
 
-  .swipe-row ~ .orbit-hint .for-row {
+  .swipe-row ~ .orbit-controls .for-row {
     display: inline;
   }
 
-  .swipe-row ~ .orbit-hint .for-touch,
-  .swipe-row ~ .orbit-hint .for-mouse {
+  .swipe-row ~ .orbit-controls .for-touch,
+  .swipe-row ~ .orbit-controls .for-mouse {
     display: none;
   }
 
@@ -2886,6 +3059,23 @@ footer {
   cursor: zoom-in;
   filter: brightness(0.86);
   transition: filter 0.3s ease, opacity 0.6s ease;
+}
+
+/* the same sizing as above, written as a width the browser can work out
+   before the picture has loaded: the narrowest of the column, 760px, as wide
+   as 520px tall allows, and the picture's real width. app.js gives each
+   picture its --ratio and --natural (from js/image-sizes.js). without this
+   an unloaded picture took almost no room, so the page grew by thousands of
+   pixels as you scrolled and a jump to a later section landed in the wrong
+   place */
+.cs-fig:not(.phone) img.sized {
+  /* the 2px is the picture's border, which the 520px and 760px include */
+  width: min(100%, 760px, calc(518px * var(--ratio) + 2px), calc(var(--natural) + 2px));
+}
+
+/* wide figures have no 760px limit */
+.cs-fig.wide img.sized {
+  width: min(100%, calc(518px * var(--ratio) + 2px), calc(var(--natural) + 2px));
 }
 
 .cs-fig:not(.phone) img:hover {
@@ -3702,4 +3892,39 @@ svg[data-vista]:not(.live) *,
 .compare-range:focus-visible {
   outline: 3px solid var(--aqua);
   outline-offset: 2px;
+}
+
+/* ~~~ comfortable tap sizes on touch screens ~~~
+   everything already met the 24px minimum, but a finger wants about 44px.
+   the extra is padding, so nothing looks bigger */
+@media (pointer: coarse) {
+  .nav-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .project-link {
+    min-height: 44px;
+    padding: 12px 0;
+    margin-top: 4px;
+  }
+
+  .to-top {
+    width: 46px;
+    height: 46px;
+  }
+
+  .compare-range {
+    height: 44px;
+  }
+
+  .cs-tldr-jump {
+    min-height: 32px;
+  }
 }

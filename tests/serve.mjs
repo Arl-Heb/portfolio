@@ -22,12 +22,19 @@ createServer(async (req, res) => {
     let file = normalize(join(root, path));
     if (!file.startsWith(root)) throw new Error("outside root");
     if ((await stat(file)).isDirectory()) file = join(file, "index.html");
-    const body = await readFile(file);
+    let body = await readFile(file);
+    // WebKit obeys "upgrade-insecure-requests" even on http://localhost, so
+    // it asks for every file over https, which this server doesn't speak, and
+    // the page arrives with no styles or scripts. the live site is https, so
+    // this only bites in tests: WEBKIT_LOCAL=1 leaves that one word out of
+    // the policy. everything else in the policy still applies
+    if (process.env.WEBKIT_LOCAL && extname(file) === ".html") body = body.toString().replace("; upgrade-insecure-requests", "");
     res.writeHead(200, { "Content-Type": types[extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
     res.end(body);
   } catch {
     // like GitHub Pages, unknown paths get 404.html
-    const body = await readFile(join(root, "404.html")).catch(() => "Not found");
+    let body = await readFile(join(root, "404.html")).catch(() => "Not found");
+    if (process.env.WEBKIT_LOCAL) body = body.toString().replace("; upgrade-insecure-requests", "");
     res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
     res.end(body);
   }

@@ -61,11 +61,19 @@ function imgSet(name, sizes) {
   return ` srcset="img/sm/${name} 800w, img/${name} ${BIG_IMAGES[name]}w" sizes="${sizes || "(max-width: 760px) 100vw, 760px"}"`;
 }
 
+// the picture's real width and height (js/image-sizes.js), written into the
+// tag so the browser holds its space before it has loaded. the CSS still
+// decides how big it's drawn, this only gives it the shape
+function dims(name) {
+  const size = window.IMG_SIZES && window.IMG_SIZES[name];
+  return size ? ` width="${size[0]}" height="${size[1]}"` : "";
+}
+
 // fig() is one image with a caption, pair() is two images side by side
 // size can be "wide", or a frame: "phone" puts it in a phone, "browser" in a
 // browser window. frames make screenshots from different places look like one set
 function fig(src, caption, size) {
-  const img = `<img src="img/${esc(src)}"${imgSet(src)} alt="${esc(caption)}" loading="lazy" decoding="async">`;
+  const img = `<img src="img/${esc(src)}"${imgSet(src)}${dims(src)} alt="${esc(caption)}" loading="lazy" decoding="async">`;
   const framed = size === "browser"
     ? `<div class="frame-browser"><span class="frame-dots"><i></i><i></i><i></i></span>${img}</div>`
     : size === "phone" ? `<div class="frame-phone">${img}</div>` : img;
@@ -245,14 +253,14 @@ function live(url, name, shape, cover, tips, allow) {
           <ul>${tips.map(tip => `<li>${esc(tip)}</li>`).join("")}</ul>
           <button type="button" class="btn btn-main live-start">Try it here</button>
         </div>
-        <p class="live-wait" aria-hidden="true">Loading the live app…</p>
+        <p class="live-wait" role="status">Loading the live app…</p>
       </div>
     </div>
     <div class="live-bar" hidden>
       <button type="button" class="live-restart">Start again</button>
       <button type="button" class="live-close">Close the demo</button>
     </div>
-    <figcaption>The real ${esc(name)}, running from where it's hosted. Nothing loads until you press the button. <a href="${esc(url)}">Open it in its own tab</a></figcaption>
+    <figcaption>The real ${esc(name)}, running from where it's hosted. Nothing loads until you press the button. <a href="${esc(url)}" target="_blank" rel="noopener">Open it in its own tab</a></figcaption>
   </figure>`;
 }
 
