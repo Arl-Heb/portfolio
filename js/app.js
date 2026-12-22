@@ -1318,7 +1318,32 @@ document.addEventListener("DOMContentLoaded", function () {
     // dots and glows, so phones go without it. it's one of the most
     // expensive settings for a phone's graphics chip
     const phoneScreen = window.innerWidth < 760 || window.matchMedia("(pointer: coarse)").matches;
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !phoneScreen, alpha: true });
+
+    // ~~~ Rendering quality ~~~
+    // four levels, picked once from what the device says about itself.
+    // stars: how many background stars. sharpness: the most canvas pixels
+    // drawn per screen pixel. smooth: antialiasing, which only softens hard
+    // edges and costs a phone's graphics chip a lot. the frame-rate check in
+    // animate() still turns the sharpness down on any device that struggles,
+    // so a wrong guess here corrects itself
+    const QUALITY = {
+      low: { stars: 1000, sharpness: 1.5, smooth: false },
+      balanced: { stars: window.innerWidth < 600 ? 1800 : 3000, sharpness: 2, smooth: false },
+      high: { stars: 4500, sharpness: 2, smooth: true },
+      ultra: { stars: 7000, sharpness: 2, smooth: true }
+    };
+    const cores = navigator.hardwareConcurrency || 4;
+    const memory = navigator.deviceMemory || 4; // in GB, browsers cap what they report at 8
+    const savingData = navigator.connection && navigator.connection.saveData;
+    const qualityName = savingData || memory <= 2 || cores <= 2 ? "low"
+      : phoneScreen ? "balanced"
+        : cores >= 12 && memory >= 8 && window.innerWidth >= 1920 ? "ultra"
+          : "high";
+    const quality = QUALITY[qualityName];
+    // so it can be seen in the browser's inspector, and by the tests
+    document.documentElement.dataset.quality = qualityName;
+
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: quality.smooth, alpha: true });
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
@@ -1420,10 +1445,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // ~~~ Starfield ~~~
-    // fewer stars on phones so it doesn't lag
-    const starCount = window.innerWidth < 600 ? 1800 : 4500;
+    // how many depends on the quality level, so a phone isn't asked for 4500
+    const starCount = quality.stars;
     const starPositions = new Float32Array(starCount * 3); // x, y, z for every star
     const starColours = new Float32Array(starCount * 3);   // r, g, b for every star
+    const starPhases = new Float32Array(starCount);        // where each star is in its twinkle
 
     // white, pale blue, pale aqua and pale violet, so it's not all plain white
     const tints = [[1, 1, 1], [0.85, 0.9, 1], [0.75, 0.95, 0.92], [0.85, 0.8, 1]];
@@ -1441,23 +1467,71 @@ document.addEventListener("DOMContentLoaded", function () {
       starColours[i * 3] = tint[0] * brightness;
       starColours[i * 3 + 1] = tint[1] * brightness;
       starColours[i * 3 + 2] = tint[2] * brightness;
+      starPhases[i] = Math.random();
     }
 
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
     starGeometry.setAttribute("color", new THREE.BufferAttribute(starColours, 3));
+    starGeometry.setAttribute("phase", new THREE.BufferAttribute(starPhases, 1));
 
-    const starMaterial = new THREE.PointsMaterial({
-      size: 1.4,
-      map: starTexture,
+    // the stars drift towards you and twinkle. both used to be done (or not
+    // done at all, for the twinkle) in JavaScript: every frame it moved all
+    // 4500 stars one by one and sent the whole list to the graphics card
+    // again. now the card does it in this small shader from two numbers,
+    // how far the sky has drifted and what the time is, so nothing is
+    // re-sent and each star can twinkle to its own beat for free
+    const starMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        map: { value: starTexture },
+        drift: { value: 0 },      // how far the stars have moved towards the camera
+        size: { value: 1.4 },     // star size in scene units
+        scale: { value: 1 },      // turns scene units into pixels, set on resize
+        time: { value: 0 },
+        opacity: { value: 1 },
+        twinkle: { value: reduceMotion ? 0 : 0.4 } // how much a star dims at the bottom of a twinkle
+      },
+      vertexShader: `
+        attribute float phase;
+        uniform float drift;
+        uniform float size;
+        uniform float scale;
+        uniform float time;
+        uniform float twinkle;
+        varying vec3 starColour;
+        void main() {
+          // a star that passes the camera (z 60) comes back in at the far end
+          vec3 place = position;
+          place.z = mod(place.z + drift + 390.0, 450.0) - 390.0;
+          vec4 seen = modelViewMatrix * vec4(place, 1.0);
+          gl_Position = projectionMatrix * seen;
+          // further away is smaller
+          gl_PointSize = size * scale / -seen.z;
+          // mostly full brightness, with a short dip now and then. each star
+          // has its own speed and starting point so they never pulse together
+          float wave = sin(time * (0.7 + phase * 1.6) + phase * 44.0) * 0.5 + 0.5;
+          starColour = color * (1.0 - twinkle * smoothstep(0.6, 1.0, wave));
+        }`,
+      fragmentShader: `
+        uniform sampler2D map;
+        uniform float opacity;
+        varying vec3 starColour;
+        void main() {
+          gl_FragColor = vec4(starColour, opacity) * texture2D(map, gl_PointCoord);
+        }`,
       vertexColors: true,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending // overlapping stars glow brighter instead of covering each other
     });
+    let starDrift = 0;
 
     const starGroup = new THREE.Group();
-    starGroup.add(new THREE.Points(starGeometry, starMaterial));
+    const starPoints = new THREE.Points(starGeometry, starMaterial);
+    // the shader moves the stars, so three.js can't work out for itself
+    // whether they're in view. they always are
+    starPoints.frustumCulled = false;
+    starGroup.add(starPoints);
     scene.add(starGroup);
 
     // ~~~ Shared star sprites ~~~
@@ -1542,8 +1616,9 @@ document.addEventListener("DOMContentLoaded", function () {
       // capped at 2. phones used to be 1.5 but the stars came out fuzzy when
       // stretched to the screen, so they get 2 and draw less often instead.
       // pixelDrop goes up if the device is struggling (see animate below)
-      renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio, 2) - pixelDrop));
+      renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio, quality.sharpness) - pixelDrop));
       renderer.setSize(width, height, false);
+      starMaterial.uniforms.scale.value = renderer.getPixelRatio() * height * 0.5;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
 
@@ -1790,13 +1865,12 @@ document.addEventListener("DOMContentLoaded", function () {
       const quiet = currentView !== "home" && currentView !== "projects" && currentView !== "about";
       driftPace += ((quiet && !flight ? 0.4 : 1) - driftPace) * perFrame(0.97);
       const moveBy = frames * driftPace;
-      for (let i = 0; i < starCount; i++) {
-        let z = starPositions[i * 3 + 2] + speed * moveBy;
-        if (z > 60) z -= 450; // star flew past the camera, send it back to the far end
-        starPositions[i * 3 + 2] = z;
-      }
-      starGeometry.attributes.position.needsUpdate = true;
-      starMaterial.size = 1.4 + warp * 1.6 + (flight ? 1 : 0); // bigger stars while warping feels faster
+      // the shader places every star from this one number (see starMaterial).
+      // kept within one lap of the sky so it stays exact however long the tab is open
+      starDrift = (starDrift + speed * moveBy) % 450;
+      starMaterial.uniforms.drift.value = starDrift;
+      starMaterial.uniforms.time.value = seconds;
+      starMaterial.uniforms.size.value = 1.4 + warp * 1.6 + (flight ? 1 : 0); // bigger stars while warping feels faster
 
       // ~~~ what each page should show ~~~
       const intro = reduceMotion ? 1 : Math.min(1, Math.max(0, (seconds - 2.0) / 2.4));
@@ -1807,7 +1881,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // About keeps more of the sky than contact and case studies
       const skyGoal = currentView === "home" || currentView === "projects" ? 1 : currentView === "about" ? 0.8 : 0.45;
       fade.sky = ease(fade.sky, skyGoal, amount);
-      starMaterial.opacity = fade.sky;
+      starMaterial.uniforms.opacity.value = fade.sky;
 
       // Matariki stars appear one by one after the warp, brightest first
       matariki.forEach(function (star, i) {
