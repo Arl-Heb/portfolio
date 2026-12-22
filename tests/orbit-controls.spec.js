@@ -128,17 +128,17 @@ test("cards right round the back can't be pressed, and come back as they turn to
 });
 
 // the ring is kept to the strongest projects. the rest are on the Projects page
-test("the ring shows eleven projects, and one left off it is still on the Projects page", async ({ page }) => {
+test("the ring shows eight projects, and the ones left off it are still on the Projects page", async ({ page }) => {
   await page.goto("/");
   const onRing = await page.locator(".orbit-card").evaluateAll(cards => cards.map(c => c.getAttribute("href").slice(1)));
-  expect(onRing).toHaveLength(11);
-  expect(new Set(onRing).size).toBe(11);
+  expect(onRing).toHaveLength(8);
+  expect(new Set(onRing).size).toBe(8);
   expect(onRing).toContain("hot-sauce-3d");
   const leftOff = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && p.orbit === false).map(p => p.slug));
-  expect(leftOff).toEqual(["diego"]);
+  expect(leftOff.sort()).toEqual(["diego", "ecoliving", "nzftc", "sweet-ranker"]);
   for (const slug of leftOff) expect(onRing).not.toContain(slug);
-  // numbered 01 to 11 with no gap
+  // numbered 01 to 08 with no gap
   expect(await page.locator(".orbit-label").allTextContents()).toEqual(onRing.map((_, i) => "Project " + String(i + 1).padStart(2, "0")));
   await page.goto("/#projects");
-  await expect(page.locator(`.project a.project-link[href="#diego"]`)).toHaveCount(1);
+  for (const slug of leftOff) await expect(page.locator(`.project a.project-link[href="#${slug}"]`)).toHaveCount(1);
 });
