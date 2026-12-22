@@ -13,6 +13,12 @@ for (const width of [390, 1440]) {
       // waits for the intro so the hero text is in its finished state
       await page.waitForFunction(() => document.body.classList.contains("loaded"), null, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(600);
+      // and for anything still fading in. a scan in the middle of a fade
+      // reads half-faded text as low contrast, which is what one WebKit run
+      // in CI did with the hero's top line. endless animations (the cursor,
+      // the twinkle) don't count
+      await page.waitForFunction(() => document.getAnimations().every(a =>
+        a.playState !== "running" || !a.effect || a.effect.getComputedTiming().iterations === Infinity), null, { timeout: 15000 }).catch(() => {});
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
         .analyze();
