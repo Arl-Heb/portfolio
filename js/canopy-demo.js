@@ -1,10 +1,10 @@
 // a clickable Canopy demo for the Alley Apparel case study. it's a small
 // copy of the real app's main jobs, running on made-up data in the browser:
-// nothing is sent anywhere and a reload starts it fresh. the phone on the
-// left is Canopy, the panel on the right is the store, and both read the same
-// stock, so a change in one shows in the other straight away, like the real
-// thing. the security policy blocks inline styles and scripts, so everything
-// here is classes and event listeners
+// nothing is sent anywhere and a reload starts it fresh. it stays asleep
+// (can't be pressed or scrolled) until someone taps "Try the demo", so a
+// thumb scrolling down the page can't set anything off or get stuck
+// scrolling inside the phone. the security policy blocks inline styles and
+// scripts, so everything here is classes and event listeners
 (function () {
   "use strict";
 
@@ -53,8 +53,6 @@
       screen: "today",
       styleId: null,
       sheet: null, // the adjust sheet: { size, change, reason }
-      shopStyle: "pp",
-      shopSize: null,
       toast: null,
       undo: null,
       picked: {}
@@ -74,20 +72,56 @@
     const lowSizes = () => s.styles.reduce((t, st) => t + SIZES.filter(z => st.stock[z] <= LOW).length, 0);
 
     root.innerHTML = `
-      <p class="cd-note">An interactive demo with made-up data. Tap around: change stock, buy a pair in the store, pack orders, count in a delivery. It all runs in your browser.</p>
       <div class="cd-stage">
         <div class="cd-phone">
-          <div class="cd-screen"></div>
-          <div class="cd-toast" role="status"></div>
-          <nav class="cd-tabs" aria-label="Canopy demo tabs"></nav>
+          <div class="cd-live" inert>
+            <div class="cd-screen"></div>
+            <div class="cd-toast" role="status"></div>
+            <nav class="cd-tabs" aria-label="Canopy demo tabs"></nav>
+          </div>
+          <div class="cd-cover">
+            <p>A working copy of Canopy, on made-up stock</p>
+            <button type="button" class="cd-btn cd-main cd-start">Try the demo</button>
+          </div>
         </div>
-        <section class="cd-shop" aria-label="The store, live"></section>
-      </div>
-      <button type="button" class="cd-reset">Start the demo again</button>`;
+        <div class="cd-try">
+          <p class="cd-trytitle">Things to try</p>
+          <ul>
+            <li>Record a pair sold on Trade Me, then undo it</li>
+            <li>Try to take a sold out size below zero</li>
+            <li>Count in delivery D-0412 with one pair short</li>
+            <li>Turn the reorder suggestions into a supplier order</li>
+            <li>Pack and post today's orders</li>
+          </ul>
+          <p class="cd-trynote">It all runs in your browser. Nothing is saved or sent.</p>
+          <button type="button" class="cd-reset" hidden>Start again</button>
+          <button type="button" class="cd-stop" hidden>Done, back to scrolling</button>
+        </div>
+      </div>`;
+    const phone = root.querySelector(".cd-phone");
+    const live = root.querySelector(".cd-live");
+    const cover = root.querySelector(".cd-cover");
     const screen = root.querySelector(".cd-screen");
     const tabs = root.querySelector(".cd-tabs");
-    const shop = root.querySelector(".cd-shop");
     const toastEl = root.querySelector(".cd-toast");
+    const resetBtn = root.querySelector(".cd-reset");
+    const stopBtn = root.querySelector(".cd-stop");
+
+    // awake: the phone takes taps and scrolls inside itself. asleep: inert,
+    // so nothing in it can be pressed, focused or scrolled by accident
+    function wake(on) {
+      phone.classList.toggle("on", on);
+      live.inert = !on;
+      cover.hidden = on;
+      resetBtn.hidden = !on;
+      stopBtn.hidden = !on;
+      if (on) {
+        const title = screen.querySelector(".cd-head h3");
+        if (title) title.focus({ preventScroll: true });
+      } else {
+        root.querySelector(".cd-start").focus({ preventScroll: true });
+      }
+    }
 
     // every stock change goes through here, like the one database function
     // the real app uses: it writes the history and the count together
@@ -213,30 +247,11 @@
         .map(([k, label]) => `<button type="button" data-go="${k}"${on === k ? ' aria-current="page"' : ""}>${label}${k === "orders" && toPack().length ? `<i>${toPack().length}</i>` : ""}</button>`).join("");
     }
 
-    function drawShop() {
-      const st = style(s.shopStyle);
-      const pick = s.shopSize;
-      const opts = s.styles.map(x => `<option value="${x.id}"${x.id === st.id ? " selected" : ""}>${h(x.name)}</option>`).join("");
-      const sizes = SIZES.map(z => {
-        const n = st.stock[z];
-        return `<button type="button" class="cd-shopsize${pick === z ? " on" : ""}" data-shopsize="${z}" aria-pressed="${pick === z}"${n === 0 ? " disabled" : ""}><b>${z}</b><span>${n === 0 ? "Sold out" : n + " in stock"}</span></button>`;
-      }).join("");
-      shop.innerHTML = `
-        <p class="cd-shoplabel">The store, live</p>
-        <label class="cd-shoppick">Style <select data-shopstyle="1">${opts}</select></label>
-        <div class="cd-swatch cd-${st.tone}" aria-hidden="true"></div>
-        <p class="cd-shopname">${h(st.name)} harem pants</p>
-        <p class="cd-price">${money(st.price)} <span>Launch price</span></p>
-        <div class="cd-shopsizes" role="group" aria-label="Size">${sizes}</div>
-        <button type="button" class="cd-btn cd-main cd-wide" data-buy="1"${pick && st.stock[pick] > 0 ? "" : " disabled"}>Buy one</button>
-        <p class="cd-shopnote">The store and Canopy read the same stock, so a change on either side shows on the other straight away.</p>`;
-    }
 
     function draw(focus) {
       screen.innerHTML = views[s.screen]();
       screen.dataset.screen = s.screen;
       drawTabs();
-      drawShop();
       drawToast();
       if (focus) {
         const target = screen.querySelector(s.sheet ? ".cd-sheet .cd-chip.on" : ".cd-head h3");
@@ -253,7 +268,6 @@
 
     root.addEventListener("change", function (e) {
       const t = e.target;
-      if (t.matches("[data-shopstyle]")) { s.shopStyle = t.value; s.shopSize = null; drawShop(); root.querySelector("[data-shopstyle]").focus(); }
       if (t.matches("[data-pick]")) { s.picked[t.dataset.pick] = t.checked; }
     });
 
@@ -262,7 +276,9 @@
       if (!b || !root.contains(b) || b.disabled) return;
       const d = b.dataset;
 
-      if (b.classList.contains("cd-reset")) { s = freshState(); clearTimeout(toastTimer); draw(false); return; }
+      if (b.classList.contains("cd-start")) { wake(true); return; }
+      if (b.classList.contains("cd-stop")) { wake(false); return; }
+      if (b.classList.contains("cd-reset")) { s = freshState(); clearTimeout(toastTimer); draw(true); return; }
       if (d.go !== undefined) { go(d.go); return; }
       if (d.style) { s.styleId = d.style; go("style"); return; }
       if (d.adjust) { s.sheet = { size: d.adjust, change: 1, reason: "received", count: style(s.styleId).stock[d.adjust] }; draw(true); return; }
@@ -338,17 +354,6 @@
         go("delivery");
         toast(`Supplier order ${id} started`);
         return;
-      }
-      if (d.shopsize) { s.shopSize = d.shopsize; drawShop(); shop.querySelector(`[data-shopsize="${d.shopsize}"]`).focus(); return; }
-      if (d.buy) {
-        const st = style(s.shopStyle);
-        const id = "AA-" + s.nextOrder++;
-        if (!move(st.id, s.shopSize, -1, "Website order " + id)) return;
-        s.orders.unshift({ id, who: "You", lines: [[st.id, s.shopSize]], status: "pack", tracking: "" });
-        if (st.stock[s.shopSize] === 0) s.shopSize = null;
-        draw(false);
-        toast(`New website order ${id}`);
-        shop.querySelector("[data-buy]").focus();
       }
     });
 

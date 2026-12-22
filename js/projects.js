@@ -398,7 +398,7 @@ window.PROJECTS = [
       {
         title: "Try Canopy",
         html: `
-          <p>Here's a working copy of Canopy's main jobs to click around, on made-up stock. The phone is Canopy and the panel beside it is the store. Buy a pair in the store and it lands in Canopy to pack. Change a count in Canopy and the store updates. Count in a delivery, or turn the reorder suggestions into a supplier order.</p>
+          <p>Here's a working copy of Canopy's main jobs to click around, on made-up stock. Change a count and undo it, count in a delivery, turn the reorder suggestions into a supplier order, and pack and post orders.</p>
           <div class="canopy-demo"><noscript><p>The demo needs JavaScript. The screens below show the same jobs.</p></noscript></div>`
       },
       {
