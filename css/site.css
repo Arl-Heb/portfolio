@@ -848,7 +848,7 @@ svg[data-vista] {
 /* ~~~ Skills Section ~~~ */
 .skill-groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(24px, 3vw, 48px);
   margin-top: clamp(48px, 6vw, 80px);
 }
@@ -884,6 +884,34 @@ svg[data-vista] {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* a plain words line under each group name, and where to see it used */
+.stack-groups .stack-what {
+  margin: -6px 0 12px;
+  color: var(--grey);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.stack-groups .seen-in {
+  margin: 12px 0 0;
+  color: var(--grey);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.seen-in a,
+.skill-groups li a {
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--aqua) 60%, transparent);
+  text-underline-offset: 3px;
+}
+
+.seen-in a:hover,
+.skill-groups li a:hover {
+  color: var(--aqua);
 }
 
 .stack-groups li {
