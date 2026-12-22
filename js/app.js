@@ -29,6 +29,11 @@ document.addEventListener("DOMContentLoaded", function () {
     return project.types.map(type => `<span class="badge badge-${esc(type)}">${esc(badgeNames[type])}</span>`).join("");
   }
 
+  // the part of a case study you can use yourself, if it has one: a live
+  // demo, the Trade Me rules, the Sweet Ranker game or the Canopy screens
+  const DEMO_BOXES = ".live-demo, .tm-demo, .sweet-demo, .canopy-demo";
+  const hasDemo = project => project.sections.some(section => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo)\b/.test(section.html));
+
   // build a card for every project. the whole title links to its case study,
   // unless it doesn't have one yet
   const projectList = document.getElementById("projectList");
@@ -56,9 +61,11 @@ document.addEventListener("DOMContentLoaded", function () {
           <h2 class="project-title">${titleHTML}</h2>
           <div class="project-info">${esc(project.info)}</div>
           ${linkHTML}
+          ${hasDemo(project) ? `<span class="project-demo">Try it inside</span>` : ""}
         </div>
         <div>
           <p>${esc(project.short)}</p>
+          ${project.result ? `<p class="project-result"><span>Result</span>${esc(project.result)}</p>` : ""}
           <ul class="tags">${tagsHTML}</ul>
         </div>
         <div class="badges">${badgesFor(project)}</div>
@@ -583,7 +590,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const factsHTML = project.facts.map(([label, value]) =>
       `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
 
-    const linksHTML = project.links.map(([label, url]) =>
+    // a case study with something to try gets a button that goes straight to it
+    const tryHTML = hasDemo(project) ? `<button type="button" class="btn btn-main cs-try">Try it on this page ↓</button>` : "";
+    const linksHTML = tryHTML + project.links.map(([label, url]) =>
       `<a class="btn btn-second" href="${esc(safeUrl(url))}">${esc(label)}</a>`).join("");
 
     // section ids come from their titles, eg "The API wall" becomes cs-the-api-wall
@@ -681,6 +690,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // the process steps scroll to their section (the address bar is already
     // being used for the page, so these can't be normal #links)
+    // "Try it on this page" scrolls to the demo itself, which loads as it
+    // comes near, and moves keyboard focus there too
+    const tryButton = caseView.querySelector(".cs-try");
+    if (tryButton) {
+      tryButton.addEventListener("click", function () {
+        const demo = caseView.querySelector(DEMO_BOXES);
+        demo.scrollIntoView({ behavior: calmMotion.matches ? "auto" : "smooth", block: "center" });
+        demo.setAttribute("tabindex", "-1");
+        demo.focus({ preventScroll: true });
+      });
+    }
+
     caseView.querySelectorAll("[data-jump]").forEach(function (button) {
       button.addEventListener("click", function () {
         const section = document.getElementById(button.dataset.jump);
