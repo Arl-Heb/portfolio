@@ -60,3 +60,26 @@ test("the stars are drawn, with no shader errors", async ({ page }) => {
   expect(lit).toBeGreaterThan(8);
   expect(problems.filter(p => !/GPU stall|ReadPixels|favicon/.test(p))).toEqual([]);
 });
+
+// found by running the tests in Firefox on a machine with no graphics card:
+// WebGL wasn't there, and three.js wrote an error to the console on every page
+test("with no WebGL the site carries on without stars, and without errors", async ({ page }) => {
+  const { watchPage } = require("./helpers");
+  const problems = watchPage(page);
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return /webgl/.test(type) ? null : real.call(this, type, ...rest);
+    };
+  });
+  await page.goto("/");
+  // the heading still arrives, and every page still opens
+  await expect(page.locator("#homeView h1")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset.quality)).toBe("none");
+  await expect(page.locator("#stars")).toBeHidden();
+  for (const route of ["projects", "clash-hub", "about", "contact"]) {
+    await page.goto("/#" + route);
+    await expect(page.locator("main h1:visible")).toHaveCount(1);
+  }
+  expect(problems).toEqual([]);
+});

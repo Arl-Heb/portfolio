@@ -66,8 +66,10 @@ for (const [name, width, height, scale] of [["phone at 3x", 390, 844, 3], ["lapt
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), route).toBeLessThanOrEqual(0);
       }
       await page.goto("/");
-      const canvas = page.locator("canvas").first();
+      const canvas = page.locator("#stars");
       await expect(canvas).toBeAttached();
+      // a browser with no WebGL has no stars to measure (see stars.spec.js)
+      if (await page.evaluate(() => document.documentElement.dataset.quality) === "none") return;
       const drawn = await canvas.evaluate(el => el.width / el.getBoundingClientRect().width);
       expect(drawn).toBeGreaterThanOrEqual(1);
       expect(drawn).toBeLessThanOrEqual(2.01);

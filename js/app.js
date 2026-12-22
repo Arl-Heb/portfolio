@@ -1418,7 +1418,14 @@ document.addEventListener("DOMContentLoaded", function () {
     // so it can be seen in the browser's inspector, and by the tests
     document.documentElement.dataset.quality = qualityName;
 
-    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: quality.smooth, alpha: true });
+    // ask for the WebGL context here, with the same settings three.js would
+    // use, and hand it over. that way a browser with no WebGL (found by
+    // running the tests in Firefox on a machine with no graphics card) is
+    // spotted quietly, without three.js writing an error to the console
+    const glSettings = { alpha: true, depth: true, stencil: true, antialias: quality.smooth, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "default" };
+    const gl = canvas.getContext("webgl2", glSettings) || canvas.getContext("webgl", glSettings) || canvas.getContext("experimental-webgl", glSettings);
+    if (!gl) throw new Error("WebGL isn't available in this browser");
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, context: gl, antialias: quality.smooth, alpha: true });
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
@@ -2075,6 +2082,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // no stars, but everything else works. the CSS background shows instead
       console.warn("Stars couldn't start, carrying on without them:", error);
       canvas.style.display = "none";
+      document.documentElement.dataset.quality = "none";
       showHeroText();
     }
   }
