@@ -18,7 +18,8 @@ const DEMOS = [
   ["clash-hub", "https://alex-arleia-assignment.vercel.app/", "Clash Hub", "phone"],
   ["fixit", "https://fix-it-group-project.vercel.app/", "FixIt", "phone"],
   ["op-shop-guide", "https://mission-2-op-shop-website.vercel.app/", "Christchurch Op Shop Guide", "browser"],
-  ["diego", "https://diego-the-owl.vercel.app/", "Diego the owl", "browser"]
+  ["diego", "https://diego-the-owl.vercel.app/", "Diego the owl", "browser"],
+  ["hot-sauce-3d", "https://hot-sauce-3d.vercel.app/", "Hot Sauce 3D", "browser"]
 ];
 
 for (const [slug, url, name, shape] of DEMOS) {

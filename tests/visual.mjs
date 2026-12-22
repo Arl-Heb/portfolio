@@ -13,7 +13,7 @@ import pixelmatch from "pixelmatch";
 const base = process.argv[2] || "main";
 const only = process.argv[3] ? process.argv[3].split(",") : null;
 const out = "tests/.visual";
-const SLUGS = ["this-site", "clash-hub", "trade-me-checker", "car-insurance", "op-shop-guide", "fixit", "nzftc", "ecoliving", "diego", "sweet-ranker"];
+const SLUGS = ["this-site", "hot-sauce-3d", "clash-hub", "trade-me-checker", "car-insurance", "op-shop-guide", "fixit", "nzftc", "ecoliving", "diego", "sweet-ranker"];
 const PAGES = only || ["home", "projects", "about", "contact", ...SLUGS];
 const SIZES = [[390, 844], [1440, 900]];
 

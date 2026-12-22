@@ -51,6 +51,8 @@ const BIG_IMAGES = {
   "nz-employees.webp": 1191, "nz-erd.webp": 1287, "nz-sitemap.webp": 1507,
   "nz-styleguide.webp": 1110, "nz-trello.webp": 1480, "opshop.webp": 2000,
   "pf-hero.webp": 1600, "pf-storm.webp": 1600, "pf-taranaki.webp": 1600,
+  "hs-cap.webp": 1600, "hs-cover.webp": 2000, "hs-heat.webp": 1600, "hs-inside.webp": 1600,
+  "hs-lineup.webp": 1600, "hs-peppers.webp": 1600, "hs-scroll-poster.webp": 1120, "hs-still.webp": 1600,
   "sr-before.webp": 2000, "sr-game.webp": 2000, "sr-start.webp": 2000, "sr-tiers.webp": 2000,
   "tm-after.webp": 2000, "tm-report.webp": 2000,
   "tm.webp": 2000
@@ -218,7 +220,7 @@ function susGauge(score, label) {
 // a short looping screen recording, muted so it can play on its own
 function clip(src, caption, poster) {
   return `<figure class="cs-fig wide cs-clip">
-    <video src="img/${esc(src)}"${poster ? ` poster="img/${esc(poster)}"` : ""} autoplay muted loop playsinline preload="metadata"></video>
+    <video src="img/${esc(src)}"${poster ? ` poster="img/${esc(poster)}"${dims(poster)}` : ""} autoplay muted loop playsinline preload="metadata"></video>
     <figcaption>${esc(caption)}</figcaption>
   </figure>`;
 }
@@ -590,6 +592,120 @@ window.PROJECTS = [
           </ul>`
       }
 
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Hot Sauce 3D
+  // an unofficial concept, so the disclaimer stays in the summary, the facts
+  // and the first section. facts come from the repo's code and its README.
+  // the pictures and the recording are of the site built from that repo
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "hot-sauce-3d",
+    tldr: { problem: "I wanted to play around with 3D websites.", role: "Solo: design and build", did: "Built a five-scene site that plays as you scroll, with the bottle traced from a product photo and the peppers, garlic, sauce and lighting all made in code.", result: "Five scenes on one scroll with no 3D model files, tested in Chromium, Firefox and WebKit on every push.", evidence: ["A recording of the whole scroll, from the headline to the row of bottles.", "The idea"] },
+    short: "A scroll-through 3D site for a bottle of hot sauce, with no 3D model files.",
+    result: "Five scenes on one scroll with no 3D model files, tested in Chromium, Firefox and WebKit on every push.",
+    types: ["dev", "design"],
+    title: "Hot Sauce 3D",
+    info: "Concept site · Three.js, TypeScript",
+    summary: "I wanted to play around with 3D websites, so I built one for a bottle of Cholula Original. The bottle stands in front of a huge headline with sauce swirling round it, the cap pops off, peppers fly past, and it ends on a row of bottles. It's an unofficial design concept, not connected to Cholula or McCormick.",
+    tags: ["Three.js", "TypeScript", "3D", "Animation", "Performance", "Testing"],
+    cover: "hs-cover.webp",
+    facts: [
+      ["My role", "Solo: design and build"],
+      ["Stack", "TypeScript, Vite, Three.js and Lenis, deployed on Vercel"],
+      ["3D model files", "None. The shapes, sauce and lighting are made in code"],
+      ["Status", "Unofficial design concept, not connected to Cholula or McCormick"]
+    ],
+    links: [["Open the live site", "https://hot-sauce-3d.vercel.app/"], ["View code on GitHub", "https://github.com/Arl-Heb/hot-sauce-3d"]],
+    sections: [
+      {
+        title: "The idea",
+        html: `
+          <p>I wanted to play around with 3D websites, the kind where the page is one long scroll and the picture moves with it. So I built one for a bottle of Cholula Original hot sauce.</p>
+          <p>The bottle stands in front of a huge headline with sauce swirling round it. Scroll and the cap pops off, peppers fly past, the camera moves in on the label for the heat scale, and it ends on a row of bottles in front of a spinning sign.</p>
+          ${clip("hs-scroll.mp4", "The whole scroll, recorded from the full quality version", "hs-scroll-poster.webp")}
+          ${stats([["5", "scenes on one scroll"], ["0", "3D model files"], ["5", "things you can play with"]])}
+          <p class="cs-callout">This is an unofficial design concept. It isn't made by, endorsed by or connected to Cholula or McCormick, and nothing is for sale. The Cholula name and label belong to their owner.</p>`
+      },
+      {
+        title: "Try it",
+        html: `
+          <p>The live site. This frame is short, so the site treats it as a small screen and loads its lighter version. Open it in its own tab on a computer for the full one.</p>
+          ${live("https://hot-sauce-3d.vercel.app/", "Hot Sauce 3D", "browser", "hs-cover.webp", ["Scroll to play it, and scroll back up to rewind", "Drag the bottle to turn it, or tap it for a shake", "Put the cap back on, pick a pepper, slide the heat scale"])}`
+      },
+      {
+        title: "How the scroll works",
+        html: `
+          <p>Every frame is worked out from the scroll position alone. Same numbers in, same picture out, which is why scrolling back up plays the whole thing in reverse.</p>
+          <p>Each scene is one row in a config file: where the bottle sits, how it's tilted, how far back the camera is, whether the cap is off, and the two background colours. The code works out which two scenes you're between and how far through, then blends them. Tall screens get their own positions, with the bottle up top and the text underneath.</p>
+          ${pair("hs-cap.webp", "Scene two: the cap comes off", "hs-peppers.webp", "Scene three: the two peppers", "browser")}
+          ${pair("hs-heat.webp", "Scene four: in close for the heat scale", "hs-lineup.webp", "Scene five: a row of bottles in front of a spinning sign", "browser")}
+          <p>The text and the 3D run on one loop, so they always move on the same frame. The scene follows the scroll in two steps, so it speeds up and slows down gently and doesn't twitch with every nudge of a thumb. When there's nothing to draw, the loop goes to sleep.</p>
+          <p>A mouse wheel moves in chunky steps, so Lenis turns those into one smooth glide. Touch is left alone, because phones already do that better than any library.</p>
+          <p>After the 3D, it carries on as a normal page: what's inside the bottle and what to put it on.</p>
+          ${fig("hs-inside.webp", "After the 3D: the seven ingredients, one open at a time", "browser")}`
+      },
+      {
+        title: "Made in code",
+        html: `
+          <p>There are no 3D model files to download. The only pictures it loads are the two labels, the wood grain and the sauce texture.</p>
+          <ul>
+            <li><b>The bottle.</b> I traced its outline off a product photo as a list of points, then rounded it off so the light doesn't kink over the shoulder. The label is unwrapped from the same photo and sits a hair outside the glass.</li>
+            <li><b>The sauce inside.</b> The same shape as the glass, slightly smaller. It stops short of the bottom, because the base of a real bottle is a thick lump of glass.</li>
+            <li><b>The cap.</b> A ball with a flat top and bottom, hollowed out underneath. The grain runs straight through it like real timber, not wrapped round like a sticker.</li>
+            <li><b>The swirl of sauce.</b> It isn't a fluid simulation. It's a tube whose shape is worked out again every frame, copying what real sauce does: sheets, beads and thin strings.</li>
+            <li><b>The peppers and garlic.</b> Each one is a tube along a curve that gets fatter and thinner as it goes. No two bend or wrinkle the same way, and they land in the same spots on every visit.</li>
+            <li><b>The lighting.</b> A pretend photo studio made of glowing panels, which is what you see reflected in the glass. That saves downloading a big lighting file.</li>
+            <li><b>The headline.</b> It sits inside the 3D scene, between the wall and the bottle, so the bottle really does stand in front of it and drop its shadow on the letters. The real heading is still in the page for screen readers and search.</li>
+          </ul>`
+      },
+      {
+        title: "Things you can play with",
+        html: `
+          <ul>
+            <li>Drag the bottle to turn it, or tap it to give it a shake</li>
+            <li>Put the cap back on</li>
+            <li>Pick a pepper to bring it to the front</li>
+            <li>Slide the heat scale to compare the sauce with other peppers. On a phone it's a Compare button</li>
+            <li>Slide the row of bottles</li>
+          </ul>
+          <p>They all work with a mouse, a finger or the arrow keys. Dragging only ever takes sideways movement, so up and down still scroll the page. Everything eases to where it's heading, so nothing jumps.</p>
+          ${pair("hs-phone-hero.webp", "The opening scene on a phone", "hs-phone-heat.webp", "The heat scale on a phone, with a Compare button", "phone")}`
+      },
+      {
+        title: "Keeping it smooth",
+        html: `
+          <p>There are two versions of the 3D. Fast graphics cards get real refraction through the glass and real shadows. Everything else gets lighter shapes and simpler glass. Real refraction looks best, but it draws the scene twice.</p>
+          <ul>
+            <li><b>It asks, it doesn't guess.</b> A real graphics card says who it is, so the site asks before choosing a version. Small screens get the light one whatever they have.</li>
+            <li><b>It watches itself.</b> It times its frames and lowers the resolution if a device is struggling. It's quick to drop and slow to climb back, and it stops trying after it's been wrong twice, so it can't flick between two sizes forever.</li>
+            <li><b>A ceiling on pixels.</b> The canvas never draws more than 3 million pixels, or 1.9 million on the light version, however big or sharp the screen is.</li>
+            <li><b>No first-time hitch.</b> Every scene is drawn once while the loading screen is still up, so the graphics card isn't setting things up the first time you scroll to them.</li>
+            <li><b>Cheap blur.</b> The chillies right up close to the camera are pictures blurred ahead of time, which costs far less than real depth of field on every frame.</li>
+            <li><b>Nothing wasted.</b> It doesn't draw when the 3D is off screen or the tab is hidden, and it measures the page once so scrolling never makes the browser redo the layout.</li>
+          </ul>
+          ${pair("hs-phone-cap.webp", "The cap scene on a phone", "hs-phone-peppers.webp", "The peppers on a phone", "phone")}`
+      },
+      {
+        title: "When the 3D can't run",
+        html: `
+          <p>If the 3D can't start, breaks, or takes over 20 seconds to load, there's a still picture in its place and all the words are still there. If the graphics card drops out part way through, which happens after sleep or a driver update, it shows the picture and then builds the scene again on a fresh canvas.</p>
+          <p>With motion turned off on your device, nothing floats, glides or fades.</p>
+          ${fig("hs-still.webp", "With no 3D: a still picture and the same words", "browser")}`
+      },
+      {
+        title: "Testing",
+        html: `
+          <p>There are 25 browser tests and 7 unit tests. GitHub runs them in Chromium, Firefox and WebKit on every push.</p>
+          <ul>
+            <li><b>The scroll.</b> Scrolling back up gives exactly the same picture, and text holds still while its scene plays.</li>
+            <li><b>Using it.</b> The bottle turns by keyboard and by dragging, and the cap, peppers, heat scale and bottle row all respond. Menu links land where they say, and the skip link is the first stop and jumps past the 3D.</li>
+            <li><b>Things going wrong.</b> No 3D support, a missing texture, a download that never finishes, and the graphics card dropping out.</li>
+            <li><b>Every screen.</b> Seven sizes, from a 320 by 568 phone to a 2560 by 1080 ultrawide. No sideways scrolling, every scene's text fits, and everything you can tap is at least 44 pixels tall.</li>
+            <li><b>The quality control.</b> The unit tests check it drops one step at a time, skips a step when it's really struggling, climbs back when things improve, and ignores the gap after switching tabs.</li>
+          </ul>`
+      }
     ]
   },
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

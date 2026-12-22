@@ -146,6 +146,9 @@ document.addEventListener("DOMContentLoaded", function () {
     orbitPath.style.height = Math.round(radiusZ * 2) + "px";
   }
 
+  // how far round the back a card is before it stops taking presses
+  const BACK_DEPTH = 0.12;
+
   function placeOrbit() {
     if (swipeRow || orbitAngle === placedAngle) return;
     placedAngle = orbitAngle;
@@ -172,6 +175,14 @@ document.addEventListener("DOMContentLoaded", function () {
       // on phones the ones right at the back fade away so it stays tidy
       if (phoneRing) card.style.opacity = Math.min(1, Math.max(0, (depth - 0.15) / 0.6)).toFixed(3);
       else if (card.style.opacity) card.style.opacity = "";
+      // the cards right round the back are mostly hidden behind the others.
+      // a sliver of one is too small to press on purpose, so they sit out
+      // until they come round. the buttons, arrow keys and Tab still reach them
+      const back = depth < BACK_DEPTH;
+      if (back !== card.isBack) {
+        card.isBack = back;
+        card.classList.toggle("orbit-back", back);
+      }
       const front = i === nearest;
       if (front !== card.isFront) {
         card.isFront = front;

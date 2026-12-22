@@ -3,7 +3,7 @@
 const { test, expect } = require("./fixtures");
 const { openRoute } = require("./helpers");
 
-const WITH_DEMO = ["alley-apparel", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker"];
+const WITH_DEMO = ["alley-apparel", "hot-sauce-3d", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker"];
 
 test.describe("project results", () => {
   test("every project shows a result, and every number in it comes from its case study", async ({ page }) => {
@@ -20,7 +20,8 @@ test.describe("project results", () => {
     }
     // and they're on the page, one per project
     await expect(page.locator(".project .project-result")).toHaveCount(checked.length);
-    await expect(page.locator(".project .project-result").nth(2)).toContainText("15 of 24 screen votes");
+    // found by name, not by place in the list, so adding or moving a project doesn't break it
+    await expect(page.locator(".project", { hasText: "Clash Hub" }).locator(".project-result")).toContainText("15 of 24 screen votes");
   });
 
   test("the list still fits a phone with the extra line @mobile", async ({ page }) => {

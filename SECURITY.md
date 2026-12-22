@@ -12,7 +12,7 @@ A static site: HTML, CSS and JavaScript files served by GitHub Pages. No server 
 | --- | --- | --- |
 | Only this site's code runs | A Content Security Policy in a `<meta>` tag: scripts, styles and fonts from this site only, no inline scripts, no inline styles, no `eval` | `tests/security.spec.js` |
 | Third-party code can't be swapped | Three.js is a checked-in copy with an integrity hash, and a changed copy is refused | `tests/security.spec.js` |
-| Only known apps can be framed | `frame-src` lists the four live demo addresses and nothing else. Each frame is sandboxed, loads only when asked, and only FixIt may ask for location | `tests/live-demo.spec.js` |
+| Only known apps can be framed | `frame-src` lists the five live demo addresses and nothing else. Each frame is sandboxed, loads only when asked, and only FixIt may ask for location | `tests/live-demo.spec.js` |
 | The form can only post to Formspree | `form-action` and `connect-src` in the policy | `tests/security.spec.js` (no policy violations on any page) |
 | Text is never run as code | Text from files and from visitors is escaped or set as text, never as HTML | `tests/security.spec.js`, `tests/tm-demo.spec.js` |
 | No secrets in the repo | A scan of every tracked file | `tests/checklist.spec.js` |
