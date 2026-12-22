@@ -11,7 +11,8 @@
   --text-soft: #cfcabe;
   --grey: #a29d92;
   --line: rgba(235, 230, 218, 0.12);
-  --night: #151412;   /* the background, the drawings use it too so keep them matching */
+  --night: #0c0f15;   /* the background: a deep midnight blue-black. the drawings use it too so keep them matching */
+  --surface: #131822; /* cards and panels that sit on top of the night */
   --ink-line: #ebe6da; /* line colour for the drawings */
   --trail: #ffd98a;   /* gold, for the dragon fire */
   --mint: #7fe3d4;    /* main buttons */
@@ -2103,7 +2104,7 @@ svg[data-vista] {
     radial-gradient(1px 1px at 30% 60%, rgba(127, 227, 212, 0.6), transparent),
     radial-gradient(ellipse at 100% 100%, rgba(111, 157, 255, 0.22), transparent 60%),
     radial-gradient(ellipse at 0% 60%, rgba(185, 168, 255, 0.14), transparent 55%),
-    linear-gradient(#1b1a17, #1b1a17) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
     conic-gradient(from var(--spin), rgba(127, 227, 212, 0.6), rgba(111, 157, 255, 0.15), rgba(185, 168, 255, 0.6), rgba(127, 227, 212, 0.15), rgba(127, 227, 212, 0.6)) border-box;
   text-decoration: none;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
@@ -2318,7 +2319,7 @@ svg[data-vista] {
 .project-thumb-empty {
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.2), transparent 60%), #151412;
+  background: radial-gradient(circle at 30% 30%, rgba(127, 227, 212, 0.2), transparent 60%), var(--night);
   color: var(--aqua);
   font-family: var(--display);
   font-size: 26px;
@@ -2339,7 +2340,7 @@ svg[data-vista] {
 
 .cs-tldr > div {
   padding: 18px 20px;
-  background: #1b1a17;
+  background: var(--surface);
 }
 
 .cs-tldr span {
@@ -2357,7 +2358,7 @@ svg[data-vista] {
 
 /* the result gets a little more light, it's the bit people look for */
 .cs-tldr .cs-tldr-result {
-  background: linear-gradient(160deg, rgba(127, 227, 212, 0.12), #1b1a17 70%);
+  background: linear-gradient(160deg, rgba(127, 227, 212, 0.12), var(--surface) 70%);
 }
 
 .cs-tldr-result p {

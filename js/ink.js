@@ -10,7 +10,7 @@
   "use strict";
 
   const NS = "http://www.w3.org/2000/svg";
-  const BG = "#151412";      // has to match the body background so shapes hide the stars behind them
+  const BG = "#0c0f15";      // has to match the body background so shapes hide the stars behind them
   const INK = "#ebe6da";     // warm off white, like chalk or white ink
   const GLOW = "#ffd98a";    // warm gold for the dragon fire and lights
 

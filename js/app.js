@@ -1101,7 +1101,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // the page goes from night to a stormy slate near the bottom
 
-  const night = { night: "#151412", inkLine: "#ebe6da", trail: "#ffd98a", text: "#efebe2", textSoft: "#cfcabe", grey: "#a29d92", aqua: "#7fe3d4" };
+  const night = { night: "#0c0f15", inkLine: "#ebe6da", trail: "#ffd98a", text: "#efebe2", textSoft: "#cfcabe", grey: "#a29d92", aqua: "#7fe3d4" };
   // text stays light the whole way so it doesn't feel like a jump
   const storm = { night: "#3d474f", inkLine: "#e9eef1", trail: "#ffd98a", text: "#f3f5f6", textSoft: "#d6dde1", grey: "#b3bdc4", aqua: "#86ece0" };
 
