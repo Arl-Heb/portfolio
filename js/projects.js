@@ -5,8 +5,9 @@
   new slug (that's its #address, letters and dashes only), and fill it in.
   Leave "sections" empty and it shows as a card with no case study page.
   "short" is the one line on the Projects page, "summary" is the intro on the
-  project's own page, and featured: true puts it on the
-  home page.
+  project's own page. The ring on the home page shows every project with a
+  page unless it has orbit: false, which keeps the ring to the strongest ones
+  (the Projects page still lists them all).
 */
 
 // what I'm up to right now. shows on the home page and About, change it here
@@ -1506,6 +1507,9 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "diego",
+    // left off the home page ring to keep it at eleven. Hot Sauce 3D is the
+    // bigger 3D piece, and Diego is still on the Projects page
+    orbit: false,
     tldr: { problem: "I wanted a game character without needing 3D modelling software.", role: "Solo", did: "Built an owl entirely from basic Three.js shapes, with breathing, blinking and a hazy scene.", result: "A living 3D character, deployed on Vercel and headed for a game.", evidence: ["A recording of him breathing and turning in the live build.", "How he's made"] },
     short: "A 3D owl built entirely from basic Three.js shapes.",
     result: "A living 3D character, deployed on Vercel and headed for a game.",
