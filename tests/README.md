@@ -24,7 +24,12 @@ npm run test:monkey               # a robot that clicks around at random (see be
 | `projects.spec.js` | Each filter shows exactly its projects, cards open their case study, the home orbit (one lit card, keyboard, drag, hover), project stars (hover and click, tap to peek then fly), the phone swipe row |
 | `lightbox.spec.js` | The image viewer: click, Enter and Space open it, Tab stays inside, Escape and the close button shut it, focus returns, the page behind is inert, a page change closes it |
 | `contact.spec.js` | Validation, one send only, success, failure keeps what was typed, a 15 second timeout, the spam trap. Formspree is mocked, so no real email is sent |
-| `responsive.spec.js` | No sideways scrolling or content past the edge at 320, 357, 390, 768, 1024, 1440 and 1920px on every route |
+| `responsive.spec.js` | No sideways scrolling or content past the edge at 320, 357, 375, 390, 768, 1024, 1440 and 1920px on every route, and on sharp screens (a phone at 3x, a laptop at 2x) the layout holds, the stars stay within their sharpness limit and the sharper picture is fetched |
+| `orbit-controls.spec.js` | The project ring without dragging: previous and next buttons, arrow keys, what a screen reader hears, and that dragging still works as before |
+| `stars.spec.js` | The star field: the quality level picked for the device, stars drawn, drift and twinkle, and stillness with reduced motion |
+| `content.spec.js` | The home introduction and About: what they say, and that every skill group links to real projects |
+| `case-rail.spec.js` | The list of sections that follows you down a case study on wide screens: when it shows, the section it marks, jumping, and staying clear of the text |
+| `images.spec.js` | Every picture has its real size on record, the page is as tall before its pictures load as after, and a jump to a late section lands on it |
 | `reduced-motion.spec.js` | With reduced motion, nothing animates and nothing is left hidden |
 | `security.spec.js` | No CSP violations or console errors; the policy allows no inline code and only this site for scripts, styles and fonts; no inline scripts, style blocks or event handlers; loading pages sends nothing to other sites; three.js carries an integrity hash and a changed copy is refused; testing log text can't become markup |
 | `live-demo.spec.js` | The live demos on case studies: nothing loads until the button is pressed, the right app opens in its frame, start again, close, keyboard, leaving the page turns it off, and the security policy lists exactly the apps that are framed |
@@ -34,6 +39,14 @@ npm run test:monkey               # a robot that clicks around at random (see be
 | `checklist.spec.js` | The standing checklist in `CHECKLIST.md`: no secrets, form length limits, no leftover files, exact versions, the Christchurch clock across daylight saving, no missing files or placeholder text |
 | `testing-log.spec.js` | The testing log starts as a short preview of the strongest tests, opens to every row in full and closes again |
 | `a11y.spec.js` | axe (WCAG 2.2 AA and best practices) on every route at 390 and 1440px |
+
+## Other browsers
+
+`npm test` runs in Chromium, as a desktop and as a Pixel 7. GitHub Actions also runs the behaviour tests (pages, keyboard, forms, layout, accessibility) in Firefox and in WebKit, Safari's engine, as a job that reports without blocking a deploy. To run them yourself: `npx playwright install firefox webkit`, then `CROSS_BROWSER=1 npx playwright test --project=firefox`. The tests that read WebGL pixels stay Chromium-only. WebKit on Linux isn't Safari on an iPhone, so a real phone check is still done by hand.
+
+## Speed
+
+`node tests/perf.mjs` loads pages as a mid-range phone on slow 4G (4x slower processor, 1.6 Mbps) and prints first paint, largest paint, layout shift, time the page was busy, requests and kilobytes. Run it before and after a change that adds weight. It runs without a graphics card here, so paint times are slower than a real phone: compare runs with each other, not with a real device.
 
 Passing axe isn't proof of full accessibility. Screen reader and real-device checks are still done by hand.
 

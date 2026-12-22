@@ -260,7 +260,7 @@ function live(url, name, shape, cover, tips, allow) {
       <button type="button" class="live-restart">Start again</button>
       <button type="button" class="live-close">Close the demo</button>
     </div>
-    <figcaption>The real ${esc(name)}, running from where it's hosted. Nothing loads until you press the button. <a href="${esc(url)}">Open it in its own tab</a></figcaption>
+    <figcaption>The real ${esc(name)}, running from where it's hosted. Nothing loads until you press the button. <a href="${esc(url)}" target="_blank" rel="noopener">Open it in its own tab</a></figcaption>
   </figure>`;
 }
 

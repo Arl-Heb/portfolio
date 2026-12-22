@@ -49,6 +49,9 @@ for (const [slug, url, name, shape] of DEMOS) {
     expect(await frame.getAttribute("allow")).toBe(slug === "fixit" ? "geolocation" : null);
     // there's always a plain link out too
     await expect(demo.locator("figcaption a")).toHaveAttribute("href", url);
+    // it says "in its own tab", so it does, without handing the new tab a way back to this page
+    await expect(demo.locator("figcaption a")).toHaveAttribute("target", "_blank");
+    await expect(demo.locator("figcaption a")).toHaveAttribute("rel", "noopener");
   });
 }
 
