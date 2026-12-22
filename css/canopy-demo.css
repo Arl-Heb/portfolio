@@ -15,14 +15,30 @@
   --cd-cream: #efe8d8;
   margin: 28px 0 8px;
 }
-.cd-note { color: var(--text-soft); font-size: 15px; margin: 0 0 16px; }
-.cd-stage { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cd-stage { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 40px; align-items: start; }
 .cd-phone {
   position: relative; display: flex; flex-direction: column; height: 640px; max-width: 360px; width: 100%;
   border: 10px solid #0c0d0c; border-radius: 38px; overflow: hidden; background: var(--cd-ivory);
   color: var(--cd-ink); font-size: 14px; line-height: 1.35; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
-.cd-screen { flex: 1; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.cd-live { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+/* asleep, the screen doesn't scroll, so a thumb scrolling the page carries on past it */
+.cd-screen { flex: 1; overflow: hidden; position: relative; }
+.cd-phone.on .cd-screen { overflow-y: auto; overscroll-behavior: contain; }
+.cd-cover {
+  position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px;
+  padding: 0 24px 96px; text-align: center; background: linear-gradient(180deg, rgba(21, 20, 18, 0.1) 0%, rgba(21, 20, 18, 0.6) 38%, rgba(21, 20, 18, 0.95) 64%);
+}
+.cd-cover[hidden] { display: none; }
+.cs-body .canopy-demo .cd-cover p { color: var(--text); font-size: 15px; font-weight: 500; }
+.cd-cover .cd-btn.cd-main { min-height: 52px; padding: 0 26px; font-size: 16px; background: var(--mint); border-color: var(--mint); color: #10211d; }
+.cd-try { align-self: center; }
+.cs-body .canopy-demo .cd-trytitle { color: var(--aqua); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.cs-body .canopy-demo .cd-try ul { padding-left: 20px; }
+.cs-body .canopy-demo .cd-try li { color: var(--text-soft); margin-bottom: 8px; }
+.cs-body .canopy-demo .cd-trynote { color: var(--grey); font-size: 14px; margin-top: 14px; }
+.cd-reset, .cd-stop { display: block; margin-top: 6px; background: none; border: 0; padding: 6px 0; color: var(--aqua); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cd-stop[hidden], .cd-reset[hidden] { display: none; }
 .cd-head {
   background: linear-gradient(160deg, #2b4532, var(--cd-forest)); color: var(--cd-ivory); padding: 26px 18px 16px; position: sticky; top: 0; z-index: 2;
 }
@@ -107,45 +123,22 @@
 .cd-tabs button[aria-current] { color: var(--cd-ivory); font-weight: 700; background: rgba(239, 232, 216, 0.1); }
 .cd-tabs i { position: absolute; top: 6px; right: 14%; min-width: 18px; height: 18px; border-radius: 9px; background: var(--cd-cream); color: var(--cd-forest); font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; }
 .canopy-demo button:focus-visible, .canopy-demo select:focus-visible, .canopy-demo input:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
-.cd-shop { background: #1b1d1a; border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
-.cd-shoplabel { margin: 0 0 12px; color: var(--aqua); font-size: 13px; font-weight: 600; }
-.cd-shoppick { display: flex; align-items: center; gap: 10px; color: var(--text-soft); font-size: 14px; }
-.cd-shoppick select { flex: 1; min-height: 42px; border-radius: 10px; background: #252823; color: var(--text); border: 1px solid var(--line); padding: 0 10px; font: inherit; }
-.cd-swatch { height: 120px; border-radius: 14px; margin: 16px 0 12px; }
-.cd-shopname { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
-.cd-price { margin: 4px 0 14px; font-weight: 600; }
-.cd-price span { margin-left: 6px; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: rgba(230, 180, 138, 0.15); color: var(--gold); }
-.cd-shopsizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.cd-shopsize {
-  min-height: 58px; border-radius: 12px; border: 1px solid var(--line); background: #232622; color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
-}
-.cd-shopsize span { font-size: 12px; color: var(--text-soft); }
-.cd-shopsize.on { border-color: var(--aqua); box-shadow: inset 0 0 0 1px var(--aqua); }
-.cd-shopsize:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: line-through; }
-.cd-shop .cd-btn.cd-main { background: var(--mint); border-color: var(--mint); color: #10211d; }
-.cd-shopnote { margin: 14px 0 0; font-size: 13px; color: var(--text-soft); }
-.cd-reset { margin-top: 14px; background: none; border: 0; padding: 6px 0; color: var(--aqua); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-/* the made-up styles' colours, as swatches */
-.cd-purple { background: linear-gradient(135deg, #5b3a78, #8a5aa8); }
-.cd-red { background: linear-gradient(135deg, #8e2f2a, #c4574a); }
-.cd-green { background: linear-gradient(135deg, #2f5a3c, #5f8f5a); }
-.cd-blue { background: linear-gradient(135deg, #24476e, #4f7fae); }
-.cd-white { background: linear-gradient(135deg, #e9e3d4, #fbf8f0); }
-.cd-black { background: linear-gradient(135deg, #191919, #444240); }
+/* the made-up styles' colours, as dots */
+.cd-purple { background: #7a4f9a; }
+.cd-red { background: #b0473d; }
+.cd-green { background: #4f7f4e; }
+.cd-blue { background: #3f6e9e; }
+.cd-white { background: #f4efe2; }
+.cd-black { background: #2a2928; }
 /* the case study's own text rules (light grey list text, white bold) are
    meant for the dark page, so inside the demo they're reset and Canopy's
    colours set again at a higher priority */
 .cs-body .canopy-demo ul { padding-left: 0; }
 .cs-body .canopy-demo p, .cs-body .canopy-demo li { color: inherit; font-size: inherit; max-width: none; margin-bottom: 0; }
 .cs-body .cd-phone b { color: inherit; }
-.cs-body .canopy-demo .cd-note { color: var(--text-soft); font-size: 15px; margin-bottom: 16px; }
 .cs-body .canopy-demo .cd-head p { color: #c9d2bd; font-size: 12px; }
 .cs-body .canopy-demo .cd-warnline { color: var(--cd-clay); font-size: 13px; }
 .cs-body .canopy-demo .cd-empty { color: var(--cd-soft); }
-.cs-body .canopy-demo .cd-shoplabel { color: var(--aqua); font-size: 13px; }
-.cs-body .canopy-demo .cd-shopname { color: var(--text); font-size: 20px; }
-.cs-body .canopy-demo .cd-price { color: var(--text); }
-.cs-body .canopy-demo .cd-shopnote { color: var(--text-soft); font-size: 13px; }
 .cs-body .canopy-demo .cd-minus { color: var(--cd-red); }
 .cs-body .canopy-demo .cd-plus { color: var(--cd-green); }
 .cs-body .canopy-demo .cd-warn b { color: var(--cd-clay); }
