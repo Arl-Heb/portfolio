@@ -171,6 +171,21 @@ test.describe("home orbit", () => {
 });
 
 test.describe("project stars", () => {
+  // Matariki has nine stars. with more projects than that, two stars used to
+  // sit on exactly the same spot and only one of them could be opened
+  test("the nine stars go to nine projects, one each", async ({ page }) => {
+    await openRoute(page, "projects");
+    const withStar = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && !p.earlier && p.hasStar !== false).map(p => p.slug));
+    expect(withStar).toHaveLength(9);
+    // every project on the home page ring has one
+    const onRing = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && !p.earlier && p.orbit !== false).map(p => p.slug));
+    for (const slug of onRing) expect(withStar).toContain(slug);
+    // the ones without are still in the lists below the sky
+    const without = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && (p.earlier || p.hasStar === false)).map(p => p.slug));
+    expect(without.sort()).toEqual(["diego", "ecoliving", "nzftc"]);
+    for (const slug of without) await expect(page.locator(`#projectList a.project-link[href="#${slug}"], #earlierList a[href="#${slug}"]`)).toHaveCount(1);
+  });
+
   // the stars are drawn by WebGL, so the test sweeps the sky for the hover tag
   // waits for the warp intro to finish so the stars have settled
   async function settled(page) {

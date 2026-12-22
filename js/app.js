@@ -1694,11 +1694,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ~~~ Project Stars (Projects page) ~~~
     // click a star, the camera flies to it and the case study opens
-    const projectStars = mainProjects.filter(p => p.sections.length);
     // the nine project stars sit where Matariki's nine stars are, as seen
     // from Aotearoa. brightest star for the first project, and so on down.
     // no lines between them, same as Matariki above
     const byBrightness = [...matariki].sort((a, b) => a.mag - b.mag);
+    // one star each for the strongest projects (hasStar: false in projects.js
+    // leaves one out), and never more projects than stars, or two would sit
+    // on the same spot and only one of them could be opened
+    const projectStars = mainProjects.filter(p => p.sections.length && p.hasStar !== false).slice(0, byBrightness.length);
 
     const projectGroup = new THREE.Group();
     scene.add(projectGroup);
