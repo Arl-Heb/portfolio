@@ -40,7 +40,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // every field from the project data is plain text, so it goes in through
   // esc(). only a section's html is markup, and that's written in projects.js
-  projectList.innerHTML = projects.map(function (project) {
+  // older study work has its own short list further down
+  const mainProjects = projects.filter(p => !p.earlier);
+  const earlierProjects = projects.filter(p => p.earlier);
+
+  projectList.innerHTML = mainProjects.map(function (project) {
     const tagsHTML = project.tags.map(tag => `<li>${esc(tag)}</li>`).join("");
     const hasPage = project.sections.length > 0;
 
@@ -72,13 +76,26 @@ document.addEventListener("DOMContentLoaded", function () {
       </li>`;
   }).join("");
 
+  // "Earlier work": one line each, and the whole line opens the case study
+  const earlierWork = document.getElementById("earlierWork");
+  document.getElementById("earlierList").innerHTML = earlierProjects.map(project => `
+      <li class="earlier-item" data-types="${esc(project.types.join(" "))}${hasDemo(project) ? " demo" : ""}">
+        <a class="earlier-link" href="#${esc(project.slug)}">
+          <h3 class="earlier-name">${esc(project.title)}</h3>
+          <span class="earlier-info">${esc(project.info)}</span>
+          <span class="earlier-short">${esc(project.short)}</span>
+          <span class="earlier-go" aria-hidden="true">Open the case study →</span>
+        </a>
+      </li>`).join("");
+  earlierWork.hidden = !earlierProjects.length;
+
   // ~~~ Project Orbit ~~~
   // cards on an ellipse. works out each card's angle then its x and z,
   // so the front one is big and bright and the back ones are small
   const orbitEl = document.getElementById("orbit");
   const orbitRing = document.getElementById("orbitRing");
-  // every project with a page, apart from any marked orbit: false in projects.js
-  const orbitProjects = projects.filter(p => p.sections.length && p.orbit !== false);
+  // every main project with a page, apart from any marked orbit: false in projects.js
+  const orbitProjects = mainProjects.filter(p => p.sections.length && p.orbit !== false);
 
   // a card is never wider than 400px and the 800px picture is sharp at up to
   // 3 times that, so this asks for the small one. saying "400px" made phones
@@ -421,7 +438,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // one to find out
   filterButtons.forEach(function (button) {
     const filter = button.dataset.filter;
-    const count = [...document.querySelectorAll(".project")].filter(item => filter === "all" || item.dataset.types.split(" ").includes(filter)).length;
+    const count = [...document.querySelectorAll(".project, .earlier-item")].filter(item => filter === "all" || item.dataset.types.split(" ").includes(filter)).length;
     const badge = document.createElement("span");
     badge.className = "filter-count";
     badge.textContent = count;
@@ -439,11 +456,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // show a project if it matches, hide it if it doesn't
       let showing = 0;
-      document.querySelectorAll(".project").forEach(function (item) {
+      document.querySelectorAll(".project, .earlier-item").forEach(function (item) {
         const types = item.dataset.types.split(" ");
         item.hidden = !(filter === "all" || types.includes(filter));
         if (!item.hidden) showing++;
       });
+      // no point in an "Earlier work" heading with nothing under it
+      earlierWork.hidden = !document.querySelector(".earlier-item:not([hidden])");
       // screen readers hear what changed, the list is below the buttons
       filterStatus.textContent = "Showing " + showing + (showing === 1 ? " project" : " projects");
     });
@@ -746,7 +765,8 @@ document.addEventListener("DOMContentLoaded", function () {
       </div>` : "";
 
     // next project at the bottom, skipping any without a page
-    const withPages = projects.filter(p => p.sections.length);
+    // "Next project" runs through the main projects first, then the earlier ones
+    const withPages = mainProjects.concat(earlierProjects).filter(p => p.sections.length);
     const next = withPages[(withPages.indexOf(project) + 1) % withPages.length];
 
     caseView.innerHTML = `
@@ -1674,7 +1694,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ~~~ Project Stars (Projects page) ~~~
     // click a star, the camera flies to it and the case study opens
-    const projectStars = projects.filter(p => p.sections.length);
+    const projectStars = mainProjects.filter(p => p.sections.length);
     // the nine project stars sit where Matariki's nine stars are, as seen
     // from Aotearoa. brightest star for the first project, and so on down.
     // no lines between them, same as Matariki above
