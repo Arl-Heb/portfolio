@@ -625,6 +625,56 @@ svg[data-vista] {
   color: var(--text-soft);
 }
 
+/* the one line outcome under each project's description */
+.project .project-result {
+  margin-top: 10px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.project-result span {
+  margin-right: 8px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* marks a project whose case study has something you can use yourself */
+.project-demo {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 10px 3px 22px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--aqua) 12%, transparent);
+  color: var(--aqua);
+  font-size: 12.5px;
+  position: relative;
+}
+
+.project-demo::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  width: 0;
+  height: 0;
+  margin-top: -4px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 7px solid var(--aqua);
+}
+
+/* "Try it on this page" at the top of a case study with a demo */
+.cs-try {
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;

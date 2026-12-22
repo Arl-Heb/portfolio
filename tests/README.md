@@ -30,6 +30,7 @@ npm run test:monkey               # a robot that clicks around at random (see be
 | `live-demo.spec.js` | The live demos on case studies: nothing loads until the button is pressed, the right app opens in its frame, start again, close, keyboard, leaving the page turns it off, and the security policy lists exactly the apps that are framed |
 | `tm-demo.spec.js` | The Trade Me rules demo: same findings as the real checker, empty and bad input, listing text never run as HTML, and its script only fetched on that page |
 | `compare.spec.js` | Before and after pictures you wipe between: same size pictures, slider and keyboard, drag, touch |
+| `signposts.spec.js` | The result line on each project (every number in it must appear in its case study), the "Try it inside" mark, and the "Try it on this page" button reaching and loading the demo |
 | `checklist.spec.js` | The standing checklist in `CHECKLIST.md`: no secrets, form length limits, no leftover files, exact versions, the Christchurch clock across daylight saving, no missing files or placeholder text |
 | `testing-log.spec.js` | The testing log starts as a short preview of the strongest tests, opens to every row in full and closes again |
 | `a11y.spec.js` | axe (WCAG 2.2 AA and best practices) on every route at 390 and 1440px |
