@@ -9,7 +9,9 @@
   page unless it has orbit: false, which keeps the ring to eight highlights
   (the Projects page still lists them all). earlier: true moves a project to
   the short "Earlier work" list at the bottom of the Projects page: off the
-  ring and without a star, but its case study still opens.
+  ring and without a star, but its case study still opens. The Projects page
+  has nine stars (Matariki has nine), so they go to the nine strongest:
+  hasStar: false leaves a project without one.
 */
 
 // what I'm up to right now. shows on the home page and About, change it here
@@ -1516,6 +1518,8 @@ window.PROJECTS = [
     // left off the home page ring, which shows eight highlights. Hot Sauce 3D
     // is the bigger 3D piece, and Diego is still on the Projects page
     orbit: false,
+    // and no star on the Projects page: there are nine, kept for the strongest work
+    hasStar: false,
     tldr: { problem: "I wanted a game character without needing 3D modelling software.", role: "Solo", did: "Built an owl entirely from basic Three.js shapes, with breathing, blinking and a hazy scene.", result: "A living 3D character, deployed on Vercel and headed for a game.", evidence: ["A recording of him breathing and turning in the live build.", "How he's made"] },
     short: "A 3D owl built entirely from basic Three.js shapes.",
     result: "A living 3D character, deployed on Vercel and headed for a game.",
