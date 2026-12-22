@@ -105,3 +105,24 @@ test.describe("project ring controls", () => {
     expect(big.filter(name => covers.includes(name) && hasSmall.includes(name))).toEqual([]);
   });
 });
+
+// with twelve cards, one sits right at the back and its neighbours show as
+// slivers behind the cards in front. a sliver is easy to press by accident
+test("cards right round the back can't be pressed, and come back as they turn to the front", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#orbit").scrollIntoViewIfNeeded();
+  const cards = page.locator(".orbit-card");
+  const count = await cards.count();
+  const back = page.locator(".orbit-card.orbit-back");
+  // some are round the back, most aren't, and the front one never is
+  await expect.poll(() => back.count()).toBeGreaterThan(0);
+  expect(await back.count()).toBeLessThan(count / 2);
+  await expect(page.locator(".orbit-card.orbit-front.orbit-back")).toHaveCount(0);
+  for (const card of await back.all()) await expect(card).toHaveCSS("pointer-events", "none");
+  // Tab still reaches a back card, and that brings it round to where it can be pressed
+  const one = back.first();
+  const href = await one.getAttribute("href");
+  await one.focus();
+  await expect(page.locator(`.orbit-card[href="${href}"]`)).toHaveClass(/orbit-front/, { timeout: 10000 });
+  await expect(page.locator(`.orbit-card[href="${href}"]`)).not.toHaveClass(/orbit-back/);
+});

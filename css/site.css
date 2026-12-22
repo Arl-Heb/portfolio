@@ -2241,6 +2241,12 @@ svg[data-vista] {
   to { --spin: 360deg; }
 }
 
+/* round the back, mostly hidden behind the others: can't be pressed by
+   accident. set by placeOrbit in app.js */
+.orbit-card.orbit-back {
+  pointer-events: none;
+}
+
 .orbit-card.orbit-front {
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 50px rgba(127, 227, 212, 0.18), 0 0 120px rgba(111, 157, 255, 0.12);
 }
@@ -3351,6 +3357,9 @@ footer {
 .cs-clip video {
   display: block;
   width: 100%;
+  /* the tag carries the poster's width and height, so with this the browser
+     holds the recording's space before any of it has loaded */
+  height: auto;
   max-width: 760px;
   border: 1px solid color-mix(in srgb, var(--ink-line) 22%, transparent);
   border-radius: 10px;
