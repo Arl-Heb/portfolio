@@ -77,7 +77,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // so the front one is big and bright and the back ones are small
   const orbitEl = document.getElementById("orbit");
   const orbitRing = document.getElementById("orbitRing");
-  const orbitProjects = projects.filter(p => p.sections.length);
+  // every project with a page, apart from any marked orbit: false in projects.js
+  const orbitProjects = projects.filter(p => p.sections.length && p.orbit !== false);
 
   // a card is never wider than 400px and the 800px picture is sharp at up to
   // 3 times that, so this asks for the small one. saying "400px" made phones

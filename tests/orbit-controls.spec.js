@@ -106,8 +106,8 @@ test.describe("project ring controls", () => {
   });
 });
 
-// with twelve cards, one sits right at the back and its neighbours show as
-// slivers behind the cards in front. a sliver is easy to press by accident
+// cards right at the back show as slivers behind the cards in front (found
+// when a twelfth card went on). a sliver is easy to press by accident
 test("cards right round the back can't be pressed, and come back as they turn to the front", async ({ page }) => {
   await page.goto("/");
   await page.locator("#orbit").scrollIntoViewIfNeeded();
@@ -125,4 +125,20 @@ test("cards right round the back can't be pressed, and come back as they turn to
   await one.focus();
   await expect(page.locator(`.orbit-card[href="${href}"]`)).toHaveClass(/orbit-front/, { timeout: 10000 });
   await expect(page.locator(`.orbit-card[href="${href}"]`)).not.toHaveClass(/orbit-back/);
+});
+
+// the ring is kept to the strongest projects. the rest are on the Projects page
+test("the ring shows eleven projects, and one left off it is still on the Projects page", async ({ page }) => {
+  await page.goto("/");
+  const onRing = await page.locator(".orbit-card").evaluateAll(cards => cards.map(c => c.getAttribute("href").slice(1)));
+  expect(onRing).toHaveLength(11);
+  expect(new Set(onRing).size).toBe(11);
+  expect(onRing).toContain("hot-sauce-3d");
+  const leftOff = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && p.orbit === false).map(p => p.slug));
+  expect(leftOff).toEqual(["diego"]);
+  for (const slug of leftOff) expect(onRing).not.toContain(slug);
+  // numbered 01 to 11 with no gap
+  expect(await page.locator(".orbit-label").allTextContents()).toEqual(onRing.map((_, i) => "Project " + String(i + 1).padStart(2, "0")));
+  await page.goto("/#projects");
+  await expect(page.locator(`.project a.project-link[href="#diego"]`)).toHaveCount(1);
 });
