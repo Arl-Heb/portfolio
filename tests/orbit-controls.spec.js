@@ -134,11 +134,11 @@ test("the ring shows eight projects, and the ones left off it are still on the P
   expect(onRing).toHaveLength(8);
   expect(new Set(onRing).size).toBe(8);
   expect(onRing).toContain("hot-sauce-3d");
-  const leftOff = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && p.orbit === false).map(p => p.slug));
+  const leftOff = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && (p.orbit === false || p.earlier)).map(p => p.slug));
   expect(leftOff.sort()).toEqual(["diego", "ecoliving", "nzftc", "sweet-ranker"]);
   for (const slug of leftOff) expect(onRing).not.toContain(slug);
   // numbered 01 to 08 with no gap
   expect(await page.locator(".orbit-label").allTextContents()).toEqual(onRing.map((_, i) => "Project " + String(i + 1).padStart(2, "0")));
   await page.goto("/#projects");
-  for (const slug of leftOff) await expect(page.locator(`.project a.project-link[href="#${slug}"]`)).toHaveCount(1);
+  for (const slug of leftOff) await expect(page.locator(`.project a.project-link[href="#${slug}"], a.earlier-link[href="#${slug}"]`)).toHaveCount(1);
 });

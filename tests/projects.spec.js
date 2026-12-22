@@ -15,8 +15,48 @@ test.describe("project filters", () => {
       await expect(page.locator(`.filters button[data-filter="${filter}"] .filter-count`)).toHaveText(String(expected));
       await expect(page.locator("#filterStatus")).toHaveText(`Showing ${expected} ${expected === 1 ? "project" : "projects"}`);
       await expect(page.locator(`.filters button[data-filter="${filter}"]`)).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator("#projectList .project:not([hidden])")).toHaveCount(expected);
+      // counted across the main list and "Earlier work" together
+      await expect(page.locator("#projectList .project:not([hidden]), #earlierList .earlier-item:not([hidden])")).toHaveCount(expected);
     }
+  });
+
+  test("older study projects sit under Earlier work as one line each, and each opens its case study", async ({ page }) => {
+    await openRoute(page, "projects");
+    const earlier = await page.evaluate(() => window.PROJECTS.filter(p => p.earlier).map(p => [p.slug, p.title]));
+    expect(earlier.map(e => e[0]).sort()).toEqual(["ecoliving", "nzftc"]);
+    await expect(page.locator("#earlierWork h2")).toHaveText("Earlier work");
+    await expect(page.locator("#earlierList .earlier-item")).toHaveCount(earlier.length);
+    // they're not in the main list as well, and they carry no picture
+    for (const [slug] of earlier) await expect(page.locator(`#projectList a[href="#${slug}"]`)).toHaveCount(0);
+    await expect(page.locator("#earlierList img")).toHaveCount(0);
+    // the whole line is one link, and it opens the case study
+    for (const [slug, title] of earlier) {
+      await openRoute(page, "projects");
+      await page.locator(`#earlierList a[href="#${slug}"]`).click();
+      await expect(page.locator("#caseView h1")).toHaveText(title);
+    }
+  });
+
+  test("the Earlier work heading goes when a filter leaves nothing under it", async ({ page }) => {
+    await openRoute(page, "projects");
+    await expect(page.locator("#earlierWork")).toBeVisible();
+    // neither earlier project has a demo
+    await page.locator('.filters button[data-filter="demo"]').click();
+    await expect(page.locator("#earlierWork")).toBeHidden();
+    // both are business analysis
+    await page.locator('.filters button[data-filter="ba"]').click();
+    await expect(page.locator("#earlierWork")).toBeVisible();
+    await expect(page.locator("#earlierList .earlier-item:not([hidden])")).toHaveCount(2);
+    await page.locator('.filters button[data-filter="all"]').click();
+    await expect(page.locator("#earlierWork")).toBeVisible();
+  });
+
+  test("Earlier work fits a phone @mobile", async ({ page }) => {
+    await openRoute(page, "projects");
+    await page.locator("#earlierWork").scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    // each line is a comfortable thing to tap
+    for (const link of await page.locator("#earlierList .earlier-link").all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
   });
 
   test("a project card opens its case study", async ({ page }) => {

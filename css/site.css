@@ -578,6 +578,110 @@ svg[data-vista] {
   border-top: 1px solid var(--line);
 }
 
+/* "Earlier work": older study projects as one line each, under the main list */
+.earlier {
+  margin-top: 72px;
+}
+
+.earlier[hidden],
+.earlier-item[hidden] {
+  display: none;
+}
+
+.earlier-title {
+  font-size: clamp(22px, 2.6vw, 28px);
+}
+
+.earlier-note {
+  margin: 8px 0 0;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.earlier-list {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.earlier-item {
+  border-bottom: 1px solid var(--line);
+}
+
+/* the whole line is the link */
+.earlier-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: baseline;
+  gap: 4px clamp(16px, 3vw, 40px);
+  padding: 20px 0;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.3s;
+}
+
+.earlier-link:hover {
+  background: linear-gradient(90deg, rgba(127, 227, 212, 0.05), transparent);
+}
+
+.earlier-name {
+  margin: 0;
+  font-size: 19px;
+}
+
+.earlier-info {
+  grid-column: 1;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.earlier-short {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--text-soft);
+}
+
+.earlier-go {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--aqua);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.earlier-link:hover .earlier-go {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .earlier {
+    margin-top: 56px;
+  }
+
+  .earlier-link {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 0;
+  }
+
+  .earlier-info,
+  .earlier-short,
+  .earlier-go {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .earlier-short {
+    margin-top: 6px;
+  }
+
+  .earlier-go {
+    margin-top: 8px;
+    align-self: start;
+  }
+}
+
 .project {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.3fr) 140px;

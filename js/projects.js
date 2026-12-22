@@ -7,7 +7,9 @@
   "short" is the one line on the Projects page, "summary" is the intro on the
   project's own page. The ring on the home page shows every project with a
   page unless it has orbit: false, which keeps the ring to eight highlights
-  (the Projects page still lists them all).
+  (the Projects page still lists them all). earlier: true moves a project to
+  the short "Earlier work" list at the bottom of the Projects page: off the
+  ring and without a star, but its case study still opens.
 */
 
 // what I'm up to right now. shows on the home page and About, change it here
@@ -1380,8 +1382,8 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "nzftc",
-    // on the Projects page, not on the home page ring (see the note at the top)
-    orbit: false,
+    // older study work: listed under "Earlier work" on the Projects page (see the note at the top)
+    earlier: true,
     tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and lead developer, in a team of two", did: "Ran four weekly sprints on Trello, spotted and fixed a tooling risk early, and led the WPF build while my teammate led the hi-fi designs.", result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets.", evidence: ["Sprint-by-sprint notes on what we planned, the risk I caught early, and the extras we had time to add.", "Running it with Scrum"] },
     short: "An HR system for payroll, leave and training, run as Scrum Master.",
     result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets.",
@@ -1448,8 +1450,8 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "ecoliving",
-    // on the Projects page, not on the home page ring (see the note at the top)
-    orbit: false,
+    // older study work: listed under "Earlier work" on the Projects page (see the note at the top)
+    earlier: true,
     tldr: { problem: "A sustainability consultancy's site was dated, hard to navigate and didn't explain its services.", role: "Research, strategy, design and build, with one partner", did: "Business and competitor analysis, personas, a sitemap and style guide, sketches tested with five people, then a coded site.", result: "A multi-page site built around what users said they needed: simple, credible, actionable.", evidence: ["Sketches tested with five people, whose answers shaped how the two directions were combined.", "Sketches and feedback"] },
     short: "A sustainability consultancy site, from business strategy to a coded build.",
     result: "A multi-page site built around what users said they needed: simple, credible, actionable.",

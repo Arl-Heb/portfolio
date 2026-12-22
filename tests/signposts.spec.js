@@ -18,8 +18,9 @@ test.describe("project results", () => {
       expect(project.result, project.slug + " has no result").not.toBe("");
       expect(project.missing, project.slug + " result has a number its case study doesn't").toEqual([]);
     }
-    // and they're on the page, one per project
-    await expect(page.locator(".project .project-result")).toHaveCount(checked.length);
+    // and they're on the page, one per project in the main list ("Earlier work" is one line each, with no result)
+    const main = await page.evaluate(() => window.PROJECTS.filter(p => !p.earlier).length);
+    await expect(page.locator(".project .project-result")).toHaveCount(main);
     // found by name, not by place in the list, so adding or moving a project doesn't break it
     await expect(page.locator(".project", { hasText: "Clash Hub" }).locator(".project-result")).toContainText("15 of 24 screen votes");
   });
