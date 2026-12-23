@@ -30,9 +30,10 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // the part of a case study you can use yourself, if it has one: a live
-  // demo, the Trade Me rules, the Sweet Ranker game or the Canopy screens
-  const DEMO_BOXES = ".live-demo, .tm-demo, .sweet-demo, .canopy-demo";
-  const hasDemo = project => project.sections.some(section => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo)\b/.test(section.html));
+  // demo, the Trade Me rules, the Sweet Ranker game, the Canopy screens or
+  // the Peptide Lab membrane
+  const DEMO_BOXES = ".live-demo, .tm-demo, .sweet-demo, .canopy-demo, .membrane-demo";
+  const hasDemo = project => project.sections.some(section => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo|membrane-demo)\b/.test(section.html));
 
   // build a card for every project. the whole title links to its case study,
   // unless it doesn't have one yet
@@ -829,6 +830,7 @@ document.addEventListener("DOMContentLoaded", function () {
     caseView.querySelectorAll(".sweet-demo").forEach(box => loadDemo(box, "sweet-demo", () => window.sweetDemo(box)));
     caseView.querySelectorAll(".canopy-demo").forEach(box => loadDemo(box, "canopy-demo", () => window.CanopyDemo.mount(box)));
     caseView.querySelectorAll(".tm-demo").forEach(box => loadDemo(box, "tm-demo", () => window.tmDemo(box)));
+    caseView.querySelectorAll(".membrane-demo").forEach(box => loadDemo(box, "membrane-demo", () => window.membraneDemo(box)));
     caseView.querySelectorAll(".live-demo").forEach(box => loadDemo(box, "live-demo", () => window.liveDemo(box)));
 
     // clips play on their own (muted has to be set in code for browsers to

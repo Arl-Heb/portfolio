@@ -128,4 +128,14 @@ function green(moves, { length }) {
     + at(66, -14, shape("M-40 0Q0 -14 44 0z", "#6a4030") + [-28, -10, 8, 26].map((x, i) => shape(`M${x} -5q-10 -8 -6 -18q6 4 6 10q2 -8 8 -12q4 14 -8 20z`, "#6cbf5a") + dot(x, -4, 5, i % 2 ? "#e8622d" : "#d9503c")).join(""));
 }
 
-export const ISLANDS = { "sweet-ranker": lollies, "hot-sauce-3d": volcano, "op-shop-guide": opShop, "clash-hub": castles, diego: owl, "this-site": lighthouse, "alley-apparel": canopy, "trade-me-checker": smugglers, "car-insurance": harbour, fixit: potholes, nzftc: paperwork, ecoliving: green };
+// Peptide Lab: a cell membrane for a reef. red beads on amber tails, a blue
+// protein coiled through it and a peptide drifting overhead
+function membrane(moves, { swing }) {
+  const rows = range(12).map(i => { const x = -121 + i * 22, y = -62 - 10 * Math.sin((i + 1) / 13 * Math.PI); return [x, y]; });
+  const lipid = ([x, y], i) => line(`M${x - 4} ${n(y + 6)}q-5 12 1 22t-1 20M${x + 4} ${n(y + 6)}q5 12 -1 22t1 20`, i % 2 ? "#e08a2e" : "#c8702a", 4) + dot(x, y, 11.5, i % 2 ? "#cf3b2a" : "#b52c20") + dot(x - 4, y - 4, 3, "#ffd5c4", 'opacity=".8"');
+  const coil = range(6).map(i => line(`M-15 ${-10 - i * 24}Q0 ${2 - i * 24} 15 ${-14 - i * 24}`, "#3f8fdc", 11) + line(`M15 ${-14 - i * 24}Q0 ${-28 - i * 24} -15 ${-34 - i * 24}`, "#24508a", 8)).reverse().join("");
+  return shape("M-138 -4Q-110 -34 -40 -30T60 -32T138 -4z", paint("rock")) + shore(146, "#e9c48a") + rows.map(lipid).join("") + at(34, -4, coil)
+    + moves(t => ({ x: -52 + 8 * swing(t, 3), y: -146 + 6 * swing(t, 2.2, 1), turn: 10 * swing(t, 3.4) }), line("M-34 8L-16 -8L4 6L20 -10L38 2", "#8a5a30", 5) + [[-34, 8, "#ffb02e"], [-16, -8, "#e08a2e"], [4, 6, "#ffb02e"], [20, -10, "#3f8fdc"], [38, 2, "#e08a2e"]].map(([x, y, colour]) => dot(x, y, 11, colour) + dot(x - 3, y - 4, 3, "#fff6cf", 'opacity=".8"')).join(""));
+}
+
+export const ISLANDS = { "peptide-lab": membrane, "sweet-ranker": lollies, "hot-sauce-3d": volcano, "op-shop-guide": opShop, "clash-hub": castles, diego: owl, "this-site": lighthouse, "alley-apparel": canopy, "trade-me-checker": smugglers, "car-insurance": harbour, fixit: potholes, nzftc: paperwork, ecoliving: green };
