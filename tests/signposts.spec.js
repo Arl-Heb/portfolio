@@ -47,7 +47,7 @@ test.describe("signposts to the demos", () => {
       const button = page.locator("#caseView .buttons .cs-try");
       await expect(button).toHaveText("Try it on this page ↓");
       await button.click();
-      const demo = page.locator("#caseView").locator(".live-demo, .tm-demo, .sweet-demo, .canopy-demo, .membrane-demo").first();
+      const demo = page.locator("#caseView").locator(".live-demo, .tm-demo, .sweet-demo, .canopy-demo, .mitochondrion-demo").first();
       await expect(demo).toBeInViewport();
       // keyboard and screen reader users land on it too
       await expect(demo).toBeFocused();

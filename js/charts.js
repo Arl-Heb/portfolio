@@ -169,10 +169,11 @@ function severityChart(problems) {
 }
 
 // ~~~ Bar chart ~~~
-// simple horizontal bars, eg how many shops sell each kind of thing
-function barChart(rows, total, label) {
+// simple horizontal bars, eg how many shops sell each kind of thing. wide
+// leaves more room for long names
+function barChart(rows, total, label, wide) {
   const max = Math.max(...rows.map(r => r[1]));
-  return `<div class="cs-chart bars" role="img" aria-label="${esc(label)}">
+  return `<div class="cs-chart bars${wide ? " wide-names" : ""}" role="img" aria-label="${esc(label)}">
     ${rows.map(([name, n]) => `<div class="bar-row">
       <span class="bar-name">${esc(name)}</span>
       <span class="bar-track"><span class="bar-fill" data-w="${(n / max) * 100}"></span></span>
@@ -242,6 +243,54 @@ function dotChart(rows, from, label) {
   </div>`;
 }
 
+// ~~~ Interval plot ~~~
+// a result with the range it could really be. rows are
+// [name, low, value, high, note, expected]. expected is optional and draws a
+// tick where the result was meant to land. from and to are the ends of the scale
+function intervalChart(rows, from, to, scale, key, label) {
+  const at = n => ((n - from) / (to - from)) * 100;
+  return `<div class="cs-chart intervals" role="img" aria-label="${esc(label)}">
+    ${rows.map(([name, low, value, high, note, expected]) => `<div class="int-row">
+      <span class="bar-name">${esc(name)}</span>
+      <span class="int-track"><span class="int-range" data-x="${at(low)}" data-w="${at(high) - at(low)}"></span>${expected === undefined ? ""
+        : `<span class="int-expected" data-x="${at(expected)}"></span>`}<span class="int-dot" data-x="${at(value)}"></span></span>
+      <b class="bar-num">${esc(note)}</b>
+    </div>`).join("")}
+    <div class="int-row int-foot"><span></span><span class="dot-scale"><span>${esc(from)}</span><span>${esc(scale)}</span><span>${esc(to)}</span></span><b class="bar-num"></b></div>
+    <div class="chart-key">${key.map(([cls, name]) => `<span><i class="${esc(cls)}"></i>${esc(name)}</span>`).join("")}</div>
+  </div>`;
+}
+
+// ~~~ Grouped bars ~~~
+// two measurements side by side for each row, on one shared scale. names are
+// the two things measured, rows are [name, first, second], unit goes after
+function pairChart(names, rows, unit, label) {
+  const max = Math.max(...rows.flatMap(r => [r[1], r[2]]));
+  return `<div class="cs-chart pairs" role="img" aria-label="${esc(label)}">
+    ${rows.map(([name, ...values]) => `<div class="pair-row">
+      <span class="bar-name">${esc(name)}</span>
+      <div>${values.map((v, i) => `<div class="pair-bar"><span class="bar-track"><span class="bar-fill pair-${i}" data-w="${(v / max) * 100}"></span></span><b class="bar-num">${esc(v)}<small>${esc(unit)}</small></b></div>`).join("")}</div>
+    </div>`).join("")}
+    <div class="chart-key">${names.map((name, i) => `<span><i class="pair-${i}"></i>${esc(name)}</span>`).join("")}</div>
+  </div>`;
+}
+
+// ~~~ Scatter plot ~~~
+// two percentages against each other, so a trade-off shows. points are
+// [name, x, y, note, side], and side is where the label goes
+function scatterChart(points, xName, yName, label) {
+  const W = 620, H = 380, left = 84, right = 24, top = 18, bottom = 54;
+  const x = n => left + n / 100 * (W - left - right), y = n => H - bottom - n / 100 * (H - top - bottom);
+  const ticks = [0, 25, 50, 75, 100];
+  return `<div class="cs-chart scatter"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+    ${ticks.map(t => `<path d="M${x(0)} ${y(t)}H${x(100)}" class="sc-grid"/><text x="${left - 10}" y="${y(t) + 4}" text-anchor="end" class="sc-tick">${t}%</text><text x="${x(t)}" y="${H - bottom + 20}" text-anchor="middle" class="sc-tick">${t}%</text>`).join("")}
+    <text x="${(x(0) + x(100)) / 2}" y="${H - 10}" text-anchor="middle" class="sc-axis">${esc(xName)}</text>
+    <text transform="translate(14 ${(y(0) + y(100)) / 2}) rotate(-90)" text-anchor="middle" class="sc-axis">${esc(yName)}</text>
+    ${points.map(([name, px, py, note, side]) => `<circle cx="${x(px)}" cy="${y(py)}" r="8" class="sc-dot"/>
+      <text x="${x(px) + (side === "left" ? -16 : 16)}" y="${y(py) + (side === "left" ? 26 : -2)}" text-anchor="${side === "left" ? "end" : "start"}" class="sc-name">${esc(name)}<tspan x="${x(px) + (side === "left" ? -16 : 16)}" dy="1.3em" class="sc-note">${esc(note)}</tspan></text>`).join("")}
+  </svg></div>`;
+}
+
 // ~~~ Score grid ~~~
 // a real table, so it reads properly without the colours. rows are
 // [name, [a score for each column]]
@@ -260,6 +309,7 @@ function scoreGrid(cols, rows, max, corner) {
 // as data attributes and set here through the style API, which it allows
 function applyChartStyles(root) {
   root.querySelectorAll(".bar-fill[data-w], .stack-part[data-w]").forEach(bar => { bar.style.width = bar.dataset.w + "%"; });
-  root.querySelectorAll(".dot[data-x], .dot-zone[data-x]").forEach(dot => { dot.style.left = dot.dataset.x + "%"; });
+  root.querySelectorAll(".int-range[data-w]").forEach(range => { range.style.width = range.dataset.w + "%"; });
+  root.querySelectorAll(".dot[data-x], .dot-zone[data-x], .int-track [data-x]").forEach(dot => { dot.style.left = dot.dataset.x + "%"; });
   root.querySelectorAll(".sev-step[data-i]").forEach(step => { step.style.setProperty("--i", step.dataset.i); });
 }
