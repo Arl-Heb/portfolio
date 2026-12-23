@@ -435,6 +435,17 @@ document.addEventListener("DOMContentLoaded", function () {
   const filterButtons = document.querySelectorAll(".filters button");
   const filterStatus = document.getElementById("filterStatus");
 
+  // on a phone the filters are one row you swipe along. data-more says there
+  // are more off the right edge, and the stylesheet fades that edge as a hint
+  const filterRow = document.querySelector(".filters");
+  function markFilterRow() {
+    filterRow.dataset.more = filterRow.scrollLeft + filterRow.clientWidth < filterRow.scrollWidth - 8;
+  }
+  filterRow.addEventListener("scroll", markFilterRow, { passive: true });
+  window.addEventListener("resize", markFilterRow);
+  window.addEventListener("hashchange", () => requestAnimationFrame(markFilterRow));
+  requestAnimationFrame(markFilterRow);
+
   // each button says how many projects it would show, so nobody has to press
   // one to find out
   filterButtons.forEach(function (button) {

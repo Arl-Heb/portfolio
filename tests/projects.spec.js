@@ -56,6 +56,45 @@ test.describe("project filters", () => {
     await expect(page.locator("#earlierWork")).toBeVisible();
   });
 
+  // on a phone each project is a small card, so the page isn't screen after
+  // screen of one project each
+  test("on a phone each project is a compact card and the whole card opens it @mobile", async ({ page }) => {
+    await openRoute(page, "projects");
+    const cards = page.locator("#projectList .project");
+    const view = page.viewportSize();
+    const heights = await cards.evaluateAll(els => els.map(el => el.getBoundingClientRect().height));
+    for (const h of heights) expect(h).toBeLessThan(view.height * 0.55);
+    // the thumbnail sits beside the title, and the tag list is left to the case study
+    const first = cards.first();
+    const thumb = await first.locator(".project-thumb").boundingBox();
+    const title = await first.locator(".project-title").boundingBox();
+    expect(title.x).toBeGreaterThan(thumb.x + thumb.width);
+    await expect(first.locator(".tags")).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    // tapping the description, not the link, still opens the case study
+    const slug = await first.locator(".project-link").getAttribute("href");
+    const body = await first.locator(".project-result").boundingBox();
+    await page.touchscreen.tap(body.x + body.width / 2, body.y + body.height / 2);
+    await expect(page).toHaveURL(new RegExp(slug + "$"));
+    await expect(page.locator("#caseView h1")).toBeVisible();
+  });
+
+  // the card-wide tap area must stay inside a card. the same link style is
+  // used on the home page, where it once covered the whole page
+  test("the card-wide tap area doesn't leak onto other pages @mobile", async ({ page }) => {
+    await openRoute(page, "home");
+    const covering = await page.evaluate(() => [...document.querySelectorAll(".project-link")].filter(a => !a.closest(".project") && getComputedStyle(a, "::after").position === "absolute").length);
+    expect(covering).toBe(0);
+  });
+
+  test("the filter row fades on the right while there are more filters to swipe to @mobile", async ({ page }) => {
+    await openRoute(page, "projects");
+    const row = page.locator(".filters");
+    await expect(row).toHaveAttribute("data-more", "true");
+    await row.evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
+    await expect(row).toHaveAttribute("data-more", "false");
+  });
+
   test("Earlier work fits a phone @mobile", async ({ page }) => {
     await openRoute(page, "projects");
     await page.locator("#earlierWork").scrollIntoViewIfNeeded();
