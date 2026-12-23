@@ -194,10 +194,72 @@ function hoursChart(examples) {
   </div>`;
 }
 
+// ~~~ Share bars ~~~
+// like barChart, but each row has its own total, eg 25 of 87
+function shareChart(rows, label) {
+  return `<div class="cs-chart shares" role="img" aria-label="${esc(label)}">
+    ${rows.map(([name, n, total, weak]) => {
+      const pct = Math.round((n / total) * 100);
+      return `<div class="bar-row">
+        <span class="bar-name">${esc(name)}</span>
+        <span class="bar-track"><span class="bar-fill${weak ? " weak" : ""}" data-w="${pct}"></span></span>
+        <b class="bar-num">${pct}%<small> ${esc(n)} of ${esc(total)}</small></b>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+// ~~~ Stacked bars ~~~
+// one full bar per row, split into parts. parts are [name, class], rows are
+// [name, [a number for each part]]
+function stackChart(parts, rows, label) {
+  return `<div class="cs-chart stacks" role="img" aria-label="${esc(label)}">
+    ${rows.map(([name, values]) => {
+      const total = values.reduce((sum, v) => sum + v, 0);
+      return `<div class="stack-row">
+        <span class="bar-name">${esc(name)}</span>
+        <span class="stack-track">${values.map((v, i) => v
+          ? `<span class="stack-part ${esc(parts[i][1])}" data-w="${(v / total) * 100}">${v / total >= 0.08 ? esc(v) : ""}</span>` : "").join("")}</span>
+      </div>`;
+    }).join("")}
+    <div class="chart-key">${parts.map(([name, cls]) => `<span><i class="${esc(cls)}"></i>${esc(name)}</span>`).join("")}</div>
+  </div>`;
+}
+
+// ~~~ Confidence dots ~~~
+// every wrong answer, placed by how sure the model said it was. rows are
+// [name, [[label, confidence, wasUnsure, labelBelow], ...]]. from is where
+// "confident" starts
+function dotChart(rows, from, label) {
+  return `<div class="cs-chart dots" role="img" aria-label="${esc(label)}">
+    ${rows.map(([name, dots]) => `<div class="dot-row">
+      <span class="bar-name">${esc(name)}</span>
+      <span class="dot-track"><span class="dot-zone" data-x="${esc(from)}"></span>${dots.map(([text, conf, unsure, below]) =>
+        `<span class="dot${unsure ? " unsure" : ""}${below ? " below" : ""}" data-x="${esc(conf)}"><b>${esc(text)}</b></span>`).join("")}</span>
+    </div>`).join("")}
+    <div class="dot-row dot-foot"><span></span><span class="dot-scale"><span>0</span><span>Confidence given</span><span>100</span></span></div>
+    <div class="chart-key"><span><i class="k-wrong"></i>Wrong answer</span><span><i class="k-unsure"></i>Said "not sure"</span><span><i class="k-zone"></i>Confident mistake, ${esc(from)} or more</span></div>
+  </div>`;
+}
+
+// ~~~ Score grid ~~~
+// a real table, so it reads properly without the colours. rows are
+// [name, [a score for each column]]
+function scoreGrid(cols, rows, max, corner) {
+  const totals = cols.map((c, i) => rows.reduce((sum, r) => sum + r[1][i], 0));
+  return `<div class="cs-chart score-grid"><table>
+    <thead><tr><th scope="col">${esc(corner)}</th>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([name, scores]) => `<tr><th scope="row">${esc(name)}</th>${scores.map(s =>
+      `<td class="lost-${max - s}">${esc(s)}</td>`).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">Total, of ${rows.length * max}</th>${totals.map(t => `<td>${t}</td>`).join("")}</tr></tfoot>
+  </table></div>`;
+}
+
 // the security policy blocks style="" attributes in markup, so the two
 // values charts need (bar width, step number for the stagger) are written
 // as data attributes and set here through the style API, which it allows
 function applyChartStyles(root) {
-  root.querySelectorAll(".bar-fill[data-w]").forEach(bar => { bar.style.width = bar.dataset.w + "%"; });
+  root.querySelectorAll(".bar-fill[data-w], .stack-part[data-w]").forEach(bar => { bar.style.width = bar.dataset.w + "%"; });
+  root.querySelectorAll(".dot[data-x], .dot-zone[data-x]").forEach(dot => { dot.style.left = dot.dataset.x + "%"; });
   root.querySelectorAll(".sev-step[data-i]").forEach(step => { step.style.setProperty("--i", step.dataset.i); });
 }
