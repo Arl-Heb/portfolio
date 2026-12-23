@@ -182,7 +182,7 @@ test.describe("project stars", () => {
     for (const slug of onRing) expect(withStar).toContain(slug);
     // the ones without are still in the lists below the sky
     const without = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && (p.earlier || p.hasStar === false)).map(p => p.slug));
-    expect(without.sort()).toEqual(["diego", "ecoliving", "nzftc"]);
+    expect(without.sort()).toEqual(["diego", "ecoliving", "nzftc", "op-shop-guide"]);
     for (const slug of without) await expect(page.locator(`#projectList a.project-link[href="#${slug}"], #earlierList a[href="#${slug}"]`)).toHaveCount(1);
   });
 
