@@ -4312,3 +4312,13 @@ svg[data-vista]:not(.live) *,
   border-radius: 0;
   background: #0d1117;
 }
+
+/* the paper grain and cloudy layers (.paper, .paper-aged, z-index 2) are drawn
+   over the page content (main, z-index 1) on purpose. over a dark app
+   recording that grain showed as white speckle and swirls, worst while
+   scrolling as the layers fade. a page with app frames lifts its content
+   above them: the background keeps its texture, the screens stay clean, and
+   the navbar (z-index 5) still sits on top */
+html:has(.frame-app) main {
+  z-index: 3;
+}
