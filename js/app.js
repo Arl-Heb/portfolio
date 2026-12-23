@@ -700,6 +700,33 @@ document.addEventListener("DOMContentLoaded", function () {
     railWatchers = [reading];
   }
 
+  // long technical detail sits in parts that start closed (more() in
+  // projects.js). under the section list a line says how many there are, with
+  // one button to open or close the lot, for anyone who wants it all at once
+  function setUpFolded() {
+    const parts = [...caseView.querySelectorAll("details.cs-more")];
+    const line = caseView.querySelector(".cs-folded");
+    if (parts.length < 2) return;
+    const button = line.querySelector("button");
+    line.querySelector("span").textContent = `${parts.length} parts of this page with extra detail start closed, to keep it short.`;
+    line.hidden = false;
+    function label() {
+      const allOpen = parts.every(part => part.open);
+      button.textContent = allOpen ? "Close them all" : "Open them all";
+      button.setAttribute("aria-pressed", String(allOpen));
+    }
+    button.addEventListener("click", function () {
+      const open = !parts.every(part => part.open);
+      parts.forEach(part => { part.open = open; });
+      label();
+    });
+    parts.forEach(part => part.addEventListener("toggle", label));
+  }
+  // printing a case study prints the closed parts too
+  window.addEventListener("beforeprint", function () {
+    caseView.querySelectorAll("details.cs-more").forEach(part => { part.open = true; });
+  });
+
   // project links only ever go to web pages or email, so anything else
   // (eg a javascript: link) is dropped rather than put on the page
   function safeUrl(url) {
@@ -746,7 +773,9 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function renderCase(project) {
-    const factsHTML = project.facts.map(([label, value]) =>
+    // the quick summary already gives my role, so the facts row doesn't say it again
+    const sayRoleOnce = project.tldr && project.tldr.role;
+    const factsHTML = project.facts.filter(([label]) => !(sayRoleOnce && label === "My role")).map(([label, value]) =>
       `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
 
     // a case study with something to try gets a button that goes straight to it
@@ -800,19 +829,21 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="badges cs-badges">${badgesFor(project)}</div>
           <h1>${esc(project.title)}</h1>
           <p class="cs-lede">${esc(project.summary)}</p>
-          <dl class="cs-facts">${factsHTML}</dl>
           <div class="buttons">${linksHTML}</div>
         </header>
-        ${tldrHTML}
         ${project.cover ? `<img class="cs-cover" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 100vw, 1100px")}${dims(project.cover)} alt="${esc(project.title)}">` : ""}
+        ${tldrHTML}
+        <dl class="cs-facts">${factsHTML}</dl>
         <nav class="cs-process" aria-label="Case study sections">
           <h2>The process</h2>
           <ol>${processHTML}</ol>
+          <p class="cs-folded" hidden><span></span> <button type="button" class="cs-open-all" aria-pressed="false">Open them all</button></p>
         </nav>
         ${sectionsHTML}
         <nav class="cs-rail" aria-label="On this page">
           <ol>${railHTML}</ol>
         </nav>
+        <a class="cs-back cs-back-end" href="#projects">← All projects</a>
         <a class="cs-next" href="#${esc(next.slug)}">
           <span>Next project</span>
           <b>${esc(next.title)} →</b>
@@ -836,6 +867,7 @@ document.addEventListener("DOMContentLoaded", function () {
     caseView.querySelectorAll(".fc-scroll").forEach(setUpFlowChart);
 
     setUpRail();
+    setUpFolded();
 
     // images that open full size can be reached and opened from the keyboard
     caseView.querySelectorAll(zoomable).forEach(function (img) {

@@ -280,7 +280,9 @@ function compare(before, after, beforeName, afterName, caption, w, h) {
 }
 
 // a part of a case study that starts closed, for detail most people skip.
-// note says what's inside, so nobody has to open it to find out
+// note says what's inside, so nobody has to open it to find out.
+// never put a demo, a recording or a before and after slider in one: anything
+// you can try or watch stays in view (tests/signposts.spec.js checks this)
 function more(title, note, html) {
   return `<details class="cs-more">
     <summary><span><b>${esc(title)}</b><small>${esc(note)}</small></span></summary>
@@ -386,17 +388,18 @@ window.PROJECTS = [
         title: "Under the hood",
         html: `
           <p>The parts nobody sees, but that keep it fast, safe and working.</p>
-          <ul>
-            <li><b>Contact form:</b> sent with <code>fetch</code> to Formspree, so the site stays fully static. A hidden honeypot field catches spam bots.</li>
-            <li><b>No stuck form:</b> an in-flight guard stops double sends, and an <code>AbortController</code> timeout means it never hangs. If it fails, what you typed stays and your email app opens instead.</li>
-            <li><b>One animation loop:</b> a <code>requestAnimationFrame</code> guard stops a second loop starting when you come back to the tab, and it pauses while the tab is hidden.</li>
-            <li><b>WebGL recovery:</b> if the graphics card drops the context, the stars pause and pick up again when it comes back.</li>
-            <li><b>Light starfield:</b> one Points <code>BufferGeometry</code> with star sprites drawn on a canvas in code, 1,800 stars on phones and 4,500 on desktop.</li>
-            <li><b>Responsive images:</b> <code>srcset</code> serves an 800px copy to phones, lazy loaded and decoded off the main thread. Scripts are deferred and fonts don't block the first paint.</li>
-            <li><b>Fails safely:</b> the renderer starts inside a <code>try/catch</code>, and content only hides itself when JavaScript is running, so the page still works without WebGL or JavaScript.</li>
-            <li><b>Locked-down loading:</b> a Content Security Policy only lets scripts, styles, fonts and connections come from known places, and three.js carries a Subresource Integrity hash, so a tampered copy from the CDN won't run.</li>
-            <li><b>No injected markup:</b> the image viewer is built with DOM calls rather than HTML strings, and captions are escaped, so text can't turn into code.</li>
-          </ul>`
+          ${more("Nine things under the hood", "The contact form, the animation loop, WebGL recovery, the starfield, images, failing safely and the security policy", `
+            <ul>
+              <li><b>Contact form:</b> sent with <code>fetch</code> to Formspree, so the site stays fully static. A hidden honeypot field catches spam bots.</li>
+              <li><b>No stuck form:</b> an in-flight guard stops double sends, and an <code>AbortController</code> timeout means it never hangs. If it fails, what you typed stays and your email app opens instead.</li>
+              <li><b>One animation loop:</b> a <code>requestAnimationFrame</code> guard stops a second loop starting when you come back to the tab, and it pauses while the tab is hidden.</li>
+              <li><b>WebGL recovery:</b> if the graphics card drops the context, the stars pause and pick up again when it comes back.</li>
+              <li><b>Light starfield:</b> one Points <code>BufferGeometry</code> with star sprites drawn on a canvas in code, 1,800 stars on phones and 4,500 on desktop.</li>
+              <li><b>Responsive images:</b> <code>srcset</code> serves an 800px copy to phones, lazy loaded and decoded off the main thread. Scripts are deferred and fonts don't block the first paint.</li>
+              <li><b>Fails safely:</b> the renderer starts inside a <code>try/catch</code>, and content only hides itself when JavaScript is running, so the page still works without WebGL or JavaScript.</li>
+              <li><b>Locked-down loading:</b> a Content Security Policy only lets scripts, styles, fonts and connections come from known places, and three.js carries a Subresource Integrity hash, so a tampered copy from the CDN won't run.</li>
+              <li><b>No injected markup:</b> the image viewer is built with DOM calls rather than HTML strings, and captions are escaped, so text can't turn into code.</li>
+            </ul>`)}`
       },
       {
         title: "Testing",
@@ -423,14 +426,14 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "alley-apparel",
-    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built the whole system end to end: a custom storefront and Canopy, a mobile-first ERP that runs inventory, purchasing, sales on every channel, packing, discounts, customers, profit and reporting from one database. It replaces a platform like Shopify and its paid apps, with the business rules enforced in PostgreSQL, where nothing can skip them.", result: "A working store and ERP in private preview, with live stock across every sales channel, no platform subscription and no monthly running cost. 348 database tests, 251 unit tests and 41 browser tests run on every change, against a 48-point security checklist.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
+    tldr: { problem: "A small independent clothing label sells the same pairs on its own site, Trade Me and Designer Wardrobe, and needed stock to stay right across all three without renting a store from a platform.", role: "Solo: design and build", did: "Designed and built it end to end: a custom storefront and Canopy, a mobile-first ERP for inventory, purchasing, sales on every channel, packing, customers and profit. It replaces a platform like Shopify and its paid apps, with the business rules enforced in PostgreSQL, where nothing can skip them.", result: "A working store and ERP in private preview, with live stock across every sales channel, no platform subscription and no monthly running cost. 348 database tests, 251 unit tests and 41 browser tests run on every change, against a 48-point security checklist.", evidence: ["A race test in CI: 12 checkouts at once fight over the last pair, and exactly one wins, every time.", "Stock that can't go wrong"] },
     featured: true,
     short: "A custom online store and Canopy, a mobile-first ERP for a small clothing label: inventory, purchasing, sales, packing and profit in one system.",
     result: "348 database tests, 251 unit tests and 41 browser tests run on every change, against a 48-point security checklist.",
     types: ["dev", "design", "data"],
     title: "Alley Apparel and the Canopy ERP",
     info: "Online store and ERP · Next.js, PostgreSQL",
-    summary: "Alley Apparel is a small independent label selling handmade harem pants across its own site, Trade Me and Designer Wardrobe. Instead of renting a store from a platform, I designed and built the whole system: the storefront customers see, and Canopy, a mobile-first ERP that runs inventory, purchasing, sales on every channel, packing, discounts, customers and profit from one PostgreSQL database. This is how it fits together, with most of the engineering in the parts nobody sees.",
+    summary: "Alley Apparel is a small independent label selling handmade harem pants across its own site, Trade Me and Designer Wardrobe. Instead of renting a store from a platform, I designed and built the whole system: the storefront customers see, and Canopy, a mobile-first ERP that runs the business from one PostgreSQL database. Most of the engineering is in the parts nobody sees.",
     tags: ["ERP", "Next.js", "PostgreSQL", "Security", "Testing", "Figma"],
     cover: "aa-cover.webp",
     facts: [
@@ -465,26 +468,28 @@ window.PROJECTS = [
         title: "Canopy: an ERP sized for a small label",
         html: `
           <p>An ERP (enterprise resource planning system) keeps a business's stock, purchasing, sales and records in one place, so every part of the business works from the same numbers. Big ERPs are built for warehouses and finance teams. Canopy covers the same core modules for a label that ships from home, on one shared database with the storefront.</p>
+          ${more("The eight modules", "Inventory, planning, purchasing, sales and fulfilment, pricing, customers, finance and reporting", `
           <ul>
-            <li><b>Inventory:</b> stock per size with a full audit trail, running-low levels, and a stocktake mode on the phone that only saves the differences and refuses to save if stock moved mid-count.</li>
-            <li><b>Planning:</b> reorder suggestions worked out from eight weeks of sales speed, delivery time and how many days of stock to keep, ticked straight into a supplier order.</li>
-            <li><b>Purchasing:</b> supplier orders tracked from ordered to in transit to arrived, with landed cost (exchange rate, freight and duty), deliveries counted in against what was ordered, and short sizes chased, resent, credited or written off.</li>
-            <li><b>Sales and fulfilment:</b> website orders and sales on Trade Me, Designer Wardrobe or in person, all taking from the same stock; returns and exchanges; and a To pack today screen sorted by the 1 pm post cut-off, with every label printed at once.</li>
-            <li><b>Pricing and promotions:</b> discount codes (percent, dollars or free postage, with minimum spend, dates and use limits) and bundles such as any three pairs for a set price, all worked out in the database.</li>
-            <li><b>Customers:</b> buyers from every channel in one list, with repeat and lapsed buyers, notes, and a button to remove someone's details on request.</li>
-            <li><b>Finance:</b> profit and loss, expenses, profit per style after landed cost, fees and discounts, slow sellers, and exports ready for Xero.</li>
-            <li><b>Catalogue and reporting:</b> styles, sizes, SKUs, photos and prices with every price change recorded, a dashboard built from stock history, and a summary email every Monday at 8 AM with last week's sales, profit, best sellers and what to reorder.</li>
-          </ul>
-          <p>On a phone it's five tabs (Today, Stock, Orders, Products and More); on desktop, a sidebar. Each workflow was designed with its loading, success, error, empty and validation states, and protection against a double tap saving twice.</p>
+              <li><b>Inventory:</b> stock per size with a full audit trail, running-low levels, and a stocktake mode on the phone that only saves the differences and refuses to save if stock moved mid-count.</li>
+              <li><b>Planning:</b> reorder suggestions worked out from eight weeks of sales speed, delivery time and how many days of stock to keep, ticked straight into a supplier order.</li>
+              <li><b>Purchasing:</b> supplier orders tracked from ordered to in transit to arrived, with landed cost (exchange rate, freight and duty), deliveries counted in against what was ordered, and short sizes chased, resent, credited or written off.</li>
+              <li><b>Sales and fulfilment:</b> website orders and sales on Trade Me, Designer Wardrobe or in person, all taking from the same stock; returns and exchanges; and a To pack today screen sorted by the 1 pm post cut-off, with every label printed at once.</li>
+              <li><b>Pricing and promotions:</b> discount codes (percent, dollars or free postage, with minimum spend, dates and use limits) and bundles such as any three pairs for a set price, all worked out in the database.</li>
+              <li><b>Customers:</b> buyers from every channel in one list, with repeat and lapsed buyers, notes, and a button to remove someone's details on request.</li>
+              <li><b>Finance:</b> profit and loss, expenses, profit per style after landed cost, fees and discounts, slow sellers, and exports ready for Xero.</li>
+              <li><b>Catalogue and reporting:</b> styles, sizes, SKUs, photos and prices with every price change recorded, a dashboard built from stock history, and a summary email every Monday at 8 AM with last week's sales, profit, best sellers and what to reorder.</li>
+            </ul>`)}
+          <p>On a phone it's five tabs (Today, Stock, Orders, Products and More); on desktop, a sidebar.</p>
+          ${more("A tour, screen by screen", "Today, Stock, Purchasing and deliveries, Orders, Products, Reports and the scheduled jobs", `
           <ol class="cs-steps">
-            <li><b>Today.</b> What needs doing now: orders to pack, sizes running low or sold out, and deliveries on the way, with the week's sales and recent sales from every channel.</li>
-            <li><b>Stock.</b> Every style by size, with its own history page. There's one way to change a count, and it shows now, change and after before you save, with a reason: received, returned, damaged, stocktake, or sold elsewhere on Trade Me, Designer Wardrobe or in person. A change can be undone for two minutes, checked on the server.</li>
-            <li><b>Purchasing and deliveries.</b> An expected delivery is entered against a supplier order, so Today shows pairs on the way and each size reads "3 of 4" as it's counted in. The delivery saves all at once or not at all, so a half-recorded delivery can't happen, and it can be undone for 7 days if it was entered wrong.</li>
-            <li><b>Orders.</b> To pack, posted and needs a look. Each order moves forward only: packed, posted with an NZ Post tracking number, then delivered, with who and when recorded.</li>
-            <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one as a draft. Photos are shrunk on the phone before they upload.</li>
-            <li><b>Reports and alerts.</b> Stock counts, stock history and price history as spreadsheets, and a running-low level for each size.</li>
-            <li><b>Scheduled jobs.</b> An hourly job brings new Trade Me sales into an inbox to record or ignore, and a weekly job sends the Monday summary. Both run from GitHub Actions and only answer requests signed with a secret.</li>
-          </ol>
+              <li><b>Today.</b> What needs doing now: orders to pack, sizes running low or sold out, and deliveries on the way, with the week's sales and recent sales from every channel.</li>
+              <li><b>Stock.</b> Every style by size, with its own history page. There's one way to change a count, and it shows now, change and after before you save, with a reason: received, returned, damaged, stocktake, or sold elsewhere on Trade Me, Designer Wardrobe or in person. A change can be undone for two minutes, checked on the server.</li>
+              <li><b>Purchasing and deliveries.</b> An expected delivery is entered against a supplier order, so Today shows pairs on the way and each size reads "3 of 4" as it's counted in. The delivery saves all at once or not at all, so a half-recorded delivery can't happen, and it can be undone for 7 days if it was entered wrong.</li>
+              <li><b>Orders.</b> To pack, posted and needs a look. Each order moves forward only: packed, posted with an NZ Post tracking number, then delivered, with who and when recorded.</li>
+              <li><b>Products and photos.</b> Edit a style, its price and sizes, or add a new one as a draft. Photos are shrunk on the phone before they upload.</li>
+              <li><b>Reports and alerts.</b> Stock counts, stock history and price history as spreadsheets, and a running-low level for each size.</li>
+              <li><b>Scheduled jobs.</b> An hourly job brings new Trade Me sales into an inbox to record or ignore, and a weekly job sends the Monday summary. Both run from GitHub Actions and only answer requests signed with a secret.</li>
+            </ol>`)}
           ${fig("cn-stock.webp", "Stock on a phone: every style by size, one style's counts and history, the adjust sheet showing now and after, and the saved note with Undo", "wide")}
           ${fig("cn-delivery.webp", "Recording a delivery: every style on one screen counted against what was expected, the differences called out before saving, then a summary", "wide")}
           ${fig("cn-desktop.webp", "On desktop: Stock with a side panel for the selected style, and Today", "wide")}
@@ -513,12 +518,13 @@ window.PROJECTS = [
           ], { name: "ERP flow", label: "How a pair moves through the ERP, from reorder to profit", action: "Step in the business" })}
           <p class="chart-cap">One pair's journey through Canopy. Sales feed the next reorder suggestion, closing the loop.</p>
           ${stats([["8", "ERP modules on one shared database"], ["1", "database function every stock movement goes through"], ["$0", "monthly platform or app fees"]])}
+          ${more("Six decisions behind it", "Stock movements, landed cost, reorders, discounts, the Trade Me inbox and scheduled jobs", `
           ${decision("One door for every stock movement", "Deliveries, website orders, Trade Me sales, returns and stocktakes all go through the same database function, which checks who's asking and writes the history and the running total together. Nothing else can change stock.", "Each new feature needs a proper database function, not a quick update, but stock can never drift from its history.")}
-          ${decision("Landed cost, so profit is real", "A supplier order records the currency, exchange rate, freight, duty and other costs, and spreads them over each pair. Profit per style then takes off postage, payment fees and discounts, so it shows what a style actually earns, not just its markup.", "More to enter per supplier order, kept to one screen.")}
-          ${decision("Reorders from sales speed", "Reorder suggestions use each size's last eight weeks of sales, the supplier's delivery time and how many days of stock to keep. Ticked suggestions become a supplier order in one step, and slow sellers with stock but no sale in 60 days are flagged instead.", "A brand new style needs a few weeks of sales before its suggestion means much.")}
-          ${decision("Discounts the browser can't fake", "Discount codes and bundles are checked and priced in the database: dates, minimum spend, use limits and which pairs count. The browser only sends the code.", "Every new kind of promotion needs a database change, on purpose.")}
-          ${decision("An inbox, not a blind import", "An hourly job brings new Trade Me sales into an inbox to record or ignore, so a cancelled sale never takes stock by mistake. It copies only what's needed to post the order, never the buyer's email or phone number.", "One tap per sale instead of none, in exchange for stock that's always right.")}
-          ${decision("Scheduled jobs on free tools", "The hourly Trade Me sync and the Monday 8 AM summary email run on a schedule from GitHub Actions with a read-only token. The app only answers those calls when they carry a secret, checked in constant time, and every run is logged.", "Schedules can run a few minutes late on a free plan, which is fine for these jobs.")}`
+            ${decision("Landed cost, so profit is real", "A supplier order records the currency, exchange rate, freight, duty and other costs, and spreads them over each pair. Profit per style then takes off postage, payment fees and discounts, so it shows what a style actually earns, not just its markup.", "More to enter per supplier order, kept to one screen.")}
+            ${decision("Reorders from sales speed", "Reorder suggestions use each size's last eight weeks of sales, the supplier's delivery time and how many days of stock to keep. Ticked suggestions become a supplier order in one step, and slow sellers with stock but no sale in 60 days are flagged instead.", "A brand new style needs a few weeks of sales before its suggestion means much.")}
+            ${decision("Discounts the browser can't fake", "Discount codes and bundles are checked and priced in the database: dates, minimum spend, use limits and which pairs count. The browser only sends the code.", "Every new kind of promotion needs a database change, on purpose.")}
+            ${decision("An inbox, not a blind import", "An hourly job brings new Trade Me sales into an inbox to record or ignore, so a cancelled sale never takes stock by mistake. It copies only what's needed to post the order, never the buyer's email or phone number.", "One tap per sale instead of none, in exchange for stock that's always right.")}
+            ${decision("Scheduled jobs on free tools", "The hourly Trade Me sync and the Monday 8 AM summary email run on a schedule from GitHub Actions with a read-only token. The app only answers those calls when they carry a secret, checked in constant time, and every run is logged.", "Schedules can run a few minutes late on a free plan, which is fine for these jobs.")}`)}`
       },
       {
         title: "Stock that can't go wrong",
@@ -573,7 +579,8 @@ window.PROJECTS = [
       {
         title: "Designing Canopy",
         html: `
-          <p>Canopy is used mostly on a phone, between other jobs, so it had to be quick with one hand while still feeling like the label's own software rather than a generic dashboard. I designed it in Figma with one shared style kit, tested each round against real stock and product photos, and kept the final direction simple: a dark forest look where you arrive, and calm light panels where you work.</p>
+          <p>Canopy is used mostly on a phone, between other jobs, so it had to be quick with one hand while still feeling like the label's own software rather than a generic dashboard.</p>
+          <p>I designed it in Figma with one shared style kit, tested each round against real stock and product photos, and kept the final direction simple: a dark forest look where you arrive, and calm light panels where you work.</p>
           ${fig("cn-signin.webp", "Sign in and the two-step code, the dark botanical treatment on a blurred forest photo")}
           ${decision("Never a photo behind numbers", "Photos and see-through panels only appear where there's nothing to read closely. Tables, forms, money and orders always sit on solid colour, so they're easy to read and pass WCAG AA contrast.", "Less atmosphere on the busiest screens, on purpose.")}
           <p>Every action was designed with its loading, saving, success, error, empty and offline states, and protection against a double tap saving twice.</p>
@@ -584,21 +591,24 @@ window.PROJECTS = [
         html: `
           <p>It's a store with customers' names and addresses in it, so I treated security as part of the build, not a check at the end. Every change is checked against a 48-point security and quality checklist, drawn from public scans of real web apps and the Next.js security releases, and the project's docs record where it stands on each point.</p>
           <ul>
-            <li><b>Private code.</b> The repository is private. This page describes how it works, not where anything lives.</li>
             <li><b>Locked-down back office.</b> Signing in to Canopy takes a password and a six digit code from an authenticator app. Every page and action checks on the server, and the database checks again, so a missed check in one layer isn't enough.</li>
-            <li><b>Rate limits on every guess.</b> Wrong passwords, wrong six digit codes and reset emails are each limited per visitor or per account, then locked out for 15 minutes. Failed tries are logged without ever recording what was typed.</li>
-            <li><b>Sessions scripts can't read.</b> Sign-in cookies are HttpOnly, so even a script injected into a page couldn't steal a Canopy session.</li>
             <li><b>Deny by default.</b> Row Level Security is on for every table, and new tables start with no access for anyone. A test fails CI if any table is missing it, or if a visitor can write anywhere.</li>
-            <li><b>Secrets stay on the server.</b> The build fails if a server-only key is imported into browser code, and every pull request gets a secret scan.</li>
             <li><b>Never trust the browser.</b> Prices, totals, user ids and stock levels sent by a browser are ignored and worked out on the server.</li>
-            <li><b>Safe uploads.</b> Photos are checked by their actual bytes, not their name, renamed by the server, and redrawn on the phone first, which strips the GPS location hidden in most phone photos.</li>
-            <li><b>Spreadsheet injection.</b> Report text that starts with characters like = or + is neutralised, so a style name can't run as a formula when the file opens in Excel.</li>
-            <li><b>A gate on the preview.</b> The free hosting plan has no password protection, so I built one: a signed cookie that never holds the password, a constant-time comparison, slowed-down wrong guesses and no open redirects. The preview is also hidden from search engines.</li>
-            <li><b>Browser protections.</b> A Content Security Policy, HSTS and other security headers on every page, and a check for known vulnerable packages in CI.</li>
-            <li><b>Supply chain.</b> Build tools and CI actions are pinned to exact versions and commits, and the CI checkout keeps no credentials, so a compromised tool update can't reach the database secrets used by the backup job.</li>
-            <li><b>Encrypted connections.</b> Tokens for outside services such as Xero are stored encrypted with AES-256-GCM, and scheduled jobs are refused unless they carry a secret, checked in constant time.</li>
-            <li><b>Errors that give nothing away.</b> Branded error pages show a plain message and a short reference that matches the server log, never a stack trace.</li>
-          </ul>`
+            <li><b>Secrets stay on the server.</b> The build fails if a server-only key is imported into browser code, and every pull request gets a secret scan.</li>
+          </ul>
+          ${more("Ten more controls", "Rate limits, sessions, uploads, spreadsheet exports, the preview gate, headers, the supply chain and error pages", `
+            <ul>
+              <li><b>Private code.</b> The repository is private. This page describes how it works, not where anything lives.</li>
+              <li><b>Rate limits on every guess.</b> Wrong passwords, wrong six digit codes and reset emails are each limited per visitor or per account, then locked out for 15 minutes. Failed tries are logged without ever recording what was typed.</li>
+              <li><b>Sessions scripts can't read.</b> Sign-in cookies are HttpOnly, so even a script injected into a page couldn't steal a Canopy session.</li>
+              <li><b>Safe uploads.</b> Photos are checked by their actual bytes, not their name, renamed by the server, and redrawn on the phone first, which strips the GPS location hidden in most phone photos.</li>
+              <li><b>Spreadsheet injection.</b> Report text that starts with characters like = or + is neutralised, so a style name can't run as a formula when the file opens in Excel.</li>
+              <li><b>A gate on the preview.</b> The free hosting plan has no password protection, so I built one: a signed cookie that never holds the password, a constant-time comparison, slowed-down wrong guesses and no open redirects. The preview is also hidden from search engines.</li>
+              <li><b>Browser protections.</b> A Content Security Policy, HSTS and other security headers on every page, and a check for known vulnerable packages in CI.</li>
+              <li><b>Supply chain.</b> Build tools and CI actions are pinned to exact versions and commits, and the CI checkout keeps no credentials, so a compromised tool update can't reach the database secrets used by the backup job.</li>
+              <li><b>Encrypted connections.</b> Tokens for outside services such as Xero are stored encrypted with AES-256-GCM, and scheduled jobs are refused unless they carry a secret, checked in constant time.</li>
+              <li><b>Errors that give nothing away.</b> Branded error pages show a plain message and a short reference that matches the server log, never a stack trace.</li>
+            </ul>`)}`
       },
       {
         title: "Performance",
@@ -627,7 +637,7 @@ window.PROJECTS = [
             ["Restore from backup", "GitHub Actions, nightly", "Each backup is restored into an empty database and counted before it's kept.", "pass"],
             ["Storage blocked in the browser", "Shop, private browsing", "The bag broke when the browser blocked saved data. It now works for that visit instead of failing.", "fixed"],
             ["Accessibility", "Shop, phone and desktop", "Built to WCAG 2.2 AA. axe found 0 issues and Lighthouse scored 100 for accessibility, best practices and SEO.", "pass"]
-          ])}`
+          ], 4)}`
       },
       {
         title: "What's next",
@@ -697,15 +707,16 @@ window.PROJECTS = [
         title: "Made in code",
         html: `
           <p>There are no 3D model files to download. The only pictures it loads are the two labels, the wood grain and the sauce texture.</p>
-          <ul>
-            <li><b>The bottle.</b> I traced its outline off a product photo as a list of points, then rounded it off so the light doesn't kink over the shoulder. The label is unwrapped from the same photo and sits a hair outside the glass.</li>
-            <li><b>The sauce inside.</b> The same shape as the glass, slightly smaller. It stops short of the bottom, because the base of a real bottle is a thick lump of glass.</li>
-            <li><b>The cap.</b> A ball with a flat top and bottom, hollowed out underneath. The grain runs straight through it like real timber, not wrapped round like a sticker.</li>
-            <li><b>The swirl of sauce.</b> It isn't a fluid simulation. It's a tube whose shape is worked out again every frame, copying what real sauce does: sheets, beads and thin strings.</li>
-            <li><b>The peppers and garlic.</b> Each one is a tube along a curve that gets fatter and thinner as it goes. No two bend or wrinkle the same way, and they land in the same spots on every visit.</li>
-            <li><b>The lighting.</b> A pretend photo studio made of glowing panels, which is what you see reflected in the glass. That saves downloading a big lighting file.</li>
-            <li><b>The headline.</b> It sits inside the 3D scene, between the wall and the bottle, so the bottle really does stand in front of it and drop its shadow on the letters. The real heading is still in the page for screen readers and search.</li>
-          </ul>`
+          ${more("How each part is made", "The bottle, the sauce, the cap, the swirl, the peppers and garlic, the lighting and the headline", `
+            <ul>
+              <li><b>The bottle.</b> I traced its outline off a product photo as a list of points, then rounded it off so the light doesn't kink over the shoulder. The label is unwrapped from the same photo and sits a hair outside the glass.</li>
+              <li><b>The sauce inside.</b> The same shape as the glass, slightly smaller. It stops short of the bottom, because the base of a real bottle is a thick lump of glass.</li>
+              <li><b>The cap.</b> A ball with a flat top and bottom, hollowed out underneath. The grain runs straight through it like real timber, not wrapped round like a sticker.</li>
+              <li><b>The swirl of sauce.</b> It isn't a fluid simulation. It's a tube whose shape is worked out again every frame, copying what real sauce does: sheets, beads and thin strings.</li>
+              <li><b>The peppers and garlic.</b> Each one is a tube along a curve that gets fatter and thinner as it goes. No two bend or wrinkle the same way, and they land in the same spots on every visit.</li>
+              <li><b>The lighting.</b> A pretend photo studio made of glowing panels, which is what you see reflected in the glass. That saves downloading a big lighting file.</li>
+              <li><b>The headline.</b> It sits inside the 3D scene, between the wall and the bottle, so the bottle really does stand in front of it and drop its shadow on the letters. The real heading is still in the page for screen readers and search.</li>
+            </ul>`)}`
       },
       {
         title: "Things you can play with",
@@ -724,14 +735,15 @@ window.PROJECTS = [
         title: "Keeping it smooth",
         html: `
           <p>There are two versions of the 3D. Fast graphics cards get real refraction through the glass and real shadows. Everything else gets lighter shapes and simpler glass. Real refraction looks best, but it draws the scene twice.</p>
-          <ul>
-            <li><b>It asks, it doesn't guess.</b> A real graphics card says who it is, so the site asks before choosing a version. Small screens get the light one whatever they have.</li>
-            <li><b>It watches itself.</b> It times its frames and lowers the resolution if a device is struggling. It's quick to drop and slow to climb back, and it stops trying after it's been wrong twice, so it can't flick between two sizes forever.</li>
-            <li><b>A ceiling on pixels.</b> The canvas never draws more than 3 million pixels, or 1.9 million on the light version, however big or sharp the screen is.</li>
-            <li><b>No first-time hitch.</b> Every scene is drawn once while the loading screen is still up, so the graphics card isn't setting things up the first time you scroll to them.</li>
-            <li><b>Cheap blur.</b> The chillies right up close to the camera are pictures blurred ahead of time, which costs far less than real depth of field on every frame.</li>
-            <li><b>Nothing wasted.</b> It doesn't draw when the 3D is off screen or the tab is hidden, and it measures the page once so scrolling never makes the browser redo the layout.</li>
-          </ul>
+          ${more("Six things that keep it smooth", "Choosing a version, watching frame times, a ceiling on pixels, drawing ahead, cheap blur and not drawing off screen", `
+            <ul>
+              <li><b>It asks, it doesn't guess.</b> A real graphics card says who it is, so the site asks before choosing a version. Small screens get the light one whatever they have.</li>
+              <li><b>It watches itself.</b> It times its frames and lowers the resolution if a device is struggling. It's quick to drop and slow to climb back, and it stops trying after it's been wrong twice, so it can't flick between two sizes forever.</li>
+              <li><b>A ceiling on pixels.</b> The canvas never draws more than 3 million pixels, or 1.9 million on the light version, however big or sharp the screen is.</li>
+              <li><b>No first-time hitch.</b> Every scene is drawn once while the loading screen is still up, so the graphics card isn't setting things up the first time you scroll to them.</li>
+              <li><b>Cheap blur.</b> The chillies right up close to the camera are pictures blurred ahead of time, which costs far less than real depth of field on every frame.</li>
+              <li><b>Nothing wasted.</b> It doesn't draw when the 3D is off screen or the tab is hidden, and it measures the page once so scrolling never makes the browser redo the layout.</li>
+            </ul>`)}
           ${pair("hs-phone-cap.webp", "The cap scene on a phone", "hs-phone-peppers.webp", "The peppers on a phone", "phone")}`
       },
       {
@@ -745,13 +757,14 @@ window.PROJECTS = [
         title: "Testing",
         html: `
           <p>There are 25 browser tests and 7 unit tests. GitHub runs them in Chromium, Firefox and WebKit on every push.</p>
-          <ul>
-            <li><b>The scroll.</b> Scrolling back up gives exactly the same picture, and text holds still while its scene plays.</li>
-            <li><b>Using it.</b> The bottle turns by keyboard and by dragging, and the cap, peppers, heat scale and bottle row all respond. Menu links land where they say, and the skip link is the first stop and jumps past the 3D.</li>
-            <li><b>Things going wrong.</b> No 3D support, a missing texture, a download that never finishes, and the graphics card dropping out.</li>
-            <li><b>Every screen.</b> Seven sizes, from a 320 by 568 phone to a 2560 by 1080 ultrawide. No sideways scrolling, every scene's text fits, and everything you can tap is at least 44 pixels tall.</li>
-            <li><b>The quality control.</b> The unit tests check it drops one step at a time, skips a step when it's really struggling, climbs back when things improve, and ignores the gap after switching tabs.</li>
-          </ul>`
+          ${more("What the tests cover", "The scroll, the controls, things going wrong, seven screen sizes and the quality control", `
+            <ul>
+              <li><b>The scroll.</b> Scrolling back up gives exactly the same picture, and text holds still while its scene plays.</li>
+              <li><b>Using it.</b> The bottle turns by keyboard and by dragging, and the cap, peppers, heat scale and bottle row all respond. Menu links land where they say, and the skip link is the first stop and jumps past the 3D.</li>
+              <li><b>Things going wrong.</b> No 3D support, a missing texture, a download that never finishes, and the graphics card dropping out.</li>
+              <li><b>Every screen.</b> Seven sizes, from a 320 by 568 phone to a 2560 by 1080 ultrawide. No sideways scrolling, every scene's text fits, and everything you can tap is at least 44 pixels tall.</li>
+              <li><b>The quality control.</b> The unit tests check it drops one step at a time, skips a step when it's really struggling, climbs back when things improve, and ignores the gap after switching tabs.</li>
+            </ul>`)}`
       }
     ]
   },
@@ -861,10 +874,9 @@ window.PROJECTS = [
           ${more("Lo-fi wireframes", "Six pages, on desktop and phone", `
           ${fig("pl-lofi-desktop.webp", "Lo-fi wireframes, desktop: home, library, peptide profile, molecule viewer, lesson and study finder.", "wide")}
           ${fig("pl-lofi-phone.webp", "The top of the same six pages on a phone.", "wide")}`)}
-          ${more("Lo-fi next to the finished page", "Drag to wipe between the two", `
           <p>Drag across each screen to wipe between the lo-fi wireframe and the finished page.</p>
           ${compare("pl-lofi-library.webp", "pl-final-library.webp", "Lo-fi", "Final", "Peptide library: search first, then topics, then filters", 2160, 2520)}
-          ${compare("pl-lofi-profile.webp", "pl-final-profile.webp", "Lo-fi", "Final", "Peptide profile: the molecule, then six quick answers before any detail", 2160, 2325)}`)}`
+          ${compare("pl-lofi-profile.webp", "pl-final-profile.webp", "Lo-fi", "Final", "Peptide profile: the molecule, then six quick answers before any detail", 2160, 2325)}`
       },
       {
         title: "Interface design",
@@ -1097,7 +1109,7 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
     types: ["dev", "design"],
     title: "ARLO",
     info: "Personal project · Local AI desktop app",
-    summary: "ARLO is a private, local-first AI assistant I made for my own Windows PC. It runs open models on my graphics card through Ollama, so my chats, notes and memory stay on the machine, and cloud models are off unless I switch them on. It has eight working modes, a sourced cybersecurity library for my ethical hacking study, an agent that runs real tests and scanners only after I approve each step, and Arlo Cleaner, a full PC maintenance section. The concept, product design, feature direction, visual identity and testing direction are all mine, and I built it with AI-assisted coding.",
+    summary: "ARLO is a private, local-first AI assistant I made for my own Windows PC. It runs open models on my graphics card through Ollama, so my chats, notes and memory stay on the machine, and cloud models are off unless I switch them on. The concept, product design, feature direction, visual identity and testing direction are all mine, and I built it with AI-assisted coding.",
     tags: ["Electron", "React", "TypeScript", "Local AI", "Security", "Testing"],
     cover: "arlo-home.webp",
     facts: [
@@ -1165,7 +1177,8 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
           ${clip("arlo-clean-clip2.mp4", "Arlo Cleaner: the health check, a custom clean preview and the registry tab (sped up)", "arlo-clean-clip2-poster.webp", "app")}
           <p>I wanted the PC upkeep tools I'd normally install separately, inside ARLO and under its rules. Arlo Cleaner has a health check, custom clean, disk analyser, duplicate finder, startup manager, registry cleaner, software updates, driver list, performance view, free-space wiper, options and history.</p>
           ${pair("arlo-cleaner.webp", "The health check: a read-only look at the PC, with a link to act on each line", "arlo-registry.webp", "The registry cleaner, with backups you can restore", "app")}
-          <p>The rule for all of it is scan first, show exactly what would go, then let me choose. Nothing is removed without a tick and a confirmation, every registry fix is backed up first, and it never touches my documents, passwords, project folders or AI models. The registry tab even says plainly that cleaning the registry is tidiness, not a speed-up. While building it, every test ran on throwaway test folders and a test registry key, never on my real files.</p>`
+          <p>The rule for all of it is scan first, show exactly what would go, then let me choose. Nothing is removed without a tick and a confirmation, every registry fix is backed up first, and it never touches my documents, passwords, project folders or AI models.</p>
+          <p>The registry tab even says plainly that cleaning the registry is tidiness, not a speed-up. While building it, every test ran on throwaway test folders and a test registry key, never on my real files.</p>`
       },
       {
         title: "Measuring, not guessing",
@@ -1173,7 +1186,8 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
           ${fig("arlo-models.webp", "Picking a model. Auto chooses for each message based on measured results", "app")}
           <p>Which local model should answer? Instead of going on reputation, I had a benchmark built: 20 tasks across reasoning, coding, planning, honesty and answering from notes, each scored by code rather than by another AI.</p>
           ${stats([["38 of 40", "12B model over two runs, 7.3s median"], ["19 of 20", "27B model over one run, 67s median"], ["40 of 40", "search test questions, up from 36"]])}
-          <p>The smaller 12B model passed as many tasks as the 27B one but answered about nine times faster, because the bigger model doesn't fit on my 12 GB graphics card, so ARLO now routes everyday work to it. I also tried a third model. It passed 34 of 40 and wasn't better at anything, so I removed it. A round of prompt and setting tweaks landed within the run-to-run noise, so I kept the settings as they were.</p>
+          <p>The smaller 12B model passed as many tasks as the 27B one but answered about nine times faster, because the bigger model doesn't fit on my 12 GB graphics card, so ARLO now routes everyday work to it.</p>
+          <p>I also tried a third model. It passed 34 of 40 and wasn't better at anything, so I removed it. A round of prompt and setting tweaks landed within the run-to-run noise, so I kept the settings as they were.</p>
           <p>For the note library I wrote 40 test questions with the note each one should find. Keyword search alone found 36. Adding search by meaning brought it to 40 of 40, with the right note first for 38, in about a seventh of a second.</p>
           ${decision("Local by default", "Private study notes and PC details shouldn't leave the machine just because a question was asked.", "Local models are smaller than the best cloud ones, which is why the routing is measured rather than assumed.")}
           ${decision("Show the sources", "An answer about security is only useful if I can check where it came from.", "Answers carry a list under them, but it's collapsed until I open it.")}`
@@ -1456,7 +1470,8 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
       {
         title: "Testing it",
         html: `
-          <p>I ran the full usability session as facilitator, with a teammate taking notes. It was moderated and online on Teams: the participant shared their screen and thought out loud through four tasks, and I only stepped in if they were stuck. I measured task completion, the ease of each task (SEQ, 1 to 7) and overall usability (SUS, out of 100), and rated every problem on Jakob Nielsen's 0 to 4 severity scale.</p>
+          <p>I ran the full usability session as facilitator, with a teammate taking notes. It was moderated and online on Teams: the participant shared their screen and thought out loud through four tasks, and I only stepped in if they were stuck.</p>
+          <p>I measured task completion, the ease of each task (SEQ, 1 to 7) and overall usability (SUS, out of 100), and rated every problem on Jakob Nielsen's 0 to 4 severity scale.</p>
           <p class="cs-note">Everything below comes from one session with one participant. That's enough to show where the flow worked and where it didn't for him, but it isn't statistically meaningful. Testing with more people is the next step.</p>
           ${testTable([
             ["Find insurance for a car", "Task 1", "Completed. Ease 5 to 6 out of 7, he had to look around first.", "pass"],
@@ -1715,7 +1730,8 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
             ["Mon–Fri 9:30am–5pm, Sat 10am–4pm, closed Sun", [], "Before the fix: every day lost", true],
             ["Mon–Fri 9:30am–5pm, Sat 10am–4pm, closed Sun", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "After the fix"]
           ])}
-          <p>It had a real bug at first. I only split clauses on semicolons, so when a shop used commas, the "closed Sun" at the end made the parser skip the whole string, valid days and all. Most shops use commas, so a lot of shops were vanishing from "Open today" on days they were open. Splitting on both commas and semicolons fixed it. In the same fix I added "7 days" as another way of saying every day, started the day filter on Monday, and left a comment in the code explaining why.</p>`
+          <p>It had a real bug at first. I only split clauses on semicolons, so when a shop used commas, the "closed Sun" at the end made the parser skip the whole string, valid days and all. Most shops use commas, so a lot of shops were vanishing from "Open today" on days they were open.</p>
+          <p>Splitting on both commas and semicolons fixed it. In the same fix I added "7 days" as another way of saying every day, started the day filter on Monday, and left a comment in the code explaining why.</p>`
       },
       {
         title: "More than a map",
