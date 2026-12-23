@@ -841,19 +841,7 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
             ["Does \"99% pure\" mean safe?", [4, 4, 6]]
           ], 6, "Prompt")}
           <p class="chart-cap">Points out of 6. The brighter the orange, the more points lost.</p>
-          <p>ChatGPT also credited a one-month wait before pregnancy to New Zealand's official data sheet. The data sheet says to stop treatment, but gives no waiting time.</p>`)}`
-      },
-      {
-        title: "Limitations, and how AI was used",
-        html: `
-          <ul>
-            <li><b>No expert review.</b> Answers were compared with published studies, not checked by a scientist.</li>
-            <li><b>Ceiling effect.</b> Scores this high may mean the questions were too easy to separate strong models, and multiple choice is easier than real life.</li>
-            <li><b>One run each.</b> These apps change often, and each question was asked once, so run-to-run variation is unknown.</li>
-            <li><b>Existence, not support.</b> The check shows a source exists, not that it backs up the answer.</li>
-            <li><b>No user testing yet.</b> Whether the 3D helps beginners understand is still an open question.</li>
-          </ul>
-          <p>I set the direction, made the decisions and ran the apps. AI tools wrote code, researched sources, ran the statistics and drafted text. Claude drafted the questions and marked the answers against the fixed key. It also suggested the safety scores, which I approved. That means a Claude model would have had an unfair advantage and isn't in the comparison. This is an educational project, not medical advice or a clinical study.</p>
+          <p>ChatGPT also credited a one-month wait before pregnancy to New Zealand's official data sheet. The data sheet says to stop treatment, but gives no waiting time.</p>`)}
           ${more("What's next", "Four ways to take it further", `
           <ul>
             <li>Test the 3D scenes with beginners, with a short quiz before and after.</li>
