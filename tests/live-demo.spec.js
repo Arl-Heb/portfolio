@@ -97,6 +97,29 @@ test.describe("live demo controls", () => {
     await expect(page.locator(".lightbox")).toHaveCount(0);
   });
 
+  // as a backdrop in a tall phone-sized frame, the wide picture was zoomed in
+  // until only a slice showed. on a phone it sits whole above the words
+  test("on a phone the picture is shown whole, with the words and button under it @mobile", async ({ page }) => {
+    for (const slug of ["hot-sauce-3d", "clash-hub"]) {
+      const demo = await open(page, slug);
+      const cover = demo.locator(".live-cover");
+      await expect.poll(() => cover.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+      const shape = await cover.evaluate(img => ({ real: img.naturalWidth / img.naturalHeight, drawn: img.clientWidth / img.clientHeight }));
+      expect(Math.abs(shape.drawn / shape.real - 1), slug).toBeLessThan(0.04);
+      const picture = await cover.boundingBox();
+      const title = await demo.locator(".live-intro b").boundingBox();
+      expect(title.y).toBeGreaterThanOrEqual(picture.y + picture.height);
+      // the button is inside the frame, not cut off by it
+      const frame = await demo.locator(".live-screen").boundingBox();
+      const button = await demo.locator(".live-start").boundingBox();
+      expect(button.y + button.height).toBeLessThanOrEqual(frame.y + frame.height);
+      // once it starts, the frame is tall enough for the app
+      await demo.locator(".live-start").tap();
+      await expect(demo.locator("iframe")).toHaveCount(1);
+      expect((await demo.locator("iframe").boundingBox()).height).toBeGreaterThan(400);
+    }
+  });
+
   test("fits a phone without sideways scrolling, before and after it starts @mobile", async ({ page }) => {
     for (const slug of ["clash-hub", "op-shop-guide"]) {
       const demo = await open(page, slug);
