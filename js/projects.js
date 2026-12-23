@@ -540,7 +540,7 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "peptide-lab",
-    tldr: { problem: "Peptides are sold online with confident claims and little research behind them, and people trying to make sense of the craze now ask AI chat apps as well.", role: "Solo: the idea, the brief, the decisions and running the AI test, built with AI tools", did: "Built an interactive 3D molecular visualisation site that grades the evidence for 92 compounds from 444 sources, then ran a comparative evaluation of ChatGPT, Copilot and Gemini with 100 questions and ten safety prompts.", result: "All three were 96 or 97% accurate, a gap too small to separate them. Their sources were not: 29% of ChatGPT's could be verified, against 87% of Gemini's.", evidence: ["300 marked answers and 204 cited sources looked up one by one, with the scoring rules fixed before any app was tested.", "Verifying the sources"] },
+    tldr: { problem: "Peptides are sold online with confident claims and little research behind them, and people trying to make sense of the craze now ask AI chat apps as well.", role: "Solo: the idea, the brief, the decisions and running the AI test", did: "Built an interactive 3D molecular visualisation site that grades the evidence for 92 compounds from 444 sources, then ran a comparative evaluation of ChatGPT, Copilot and Gemini with 100 questions and ten safety prompts.", result: "All three were 96 or 97% accurate, a gap too small to separate them. Their sources were not: 29% of ChatGPT's could be verified, against 87% of Gemini's.", evidence: ["300 marked answers and 204 cited sources looked up one by one, with the scoring rules fixed before any app was tested.", "Verifying the sources"] },
     short: "An interactive 3D molecular visualisation site and evidence-first guide to 92 peptides, rendering experimentally determined peptide-receptor structures in the browser, with an evaluation of what AI chat apps get right and wrong about them.",
     // search results cut long descriptions off, so they get a shorter line
     search: "An interactive 3D molecular visualisation site and evidence-first guide to 92 peptides, with an evaluation of three AI chat apps.",
@@ -552,7 +552,7 @@ window.PROJECTS = [
     tags: ["Research", "Data analysis", "AI evaluation", "3D visualisation", "Three.js", "WebGL", "Next.js", "TypeScript", "Accessibility"],
     cover: "pl-home.webp",
     facts: [
-      ["My role", "Solo: idea, brief, decisions, running the test. Built with AI tools"],
+      ["My role", "Solo: idea, brief, decisions, running the test"],
       ["Research", "Evidence grading, comparative evaluation, 95% confidence intervals, calibration, citation checking"],
       ["Stack", "Next.js, React, TypeScript, Three.js (WebGL), Vitest, Playwright, GitHub Actions, Vercel"],
       ["Data", "444 sources, including 39 Protein Data Bank entries and 97 randomised trials"]
