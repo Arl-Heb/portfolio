@@ -6,11 +6,12 @@ test.describe("project filters", () => {
   test("each filter shows exactly the projects of that type", async ({ page }) => {
     await openRoute(page, "projects");
     const filters = await page.locator(".filters button").evaluateAll(bs => bs.map(b => b.dataset.filter));
+    // All and the four kinds of work. "With a demo" was taken off to keep the
+    // block small on a phone: each project with one still says "Try it inside"
+    expect(filters).toEqual(["all", "dev", "design", "ba", "data"]);
     for (const filter of filters) {
       await page.locator(`.filters button[data-filter="${filter}"]`).click();
-      // "demo" isn't a type of work, it's the projects with something to try
-      const expected = await page.evaluate(f => window.PROJECTS.filter(p => f === "all" || p.types.includes(f)
-        || (f === "demo" && p.sections.some(s => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo|mitochondrion-demo)\b/.test(s.html)))).length, filter);
+      const expected = await page.evaluate(f => window.PROJECTS.filter(p => f === "all" || p.types.includes(f)).length, filter);
       // the number on the button is the number it shows
       await expect(page.locator(`.filters button[data-filter="${filter}"] .filter-count`)).toHaveText(String(expected));
       await expect(page.locator("#filterStatus")).toHaveText(`Showing ${expected} ${expected === 1 ? "project" : "projects"}`);
@@ -40,13 +41,10 @@ test.describe("project filters", () => {
   test("the Earlier work heading goes when a filter leaves nothing under it", async ({ page }) => {
     await openRoute(page, "projects");
     await expect(page.locator("#earlierWork")).toBeVisible();
-    // FixIt is the only one with a demo
-    await page.locator('.filters button[data-filter="demo"]').click();
-    await expect(page.locator("#earlierList .earlier-item:not([hidden])")).toHaveCount(1);
-    // take its mark away and that filter has nothing left to show there
-    await page.evaluate(() => document.querySelectorAll('.earlier-item').forEach(item => { item.dataset.types = item.dataset.types.replace(" demo", ""); }));
-    await page.locator('.filters button[data-filter="all"]').click();
-    await page.locator('.filters button[data-filter="demo"]').click();
+    // take UX/UI off the ones under it, and that filter has nothing left to show there
+    await page.evaluate(() => document.querySelectorAll(".earlier-item").forEach(item => { item.dataset.types = item.dataset.types.split(" ").filter(type => type !== "design").join(" "); }));
+    await page.locator('.filters button[data-filter="design"]').click();
+    await expect(page.locator("#earlierList .earlier-item:not([hidden])")).toHaveCount(0);
     await expect(page.locator("#earlierWork")).toBeHidden();
     // all three are business analysis
     await page.locator('.filters button[data-filter="ba"]').click();
@@ -110,14 +108,16 @@ test.describe("project filters", () => {
     const view = page.viewportSize();
     expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     const buttons = row.locator("button");
-    expect(await buttons.count()).toBeGreaterThan(4);
+    expect(await buttons.count()).toBe(5);
+    // five filters take two lines on a phone, not three
+    expect((await row.boundingBox()).height).toBeLessThan(110);
     for (const box of await buttons.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()))) {
       expect(box.left).toBeGreaterThanOrEqual(0);
       expect(box.right).toBeLessThanOrEqual(view.width);
       expect(box.height).toBeGreaterThanOrEqual(40);
     }
     // and they still filter
-    await buttons.filter({ hasText: "With a demo" }).tap();
+    await buttons.filter({ hasText: "Data analysis" }).tap();
     await expect(page.locator("#projectList .project:not([hidden])").first()).toBeVisible();
     expect(await page.locator("#projectList .project[hidden]").count()).toBeGreaterThan(0);
   });
