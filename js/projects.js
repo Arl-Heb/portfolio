@@ -54,8 +54,8 @@ const BIG_IMAGES = {
   "arlo-agent.webp": 1600, "arlo-approval.webp": 1600, "arlo-cleaner.webp": 1600, "arlo-home.webp": 1600,
   "arlo-models.webp": 1600, "arlo-modes.webp": 1600, "arlo-notes.webp": 1600, "arlo-privacy.webp": 1600,
   "arlo-registry.webp": 1600, "arlo-security.webp": 1600, "arlo-sources.webp": 1600, "arlo-studio.webp": 1600,
-  "arlo-ask-clip-poster.webp": 1280, "arlo-clean-clip-poster.webp": 1280, "arlo-scan-clip-poster.webp": 1280,
-  "arlo-tests-clip-poster.webp": 1280, "arlo-tour-clip-poster.webp": 1280,
+  "arlo-ask-clip2-poster.webp": 1280, "arlo-clean-clip2-poster.webp": 1280, "arlo-scan-clip2-poster.webp": 1280,
+  "arlo-tests-clip2-poster.webp": 1280, "arlo-tour-clip2-poster.webp": 1280,
   "diego-clip-poster.webp": 1280, "diego.webp": 2000, "eco-final.webp": 1432,
   "eco-moodboard.webp": 1600, "eco-persona.webp": 1536, "eco-sitemap.webp": 1571,
   "eco-sketch.webp": 1195, "eco-work.webp": 1021,
@@ -349,7 +349,7 @@ window.PROJECTS = [
       {
         title: "A tour",
         html: `
-          ${clip("arlo-tour-clip.mp4", "Moving around ARLO and switching working modes, recorded from the app", "arlo-tour-clip-poster.webp", "app")}
+          ${clip("arlo-tour-clip2.mp4", "Moving around ARLO and switching working modes, recorded from the app", "arlo-tour-clip2-poster.webp", "app")}
           <p>The look is mine too. I called it Nightshift: a dark, calm workspace with one mint accent and a custom illustrated avatar, so it feels like my own tool rather than another chat window.</p>
           ${pair("arlo-home.webp", "Home: recent conversations, projects, spend and which models are running", "arlo-modes.webp", "The eight working modes, each with its own model choice and answer style", "app")}
           <p>The mode changes how ARLO works, not just its tone:</p>
@@ -363,7 +363,7 @@ window.PROJECTS = [
       {
         title: "Security mode and the note library",
         html: `
-          ${clip("arlo-ask-clip.mp4", "Security mode answering a defensive question from the note library, with the notes it used listed underneath (sped up)", "arlo-ask-clip-poster.webp", "app")}
+          ${clip("arlo-ask-clip2.mp4", "Security mode answering a defensive question from the note library, with the notes it used listed underneath (sped up)", "arlo-ask-clip2-poster.webp", "app")}
           <p>Security mode draws on a library of 325 notes I put together from official and well-known sources such as Microsoft, OWASP, CISA, MITRE ATT&amp;CK, NIST and NCSC NZ, covering common attacks, real incidents and how defenders catch them. Every note keeps its source link.</p>
           <p>When I ask something, ARLO searches the library two ways at once, by keywords and by meaning, and blends the results. Under each answer it lists exactly which notes it used and why each one matched, so I can check the answer against the source instead of trusting it.</p>
           ${pair("arlo-security.webp", "A Security mode answer on detecting password spraying", "arlo-sources.webp", "The notes it pulled in, with why each one matched", "app")}
@@ -373,11 +373,11 @@ window.PROJECTS = [
       {
         title: "An agent that asks first",
         html: `
-          ${clip("arlo-tests-clip.mp4", "The agent running a demo project's tests after I approve the exact command, then reporting the real result", "arlo-tests-clip-poster.webp", "app")}
+          ${clip("arlo-tests-clip2.mp4", "The agent running a demo project's tests after I approve the exact command, then reporting the real result", "arlo-tests-clip2-poster.webp", "app")}
           <p>In Agent mode ARLO can do real work in a project folder: read files, run its tests and builds, run Python, start a dev server, and run security scanners (Gitleaks, Semgrep, YARA and Sigma). Nothing runs until I've seen it. Each step shows up as a card with the exact command, and I allow it once, allow that exact command again, or say no.</p>
           ${pair("arlo-approval.webp", "The approval card, showing the exact command before anything runs", "arlo-agent.webp", "The real output, and an honest summary: 3 of 4 tests passed, 1 failed", "app")}
           <p>In the demo project one test is meant to fail, and ARLO reports that straight, with the failing test and the error, instead of calling it a success. Here it scans the same project and finds a fake key I planted, without printing the key itself:</p>
-          ${clip("arlo-scan-clip.mp4", "A Gitleaks scan finding the planted fake key in the demo project", "arlo-scan-clip-poster.webp", "app")}
+          ${clip("arlo-scan-clip2.mp4", "A Gitleaks scan finding the planted fake key in the demo project", "arlo-scan-clip2-poster.webp", "app")}
           <ul>
             <li><b>Every decision is logged.</b> An audit log records what was asked, what I chose and what ran.</li>
             <li><b>Risky commands always ask.</b> Deleting, registry and service changes, encoded commands, or anything that reaches outside the project folder gets a warning and can never be pre-approved.</li>
@@ -393,7 +393,7 @@ window.PROJECTS = [
       {
         title: "Arlo Cleaner",
         html: `
-          ${clip("arlo-clean-clip.mp4", "Arlo Cleaner: the health check, a custom clean preview and the registry tab (sped up)", "arlo-clean-clip-poster.webp", "app")}
+          ${clip("arlo-clean-clip2.mp4", "Arlo Cleaner: the health check, a custom clean preview and the registry tab (sped up)", "arlo-clean-clip2-poster.webp", "app")}
           <p>I wanted the PC upkeep tools I'd normally install separately, inside ARLO and under its rules. Arlo Cleaner has a health check, custom clean, disk analyser, duplicate finder, startup manager, registry cleaner, software updates, driver list, performance view, free-space wiper, options and history.</p>
           ${pair("arlo-cleaner.webp", "The health check: a read-only look at the PC, with a link to act on each line", "arlo-registry.webp", "The registry cleaner, with backups you can restore", "app")}
           <p>The rule for all of it is scan first, show exactly what would go, then let me choose. Nothing is removed without a tick and a confirmation, every registry fix is backed up first, and it never touches my documents, passwords, project folders or AI models. The registry tab even says plainly that cleaning the registry is tidiness, not a speed-up. While building it, every test ran on throwaway test folders and a test registry key, never on my real files.</p>`
