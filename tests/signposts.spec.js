@@ -3,7 +3,7 @@
 const { test, expect } = require("./fixtures");
 const { openRoute } = require("./helpers");
 
-const WITH_DEMO = ["alley-apparel", "hot-sauce-3d", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker"];
+const WITH_DEMO = ["peptide-lab", "alley-apparel", "hot-sauce-3d", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker"];
 
 test.describe("project results", () => {
   test("every project shows a result, and every number in it comes from its case study", async ({ page }) => {
@@ -36,7 +36,9 @@ test.describe("signposts to the demos", () => {
   test("only the projects with something to try are marked in the list", async ({ page }) => {
     await openRoute(page, "projects");
     const marked = await page.locator(".project").evaluateAll(rows => rows.filter(row => row.querySelector(".project-demo")).map(row => row.querySelector(".project-title a").getAttribute("href").slice(1)));
-    expect(marked.sort()).toEqual([...WITH_DEMO].sort());
+    // "Earlier work" is one line each, so a demo there isn't marked
+    const earlier = await page.evaluate(() => window.PROJECTS.filter(p => p.earlier).map(p => p.slug));
+    expect(marked.sort()).toEqual(WITH_DEMO.filter(slug => !earlier.includes(slug)).sort());
   });
 
   for (const slug of WITH_DEMO) {
@@ -45,7 +47,7 @@ test.describe("signposts to the demos", () => {
       const button = page.locator("#caseView .buttons .cs-try");
       await expect(button).toHaveText("Try it on this page ↓");
       await button.click();
-      const demo = page.locator("#caseView").locator(".live-demo, .tm-demo, .sweet-demo, .canopy-demo").first();
+      const demo = page.locator("#caseView").locator(".live-demo, .tm-demo, .sweet-demo, .canopy-demo, .membrane-demo").first();
       await expect(demo).toBeInViewport();
       // keyboard and screen reader users land on it too
       await expect(demo).toBeFocused();

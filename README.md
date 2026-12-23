@@ -22,6 +22,18 @@ Press one to go ashore. The sea monster has already been to most of them.
 </details>
 
 <details>
+<summary><picture><img src="./readme/peptide-lab-button.svg" height="66" align="middle" alt="Membrane Reef: Peptide Lab"></picture></summary>
+<br>
+
+<picture><img src="./readme/peptide-lab.svg" width="560" alt="Membrane Reef. 92 peptides explained. How good is the proof?. Three AI apps tested. Go down to the atoms."></picture>
+
+**Peptide Lab.** An evidence-first guide to 92 peptides, and a test of what AI chat apps get right and wrong about them. Three AI apps scored 96 or 97 out of 100, but most of ChatGPT's sources couldn't be confirmed.
+
+[Read the case study](https://arleiahebberd.nz/work/peptide-lab/)
+
+</details>
+
+<details>
 <summary><picture><img src="./readme/alley-apparel-button.svg" height="66" align="middle" alt="Canopy Island: Alley Apparel and the Canopy ERP"></picture></summary>
 <br>
 

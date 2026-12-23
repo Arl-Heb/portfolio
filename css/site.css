@@ -1782,6 +1782,130 @@ svg[data-vista] {
 .bar-num { color: var(--text); font-size: 14px; text-align: right; }
 .bar-num small { color: var(--grey); font-weight: 400; font-size: 12px; }
 
+/* research charts: share bars, stacked bars, confidence dots and score grid */
+.shares .bar-row { grid-template-columns: 170px minmax(0, 1fr) 118px; }
+.bar-fill.weak { background: linear-gradient(90deg, rgba(255, 155, 106, 0.55), #ff9b6a); }
+
+.stack-row, .dot-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 7px 0;
+}
+
+.stack-track { display: flex; gap: 2px; height: 34px; border-radius: 8px; overflow: hidden; }
+.stack-part { display: flex; align-items: center; min-width: 3px; padding-left: 9px; box-sizing: border-box; font-size: 13px; font-weight: 600; color: var(--text); }
+.stack-part:empty { padding: 0; }
+.stack-part.s-real { color: #0f1f1c; }
+.s-real { background: var(--aqua); }
+.s-close { background: var(--trail); }
+.s-lost { background: #9a4a29; }
+.s-none { background: rgba(255, 255, 255, 0.1); }
+
+.dot-row { padding: 0; }
+.dot-track { position: relative; height: 76px; margin: 0 12px; }
+.dot-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.dot-zone { position: absolute; top: 0; bottom: 0; right: -12px; background: rgba(255, 155, 106, 0.09); }
+.dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #ff9b6a; }
+.dot.unsure { background: var(--night); box-shadow: inset 0 0 0 2px var(--aqua); }
+.dot b { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); color: var(--text-soft); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.dot.below b { bottom: auto; top: 18px; }
+.dot-scale { display: flex; justify-content: space-between; margin: 6px 12px 0; color: var(--grey); font-size: 12px; }
+.chart-key .k-wrong, .chart-key .k-unsure { width: 14px; border-radius: 50%; background: #ff9b6a; }
+.chart-key .k-unsure { background: none; box-shadow: inset 0 0 0 2px var(--aqua); }
+.chart-key .k-zone { background: rgba(255, 155, 106, 0.2); }
+
+.score-grid table { width: 100%; border-collapse: separate; border-spacing: 3px; }
+.score-grid th { padding: 7px 6px; color: var(--text-soft); font-size: 14px; font-weight: 400; text-align: left; }
+.score-grid thead th { color: var(--text); font-weight: 600; }
+.score-grid thead th:not(:first-child) { text-align: center; }
+.score-grid td { width: 19%; padding: 7px 4px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); color: var(--text); font-size: 14px; text-align: center; }
+.score-grid td.lost-1 { background: rgba(255, 155, 106, 0.16); }
+.score-grid td.lost-2 { background: rgba(255, 155, 106, 0.28); }
+.score-grid td.lost-3 { background: rgba(255, 155, 106, 0.42); }
+.score-grid td.lost-4, .score-grid td.lost-5, .score-grid td.lost-6 { background: #ff9b6a; color: #1c110b; font-weight: 600; }
+.score-grid tfoot th, .score-grid tfoot td { background: none; color: var(--text); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .shares .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .shares .bar-track { grid-column: 1 / -1; grid-row: 2; }
+  .stack-row, .dot-row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .dot-row { margin-bottom: 6px; }
+  .score-grid th { font-size: 13px; }
+}
+
+/* a sitemap with six columns instead of seven */
+@media (min-width: 901px) {
+  .ia-cols:has(> :nth-child(6):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ia-cols:has(> :nth-child(6):last-child)::before { left: calc(100% / 12); right: calc(100% / 12); }
+}
+
+/* ~~~ parts of a case study that start closed (more() in projects.js) ~~~ */
+.cs-more {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* a little more room where the row of them starts */
+:not(.cs-more) + .cs-more { margin-top: 28px; }
+
+.cs-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cs-more summary::-webkit-details-marker { display: none; }
+
+.cs-more summary b { display: block; font-family: var(--display); font-size: 17px; font-weight: 600; }
+.cs-more summary small { display: block; margin-top: 2px; color: var(--grey); font-size: 14px; }
+
+.cs-more summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -5px 4px 0 0;
+  border: solid var(--aqua);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.cs-more[open] summary::after { margin-top: 5px; transform: rotate(225deg); }
+
+@media (hover: hover) {
+  .cs-more summary:hover { background: rgba(255, 255, 255, 0.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-more summary::after { transition: none; }
+}
+
+.cs-more-body { padding: 4px 20px 20px; }
+.cs-more-body > :first-child { margin-top: 8px; }
+.cs-more-body > :last-child { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  .cs-more summary { padding: 12px 14px; }
+  .cs-more-body { padding: 4px 14px 16px; }
+  /* already inside a box, so a chart needs less room of its own */
+  .cs-more-body .cs-chart { padding: 12px 8px; }
+}
+
+@media (max-width: 380px) {
+  .score-grid th, .score-grid td { padding: 6px 2px; font-size: 12px; }
+}
+
 /* opening hours parser */
 .hours-row {
   display: grid;
@@ -3886,6 +4010,22 @@ svg[data-vista]:not(.live) *,
   .sweet-demo:not(.demo-ready) {
     min-height: 880px;
   }
+}
+
+.membrane-demo:not(.demo-ready) {
+  min-height: 720px;
+}
+
+/* what shows when the demo can't run: a picture and a link. it's
+   here and not in membrane-demo.css so it fits before that file arrives too */
+.membrane-demo > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cs-body .membrane-demo > img + p {
+  margin: 16px 20px;
 }
 
 /* the Trade Me rules demo and the live demos hold their space the same way.
