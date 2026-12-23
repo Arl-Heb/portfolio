@@ -29,6 +29,38 @@ for (const width of WIDTHS) {
   });
 }
 
+// on a touch screen the GitHub icon is 44px wide for a finger, which made the
+// links 2px too wide for a 360px phone: the icon dropped onto a second line and
+// the bar doubled in height over the page. the sizes above run with a mouse,
+// where the icon is smaller, so they never saw it
+for (const width of [320, 344, 360, 375]) {
+  test(`the navbar stays on one line on a ${width}px touch phone @mobile`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto("/#projects");
+    await expect(page.locator("#workView")).toBeVisible();
+    const bar = await page.locator(".navbar").boundingBox();
+    expect(bar.height).toBeLessThan(80);
+    const links = await page.locator(".navbar a").evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
+    expect(links.length).toBe(5);
+    // all on the same line, in order, none past the edge, each big enough to tap
+    for (const [i, link] of links.entries()) {
+      expect(Math.abs(link.top - links[0].top)).toBeLessThan(2);
+      expect(link.right).toBeLessThanOrEqual(width);
+      expect(link.height).toBeGreaterThanOrEqual(44);
+      if (i) expect(link.left).toBeGreaterThanOrEqual(links[i - 1].right);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
+
+test("on a 360px phone the email address sits on one line @mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto("/#contact");
+  const email = page.locator('.contact-list a[href^="mailto:"]');
+  await expect(email).toBeVisible();
+  expect(await email.evaluate(a => a.getClientRects().length)).toBe(1);
+});
+
 test("400% zoom (320px wide) keeps every page readable without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 256 });
   await page.goto("/#about");

@@ -307,6 +307,40 @@ footer {
   color: var(--text);
 }
 
+/* on phones 360px wide and under (most Samsung phones) the links were 2px too
+   wide for one line. the GitHub icon dropped onto a second line, and the bar
+   doubled in height and covered the top of every page. tighter gaps keep it
+   on one line down to 320px */
+@media (max-width: 380px) {
+  .navbar {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+
+  .logo {
+    gap: 8px;
+    font-size: 17px;
+  }
+
+  .nav-links {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+}
+
+/* slightly smaller words on the very narrowest. the extra padding keeps each
+   link 44px tall for a finger */
+@media (max-width: 340px) {
+  .nav-links {
+    gap: 4px;
+  }
+
+  .nav-links a {
+    padding: 11px 0;
+    font-size: 14px;
+  }
+}
+
 /* ~~~ Hero Section ~~~ */
 .hero {
   /* how tall the landscape is. 36.25vw keeps the drawing's shape so wide
@@ -2728,12 +2762,22 @@ svg[data-vista] {
 /* small preview image on each Projects row */
 .project-thumb {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
   object-fit: cover;
   object-position: top;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: #0b0b14;
+}
+
+/* from 641px up every thumbnail is the same 16:10 box. on a phone each one
+   keeps its own shape instead (see "Projects on a phone"). that shape comes
+   from the tag's width and height, and any aspect-ratio set here would
+   override it, so this one is kept out of the phone sizes altogether */
+@media (min-width: 641px) {
+  .project-thumb {
+    aspect-ratio: 16 / 10;
+  }
 }
 
 .project-thumb-empty {
@@ -2977,16 +3021,11 @@ footer {
     min-height: 260px;
   }
 
-  /* filters scroll sideways instead of wrapping onto two lines */
+  /* filters wrap onto as many lines as they need. they used to be one row
+     you swiped along, but the last one in view was always cut off */
   .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
     max-width: 100%;
-    scrollbar-width: none;
-  }
-
-  .filters::-webkit-scrollbar {
-    display: none;
+    border-radius: 24px;
   }
 
   .filters button {
@@ -3322,6 +3361,15 @@ footer {
 @media (max-width: 860px) {
   .contact-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* on a narrow phone the email address didn't fit beside its label and broke
+   in the middle of ".com". the label goes above it there instead */
+@media (max-width: 400px) {
+  .contact-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
 }
 
@@ -4327,24 +4375,31 @@ html:has(.frame-app) main {
    each project used to fill most of a phone screen (badges, a big picture,
    the text, the result and two rows of tags), so the page was nearly eleven
    screens long. on a phone each one is now a small card: a thumbnail beside
-   the title, then the description and the result. the type badges and the
+   the title, then the description and the result, with nothing cropped. the type badges and the
    tag list are left to the filters and the case study, and the whole card
    opens the case study */
 @media (max-width: 640px) {
   .project {
     position: relative;
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: 116px minmax(0, 1fr);
     gap: 12px 14px;
     padding: 20px 0;
   }
 
+  /* the thumbnail keeps the picture's own shape (from its width and height
+     attributes), so no part of it is cropped off */
   .project-thumb {
     grid-column: 1;
     grid-row: 1;
-    width: 104px;
+    align-self: start;
+    width: 116px;
     max-width: none;
-    aspect-ratio: 4 / 3;
-    border-radius: 10px;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .project-thumb-empty {
+    aspect-ratio: 16 / 10;
   }
 
   /* title, type and the link sit beside the thumbnail */
@@ -4399,29 +4454,15 @@ html:has(.frame-app) main {
     font-size: 14px;
   }
 
-  /* long descriptions and results are cut to three lines here. the case
-     study has them in full */
-  .project > div:nth-of-type(2) > p {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
   .project .tags,
   .project .badges {
     display: none;
   }
 
-  /* slimmer filter pills, and a fade on the right while there are more to
-     swipe to (app.js sets data-more) */
+  /* slimmer filter pills, so all six fit in fewer lines */
   .filters button {
+    min-height: 40px;
     padding: 0 13px;
     font-size: 14px;
-  }
-
-  .filters[data-more="true"] {
-    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
-    mask-image: linear-gradient(90deg, #000 82%, transparent);
   }
 }
