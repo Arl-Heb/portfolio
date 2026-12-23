@@ -4181,3 +4181,54 @@ svg[data-vista]:not(.live) *,
     min-height: 32px;
   }
 }
+
+/* desktop app window frame (fig(..., "app") and clip(..., "app")). dark app
+   screens melted into the dark page, so they sit in an opaque window with a
+   title bar, a clear edge and a shadow, and aren't dimmed like the white
+   diagrams elsewhere */
+.frame-app {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 760px;
+  border-radius: 12px;
+  background: #222838;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.cs-fig.wide .frame-app,
+.cs-fig.app .frame-app {
+  max-width: 760px;
+}
+
+.cs-pair .frame-app,
+.cs-trio .frame-app {
+  max-width: 100%;
+}
+
+.frame-app .frame-dots {
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #2a3144;
+}
+
+.cs-fig:not(.phone) .frame-app img,
+.cs-fig:not(.phone) .frame-app img.sized {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  border: 0;
+  outline: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
+  background: #0d1117;
+}
+
+.cs-clip .frame-app video {
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: #0d1117;
+}
