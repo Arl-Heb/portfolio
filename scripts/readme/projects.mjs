@@ -2,6 +2,7 @@
 // titles and results come from js/projects.js. a map note fits about 24 letters
 export const NOTES = {
   "this-site": { island: "Starlight Point", notes: ["Scenery drawn in code", "Three.js stars overhead", "No frameworks at all", "100 for accessibility"] },
+  "peptide-lab": { island: "Membrane Reef", notes: ["92 peptides explained", "How good is the proof?", "Three AI apps tested", "Go down to the atoms"] },
   "alley-apparel": { island: "Canopy Island", notes: ["A shop for harem pants", "An ERP to run it all", "Stock, sales, packing", "One tidy database"] },
   "hot-sauce-3d": { island: "Hot Sauce Peak", notes: ["Five scenes, one scroll", "No 3D model files", "The cap pops off", "Bring some water"] },
   "clash-hub": { island: "Clash Rock", notes: ["Live player stats", "Recent matches", "A/B tested layouts", "All 38 test cases pass"] },

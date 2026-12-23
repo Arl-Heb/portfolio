@@ -10,7 +10,7 @@ test.describe("project filters", () => {
       await page.locator(`.filters button[data-filter="${filter}"]`).click();
       // "demo" isn't a type of work, it's the projects with something to try
       const expected = await page.evaluate(f => window.PROJECTS.filter(p => f === "all" || p.types.includes(f)
-        || (f === "demo" && p.sections.some(s => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo)\b/.test(s.html)))).length, filter);
+        || (f === "demo" && p.sections.some(s => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo|membrane-demo)\b/.test(s.html)))).length, filter);
       // the number on the button is the number it shows
       await expect(page.locator(`.filters button[data-filter="${filter}"] .filter-count`)).toHaveText(String(expected));
       await expect(page.locator("#filterStatus")).toHaveText(`Showing ${expected} ${expected === 1 ? "project" : "projects"}`);
@@ -23,7 +23,7 @@ test.describe("project filters", () => {
   test("older study projects sit under Earlier work as one line each, and each opens its case study", async ({ page }) => {
     await openRoute(page, "projects");
     const earlier = await page.evaluate(() => window.PROJECTS.filter(p => p.earlier).map(p => [p.slug, p.title]));
-    expect(earlier.map(e => e[0]).sort()).toEqual(["ecoliving", "nzftc"]);
+    expect(earlier.map(e => e[0]).sort()).toEqual(["ecoliving", "fixit", "nzftc"]);
     await expect(page.locator("#earlierWork h2")).toHaveText("Earlier work");
     await expect(page.locator("#earlierList .earlier-item")).toHaveCount(earlier.length);
     // they're not in the main list as well, and they carry no picture
@@ -40,13 +40,18 @@ test.describe("project filters", () => {
   test("the Earlier work heading goes when a filter leaves nothing under it", async ({ page }) => {
     await openRoute(page, "projects");
     await expect(page.locator("#earlierWork")).toBeVisible();
-    // neither earlier project has a demo
+    // FixIt is the only one with a demo
+    await page.locator('.filters button[data-filter="demo"]').click();
+    await expect(page.locator("#earlierList .earlier-item:not([hidden])")).toHaveCount(1);
+    // take its mark away and that filter has nothing left to show there
+    await page.evaluate(() => document.querySelectorAll('.earlier-item').forEach(item => { item.dataset.types = item.dataset.types.replace(" demo", ""); }));
+    await page.locator('.filters button[data-filter="all"]').click();
     await page.locator('.filters button[data-filter="demo"]').click();
     await expect(page.locator("#earlierWork")).toBeHidden();
-    // both are business analysis
+    // all three are business analysis
     await page.locator('.filters button[data-filter="ba"]').click();
     await expect(page.locator("#earlierWork")).toBeVisible();
-    await expect(page.locator("#earlierList .earlier-item:not([hidden])")).toHaveCount(2);
+    await expect(page.locator("#earlierList .earlier-item:not([hidden])")).toHaveCount(3);
     await page.locator('.filters button[data-filter="all"]').click();
     await expect(page.locator("#earlierWork")).toBeVisible();
   });
@@ -182,7 +187,7 @@ test.describe("project stars", () => {
     for (const slug of onRing) expect(withStar).toContain(slug);
     // the ones without are still in the lists below the sky
     const without = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && (p.earlier || p.hasStar === false)).map(p => p.slug));
-    expect(without.sort()).toEqual(["diego", "ecoliving", "nzftc", "op-shop-guide"]);
+    expect(without.sort()).toEqual(["diego", "ecoliving", "fixit", "nzftc", "op-shop-guide"]);
     for (const slug of without) await expect(page.locator(`#projectList a.project-link[href="#${slug}"], #earlierList a[href="#${slug}"]`)).toHaveCount(1);
   });
 

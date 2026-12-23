@@ -1,0 +1,194 @@
+/* ~~~ the membrane demo, js/membrane-demo.js ~~~
+   loaded with it when the Peptide Lab case study's demo is near the screen */
+.membrane-demo {
+  margin: 28px 0 34px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.membrane-demo [hidden] {
+  display: none;
+}
+
+.md-stage {
+  position: relative;
+  height: clamp(360px, 52vw, 560px);
+  background: #0a0d13;
+}
+
+/* sideways drags turn the scene, up and down still scrolls the page on a phone */
+.md-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.md-stage canvas.md-over { cursor: pointer; }
+.md-stage canvas.md-drag { cursor: grabbing; }
+
+.cs-body .md-name,
+.cs-body .md-hint {
+  position: absolute;
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.cs-body .md-name {
+  top: 0;
+  left: 0;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(12, 15, 21, 0.86);
+  white-space: nowrap;
+}
+
+.cs-body .md-hint {
+  bottom: 22px;
+  left: 18px;
+  max-width: calc(100% - 230px);
+  color: var(--text-soft);
+  text-shadow: 0 1px 6px #000;
+}
+
+.md-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 4px;
+}
+
+.md-zoom button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(12, 15, 21, 0.72);
+  cursor: pointer;
+}
+
+.md-zoom svg {
+  width: 18px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.md-tabs,
+.md-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.md-tabs {
+  padding: 16px 20px 0;
+}
+
+.md-tabs button,
+.md-key button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.md-tabs button[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--black);
+}
+
+.md-key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.md-key button[aria-pressed="true"] {
+  border-color: var(--aqua);
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .md-tabs button:not([aria-pressed="true"]):hover,
+  .md-key button:hover,
+  .md-zoom button:hover {
+    border-color: color-mix(in srgb, var(--aqua) 60%, transparent);
+    color: var(--text);
+  }
+}
+
+.md-key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.md-C { background: #ff9d35; }
+.md-N { background: #3f9bff; }
+.md-O { background: #ff4a36; }
+.md-P { background: #a77bff; }
+.md-S { background: #ffe36b; }
+
+.md-words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  min-height: 172px;
+  align-content: start;
+  padding: 20px 20px 4px;
+}
+
+.md-words h3 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.cs-body .md-words p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.cs-body .md-words .md-atom {
+  min-height: 3.2em;
+  margin-top: 12px;
+}
+
+.cs-body .md-source {
+  max-width: none;
+  margin: 12px 20px 18px;
+  color: var(--grey);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .md-stage { height: min(440px, 66vh); }
+  .md-words { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .md-tabs { padding: 14px 14px 0; }
+  .md-tabs button { padding: 0 13px; font-size: 14px; }
+  .md-words { padding: 16px 14px 4px; }
+  .cs-body .md-source { margin: 12px 14px 16px; }
+  .cs-body .md-hint { top: 14px; bottom: auto; left: 14px; max-width: calc(100% - 28px); }
+}
