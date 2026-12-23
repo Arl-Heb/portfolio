@@ -10,7 +10,7 @@ test.describe("project filters", () => {
       await page.locator(`.filters button[data-filter="${filter}"]`).click();
       // "demo" isn't a type of work, it's the projects with something to try
       const expected = await page.evaluate(f => window.PROJECTS.filter(p => f === "all" || p.types.includes(f)
-        || (f === "demo" && p.sections.some(s => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo|membrane-demo)\b/.test(s.html)))).length, filter);
+        || (f === "demo" && p.sections.some(s => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo|mitochondrion-demo)\b/.test(s.html)))).length, filter);
       // the number on the button is the number it shows
       await expect(page.locator(`.filters button[data-filter="${filter}"] .filter-count`)).toHaveText(String(expected));
       await expect(page.locator("#filterStatus")).toHaveText(`Showing ${expected} ${expected === 1 ? "project" : "projects"}`);

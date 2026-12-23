@@ -19,7 +19,7 @@ module.exports = [
         THREE: "readonly",
         // from charts.js
         journeyChart: "readonly", iaChart: "readonly", iaFeature: "readonly", iaShortcut: "readonly", flowChart: "readonly",
-        severityChart: "readonly", barChart: "readonly", hoursChart: "readonly", shareChart: "readonly", stackChart: "readonly", dotChart: "readonly", scoreGrid: "readonly", applyChartStyles: "readonly",
+        severityChart: "readonly", barChart: "readonly", hoursChart: "readonly", shareChart: "readonly", stackChart: "readonly", dotChart: "readonly", scoreGrid: "readonly", intervalChart: "readonly", pairChart: "readonly", scatterChart: "readonly", applyChartStyles: "readonly",
         // from projects.js
         esc: "readonly", raw: "readonly", Html: "readonly", imgSet: "readonly", dims: "readonly", fig: "readonly", pair: "readonly", stats: "readonly",
         decision: "readonly", testTable: "readonly", ruleTable: "readonly", more: "readonly", loadTestLog: "readonly", susGauge: "readonly", clip: "readonly",
@@ -45,5 +45,5 @@ module.exports = [
   { files: ["**/*.mjs"], languageOptions: { sourceType: "module" } },
   // the two files that share helpers define the names listed above, so
   // they're allowed to redeclare them
-  { files: ["js/charts.js", "js/projects.js"], rules: { "no-redeclare": "off", "no-unused-vars": ["error", { args: "none", caughtErrors: "none", varsIgnorePattern: "^(journeyChart|iaChart|iaFeature|iaShortcut|flowChart|severityChart|barChart|hoursChart|shareChart|stackChart|dotChart|scoreGrid|applyChartStyles|esc|raw|Html|imgSet|dims|fig|pair|stats|decision|testTable|ruleTable|more|loadTestLog|susGauge|clip|NOW|BIG_IMAGES|TEST_LOG_URL)$" }] } }
+  { files: ["js/charts.js", "js/projects.js"], rules: { "no-redeclare": "off", "no-unused-vars": ["error", { args: "none", caughtErrors: "none", varsIgnorePattern: "^(journeyChart|iaChart|iaFeature|iaShortcut|flowChart|severityChart|barChart|hoursChart|shareChart|stackChart|dotChart|scoreGrid|intervalChart|pairChart|scatterChart|applyChartStyles|esc|raw|Html|imgSet|dims|fig|pair|stats|decision|testTable|ruleTable|more|loadTestLog|susGauge|clip|NOW|BIG_IMAGES|TEST_LOG_URL)$" }] } }
 ];

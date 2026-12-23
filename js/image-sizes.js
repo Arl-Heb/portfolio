@@ -106,6 +106,7 @@ window.IMG_SIZES = {
   "pl-lofi-library.webp": [2160, 2520],
   "pl-lofi-phone.webp": [2400, 1564],
   "pl-lofi-profile.webp": [2160, 2325],
+  "pl-mitochondrion.webp": [1600, 1000],
   "pl-profile.webp": [2000, 1250],
   "sd-bottles.webp": [400, 400],
   "sd-fish.webp": [225, 225],
