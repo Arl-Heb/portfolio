@@ -20,8 +20,8 @@
   <title>Peptide Lab · Arleia Hebberd</title>
   <!-- tells the CSS scripts are running. the hero only hides itself (to fade
        in after the stars) when this is set, so with no JS it just shows -->
-  <script src="js/boot.js?v=57"></script>
-  <meta name="description" content="An evidence-first guide to 92 peptides, and a test of what AI chat apps get right and wrong about them. A case study by Arleia Hebberd.">
+  <script src="js/boot.js?v=60"></script>
+  <meta name="description" content="An interactive 3D molecular visualisation site and evidence-first guide to 92 peptides, with an evaluation of three AI chat apps. A case study by Arleia Hebberd.">
   <meta name="theme-color" content="#0c0f15">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- the one address search engines should list, whichever way someone
@@ -30,7 +30,7 @@
   <!-- what shows when the link is shared on LinkedIn, Messenger, email etc -->
   <meta property="og:type" content="article">
   <meta property="og:title" content="Peptide Lab · Arleia Hebberd">
-  <meta property="og:description" content="An evidence-first guide to 92 peptides, and a test of what AI chat apps get right and wrong about them. A case study by Arleia Hebberd.">
+  <meta property="og:description" content="An interactive 3D molecular visualisation site and evidence-first guide to 92 peptides, with an evaluation of three AI chat apps. A case study by Arleia Hebberd.">
   <meta property="og:url" content="https://arleiahebberd.nz/work/peptide-lab/">
   <meta property="og:image" content="https://arleiahebberd.nz/og/peptide-lab.jpg">
   <meta property="og:image:width" content="1200">
@@ -58,7 +58,7 @@
   "@type": "CreativeWork",
   "name": "Peptide Lab",
   "headline": "Peptide Lab",
-  "description": "Peptides are sold online for healing, tanning and weight loss, often with very little research behind them. I made a website that explains 92 of them in plain language and shows how well each one has been tested. Then I asked the next question: if someone skips the website and asks an AI chat app, can they trust the answer?",
+  "description": "Peptides are everywhere online, sold for healing, tanning and weight loss, and the science is hard to follow if you've never studied it. Peptide Lab is an interactive site for people trying to understand the biology behind the craze. You can turn measured protein structures in 3D, follow a signal from peptide to receptor, and see how strong the evidence is for each of 92 compounds. Then I tested the other place people go for answers: AI chat apps.",
   "url": "https://arleiahebberd.nz/work/peptide-lab/",
   "image": "https://arleiahebberd.nz/og/peptide-lab.jpg",
   "inLanguage": "en-NZ",
@@ -79,8 +79,8 @@
        (see fontsReady) so nothing jumps -->
   <link rel="preload" href="fonts/sora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=57">
-  <link rel="stylesheet" href="css/site.css?v=57">
+  <link rel="stylesheet" href="css/fonts.css?v=60">
+  <link rel="stylesheet" href="css/site.css?v=60">
 </head>
 <body>
   <!-- below is hidden until someone presses Tab, lets keyboard users skip the navbar -->
@@ -237,6 +237,7 @@
             <button type="button" data-filter="dev" aria-pressed="false">Development</button>
             <button type="button" data-filter="design" aria-pressed="false">UX/UI</button>
             <button type="button" data-filter="ba" aria-pressed="false">Business analysis</button>
+            <button type="button" data-filter="data" aria-pressed="false">Data analysis</button>
             <button type="button" data-filter="demo" aria-pressed="false">With a demo</button>
           </div>
         </div>
@@ -478,13 +479,13 @@
        in this order once it's ready -->
   <script defer src="vendor/three-r128.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"></script>
   <!-- safety net, kept separate so it still runs if the main script breaks -->
-  <script defer src="js/safety-net.js?v=57"></script>
-  <script defer src="js/charts.js?v=57"></script>
+  <script defer src="js/safety-net.js?v=60"></script>
+  <script defer src="js/charts.js?v=60"></script>
   <!-- all the project content lives in its own file -->
-  <script defer src="js/image-sizes.js?v=57"></script>
-  <script defer src="js/projects.js?v=57"></script>
-  <script defer src="js/ink.js?v=57"></script>
-  <script defer src="js/send-flight.js?v=57"></script>
-  <script defer src="js/app.js?v=57"></script>
+  <script defer src="js/image-sizes.js?v=60"></script>
+  <script defer src="js/projects.js?v=60"></script>
+  <script defer src="js/ink.js?v=60"></script>
+  <script defer src="js/send-flight.js?v=60"></script>
+  <script defer src="js/app.js?v=60"></script>
 </body>
 </html>

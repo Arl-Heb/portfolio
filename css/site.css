@@ -839,6 +839,7 @@ svg[data-vista] {
 .badge-dev::before { background: var(--aqua); }
 .badge-design::before { background: #c3b6e8; }
 .badge-ba::before { background: #e6b48a; }
+.badge-data::before { background: #8fb8f0; }
 
 /* ~~~ About Section ~~~ */
 .about,
@@ -1833,6 +1834,66 @@ svg[data-vista] {
   .stack-row, .dot-row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .dot-row { margin-bottom: 6px; }
   .score-grid th { font-size: 13px; }
+}
+
+/* a result and the range it could really be */
+.int-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 0;
+}
+
+.int-track { position: relative; height: 26px; margin: 0 8px; }
+.int-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.int-range { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 99px; background: color-mix(in srgb, var(--aqua) 50%, transparent); }
+.int-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--aqua); box-shadow: 0 0 0 2px var(--night); }
+.int-expected { position: absolute; top: 2px; bottom: 2px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #ff9b6a; }
+.int-foot .dot-scale { margin: 2px 8px 0; }
+.chart-key .k-point { width: 14px; border-radius: 50%; background: var(--aqua); }
+.chart-key .k-range { height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--aqua) 50%, transparent); }
+.chart-key .k-expected { width: 3px; background: #ff9b6a; }
+
+/* two bars for each row */
+.pair-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 14px; padding: 9px 0; }
+.pair-bar { display: grid; grid-template-columns: minmax(0, 1fr) 72px; align-items: center; gap: 14px; }
+.bar-fill.pair-0, .chart-key .pair-0 { background: #3fae9e; }
+.bar-fill.pair-1, .chart-key .pair-1 { background: #9b86d8; }
+
+/* one percentage against another */
+.scatter svg { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
+.sc-grid { fill: none; stroke: var(--line); }
+.sc-tick, .sc-note { fill: var(--grey); font-size: 13px; font-weight: 400; }
+.sc-axis { fill: var(--text-soft); font-size: 14px; }
+.sc-name { fill: var(--text); font-size: 16px; font-weight: 600; }
+.sc-dot { fill: var(--aqua); stroke: var(--night); stroke-width: 2; }
+
+/* longer names than the bar chart was made for */
+.bars.wide-names .bar-row { grid-template-columns: 190px minmax(0, 1fr) 92px; }
+
+/* a few lines of real code */
+.cs-body .cs-code {
+  margin: 20px 0;
+  padding: 16px 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.cs-body .cs-code code { padding: 0; background: none; color: var(--text-soft); font-size: 13.5px; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .int-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; }
+  .int-track, .int-foot .dot-scale { grid-column: 1 / -1; grid-row: 2; }
+  .int-foot > span:first-child, .int-foot .bar-num { display: none; }
+  .pair-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .bars.wide-names .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .bars.wide-names .bar-track { grid-column: 1 / -1; grid-row: 2; }
+  .sc-tick, .sc-note, .sc-axis { font-size: 20px; }
+  .sc-name { font-size: 24px; }
 }
 
 /* a sitemap with six columns instead of seven */
@@ -3481,6 +3542,14 @@ footer {
   white-space: normal;
 }
 
+/* a table of facts: every column shares the room */
+.cs-table-data td:nth-child(2),
+.cs-table-data td:last-child {
+  width: auto;
+  color: inherit;
+  white-space: normal;
+}
+
 /* long testing log: until you ask for all of it, only the first few rows
    show and each one is cut to three lines. screen readers still get it all */
 .cs-table-wrap.collapsed tr.more {
@@ -3658,7 +3727,18 @@ footer {
     font-size: 14px;
   }
 
-  .cs-table-ba td::before {
+  .cs-table-data td:nth-child(2) { font-size: inherit; }
+  .cs-table-data td:last-child { margin-top: 0; }
+  .cs-table-data-short td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+  }
+
+  .cs-table-ba td::before,
+  .cs-table-data td::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 2px;
@@ -4012,19 +4092,19 @@ svg[data-vista]:not(.live) *,
   }
 }
 
-.membrane-demo:not(.demo-ready) {
+.mitochondrion-demo:not(.demo-ready) {
   min-height: 720px;
 }
 
 /* what shows when the demo can't run: a picture and a link. it's
-   here and not in membrane-demo.css so it fits before that file arrives too */
-.membrane-demo > img {
+   here and not in mitochondrion-demo.css so it fits before that file arrives too */
+.mitochondrion-demo > img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.cs-body .membrane-demo > img + p {
+.cs-body .mitochondrion-demo > img + p {
   margin: 16px 20px;
 }
 
