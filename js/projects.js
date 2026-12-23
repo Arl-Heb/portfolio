@@ -48,6 +48,11 @@ const BIG_IMAGES = {
   "cr-survey.webp": 1703, "cr-wireframe-a.webp": 1283, "cr-wireframe-b.webp": 1245,
   "aa-cover.webp": 2400, "cn-audit.webp": 1300, "cn-delivery.webp": 1490, "cn-desktop.webp": 2400,
   "cn-kit.webp": 1400, "cn-signin.webp": 1040, "cn-states.webp": 1880, "cn-stock.webp": 1940, "aa-store-home.webp": 2400, "aa-store-shop.webp": 2400,
+  "arlo-agent.webp": 1600, "arlo-approval.webp": 1600, "arlo-cleaner.webp": 1600, "arlo-home.webp": 1600,
+  "arlo-models.webp": 1600, "arlo-modes.webp": 1600, "arlo-notes.webp": 1600, "arlo-privacy.webp": 1600,
+  "arlo-registry.webp": 1600, "arlo-security.webp": 1600, "arlo-sources.webp": 1600, "arlo-studio.webp": 1600,
+  "arlo-ask-clip-poster.webp": 1280, "arlo-clean-clip-poster.webp": 1280, "arlo-scan-clip-poster.webp": 1280,
+  "arlo-tests-clip-poster.webp": 1280, "arlo-tour-clip-poster.webp": 1280,
   "diego-clip-poster.webp": 1280, "diego.webp": 2000, "eco-final.webp": 1432,
   "eco-moodboard.webp": 1600, "eco-persona.webp": 1536, "eco-sitemap.webp": 1571,
   "eco-sketch.webp": 1195, "eco-work.webp": 1021,
@@ -272,6 +277,123 @@ function live(url, name, shape, cover, tips, allow) {
 }
 
 window.PROJECTS = [
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // ARLO, my local AI desktop assistant
+  // screenshots and clips come from a separate demo profile with demo data,
+  // so none of my own chats, memories or files are in them. source is private
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "arlo",
+    tldr: { problem: "I wanted an AI assistant I could trust with my own study, notes and PC, without sending everything to someone else's servers.", role: "Concept, product design, feature direction, visual identity and testing direction, built with AI-assisted coding", did: "A desktop app that runs local models on my own graphics card, with eight working modes, a sourced cybersecurity library, an agent that asks before it acts, and a full PC maintenance section.", result: "136 automated tests passing, note search finding the right note for 40 of 40 test questions (up from 36), and model routing set by a benchmark that made everyday answers about nine times faster.", evidence: ["A 20-task benchmark scored by code, a 40-question search test, and a security audit with the fixes it led to.", "Measuring, not guessing"] },
+    featured: true,
+    short: "My own private AI assistant for my Windows PC, running local models with the cloud switched off.",
+    result: "136 automated tests passing, and benchmark-led routing that answers about nine times faster at the same score.",
+    types: ["dev", "design"],
+    title: "ARLO",
+    info: "Personal project · Local AI desktop app",
+    summary: "ARLO is a private, local-first AI assistant I made for my own Windows PC. It runs open models on my graphics card through Ollama, so my chats, notes and memory stay on the machine, and cloud models are off unless I switch them on. It has eight working modes, a sourced cybersecurity library for my ethical hacking study, an agent that runs real tests and scanners only after I approve each step, and Arlo Cleaner, a full PC maintenance section. The concept, product design, feature direction, visual identity and testing direction are all mine, and I built it with AI-assisted coding.",
+    tags: ["Electron", "React", "TypeScript", "Local AI", "Security", "Testing"],
+    cover: "arlo-home.webp",
+    facts: [
+      ["My role", "Concept, design, direction and testing"],
+      ["Stack", "Electron, React, TypeScript, PGlite with pgvector, Ollama, Playwright, Vitest"],
+      ["Built for", "My own PC: study, coding, security labs and upkeep"],
+      ["Status", "Personal and actively developed. Source private"]
+    ],
+    links: [],
+    sections: [
+      {
+        title: "Why I built it",
+        html: `
+          <p>I use AI every day for study and coding, and I'm training as an ethical hacker. That means a lot of notes, questions and half-finished lab work I'd rather not hand to a cloud service, and a lot of switching between tools that each do one piece.</p>
+          <p class="cs-callout">I wanted one assistant that lives on my own PC, knows my projects, and never sends anything out unless I say so.</p>
+          <p>So ARLO runs open models locally through Ollama. Cloud models exist as an option, but they're off by default, and the app says on every answer which model replied, whether it ran locally, and what it cost (locally, nothing).</p>`
+      },
+      {
+        title: "A tour",
+        html: `
+          ${clip("arlo-tour-clip.mp4", "Moving around ARLO and switching working modes, recorded from the app", "arlo-tour-clip-poster.webp")}
+          <p>The look is mine too. I called it Nightshift: a dark, calm workspace with one mint accent and a custom illustrated avatar, so it feels like my own tool rather than another chat window.</p>
+          ${pair("arlo-home.webp", "Home: recent conversations, projects, spend and which models are running", "arlo-modes.webp", "The eight working modes, each with its own model choice and answer style")}
+          <p>The mode changes how ARLO works, not just its tone:</p>
+          <ul>
+            <li><b>Chat, Think and Learning</b> for everyday questions, hard trade-offs and guided study.</li>
+            <li><b>Code and Agent</b> for writing software and for multi-step tasks with tools.</li>
+            <li><b>Research and Document</b> for sourced answers and longer writing.</li>
+            <li><b>Security</b> for cybersecurity study, CTFs, labs and defence.</li>
+          </ul>`
+      },
+      {
+        title: "Security mode and the note library",
+        html: `
+          ${clip("arlo-ask-clip.mp4", "Security mode answering a defensive question from the note library, with the notes it used listed underneath (sped up)", "arlo-ask-clip-poster.webp")}
+          <p>Security mode draws on a library of 325 notes I put together from official and well-known sources such as Microsoft, OWASP, CISA, MITRE ATT&amp;CK, NIST and NCSC NZ, covering common attacks, real incidents and how defenders catch them. Every note keeps its source link.</p>
+          <p>When I ask something, ARLO searches the library two ways at once, by keywords and by meaning, and blends the results. Under each answer it lists exactly which notes it used and why each one matched, so I can check the answer against the source instead of trusting it.</p>
+          ${pair("arlo-security.webp", "A Security mode answer on detecting password spraying", "arlo-sources.webp", "The notes it pulled in, with why each one matched")}
+          ${fig("arlo-notes.webp", "The Cybersecurity Lab project and part of its note library", "wide")}
+          <p>It's built for learning, labs and defence. The Security project's own rules say testing is only for my own machines, deliberately vulnerable practice targets and CTFs, and ARLO points that out when a question needs it.</p>`
+      },
+      {
+        title: "An agent that asks first",
+        html: `
+          ${clip("arlo-tests-clip.mp4", "The agent running a demo project's tests after I approve the exact command, then reporting the real result", "arlo-tests-clip-poster.webp")}
+          <p>In Agent mode ARLO can do real work in a project folder: read files, run its tests and builds, run Python, start a dev server, and run security scanners (Gitleaks, Semgrep, YARA and Sigma). Nothing runs until I've seen it. Each step shows up as a card with the exact command, and I allow it once, allow that exact command again, or say no.</p>
+          ${pair("arlo-approval.webp", "The approval card, showing the exact command before anything runs", "arlo-agent.webp", "The real output, and an honest summary: 3 of 4 tests passed, 1 failed")}
+          <p>In the demo project one test is meant to fail, and ARLO reports that straight, with the failing test and the error, instead of calling it a success. Here it scans the same project and finds a fake key I planted, without printing the key itself:</p>
+          ${clip("arlo-scan-clip.mp4", "A Gitleaks scan finding the planted fake key in the demo project", "arlo-scan-clip-poster.webp")}
+          <ul>
+            <li><b>Every decision is logged.</b> An audit log records what was asked, what I chose and what ran.</li>
+            <li><b>Risky commands always ask.</b> Deleting, registry and service changes, encoded commands, or anything that reaches outside the project folder gets a warning and can never be pre-approved.</li>
+            <li><b>The browser tool stays in scope.</b> It opens pages on my own PC and hosts on my authorised-targets list only. Anything else is refused in code before I'm even asked.</li>
+          </ul>`
+      },
+      {
+        title: "Coding Studio",
+        html: `
+          ${fig("arlo-studio.webp", "Coding Studio with a demo project open", "wide")}
+          <p>Coding Studio opens a project folder with a file tree, code view, Git status and a list of changes ARLO has made. From any file I can ask about the code or start an agent task in that folder, and every edit the agent makes is recorded so I can review it.</p>`
+      },
+      {
+        title: "Arlo Cleaner",
+        html: `
+          ${clip("arlo-clean-clip.mp4", "Arlo Cleaner: the health check, a custom clean preview and the registry tab (sped up)", "arlo-clean-clip-poster.webp")}
+          <p>I wanted the PC upkeep tools I'd normally install separately, inside ARLO and under its rules. Arlo Cleaner has a health check, custom clean, disk analyser, duplicate finder, startup manager, registry cleaner, software updates, driver list, performance view, free-space wiper, options and history.</p>
+          ${pair("arlo-cleaner.webp", "The health check: a read-only look at the PC, with a link to act on each line", "arlo-registry.webp", "The registry cleaner, with backups you can restore")}
+          <p>The rule for all of it is scan first, show exactly what would go, then let me choose. Nothing is removed without a tick and a confirmation, every registry fix is backed up first, and it never touches my documents, passwords, project folders or AI models. The registry tab even says plainly that cleaning the registry is tidiness, not a speed-up. While building it, every test ran on throwaway test folders and a test registry key, never on my real files.</p>`
+      },
+      {
+        title: "Measuring, not guessing",
+        html: `
+          ${fig("arlo-models.webp", "Picking a model. Auto chooses for each message based on measured results", "wide")}
+          <p>Which local model should answer? Instead of going on reputation, I had a benchmark built: 20 tasks across reasoning, coding, planning, honesty and answering from notes, each scored by code rather than by another AI.</p>
+          ${stats([["38 of 40", "12B model over two runs, 7.3s median"], ["19 of 20", "27B model over one run, 67s median"], ["40 of 40", "search test questions, up from 36"]])}
+          <p>The smaller 12B model passed as many tasks as the 27B one but answered about nine times faster, because the bigger model doesn't fit on my 12 GB graphics card, so ARLO now routes everyday work to it. I also tried a third model. It passed 34 of 40 and wasn't better at anything, so I removed it. A round of prompt and setting tweaks landed within the run-to-run noise, so I kept the settings as they were.</p>
+          <p>For the note library I wrote 40 test questions with the note each one should find. Keyword search alone found 36. Adding search by meaning brought it to 40 of 40, with the right note first for 38, in about a seventh of a second.</p>
+          ${decision("Local by default", "Private study notes and PC details shouldn't leave the machine just because a question was asked.", "Local models are smaller than the best cloud ones, which is why the routing is measured rather than assumed.")}
+          ${decision("Show the sources", "An answer about security is only useful if I can check where it came from.", "Answers carry a list under them, but it's collapsed until I open it.")}`
+      },
+      {
+        title: "Security audit",
+        html: `
+          ${fig("arlo-privacy.webp", "Privacy settings: cloud off, local preferred, and what ARLO keeps", "wide")}
+          <p>An assistant that can run commands needs checking like any other software, so I had ARLO audited and fixed what came up, each fix with a test:</p>
+          <ul>
+            <li><b>A Windows filename bypass.</b> The guard that stops the agent reading files like <code>.env</code> could be dodged with old Windows short names and file streams. Now it can't.</li>
+            <li><b>Prompt-injection breakout.</b> Text from a web page or a note could close the tag that marks it as data and pretend to be an instruction. That's now blocked.</li>
+            <li><b>Data leaking through links.</b> Approving one website once could let the agent quietly send file contents in later web addresses. It now asks again when that could happen.</li>
+            <li><b>Strict tool checks.</b> Every tool call is now checked against its declared inputs before it runs.</li>
+          </ul>
+          <p>The audit also lists what isn't fixed yet, such as the database not being encrypted at rest, so I know where the gaps are.</p>`
+      },
+      {
+        title: "Testing and what's next",
+        html: `
+          ${stats([["136", "automated tests"], ["20", "benchmark tasks scored by code"], ["8", "working modes"]])}
+          <p>The unit tests cover routing, memory, permissions, every tool, the dangerous-command checks and the Cleaner's parsing. Browser tests drive the real app end to end, including whole agent tasks and the Cleaner tabs on test data.</p>
+          <p>ARLO is a personal project and still growing. Next up: a review queue so I can approve, update or reject notes in the library, showing the agent's plan as a checklist while it works, indexing whole code projects, and an isolated lab for practice targets.</p>`
+      }
+    ]
+  },
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // This site
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1147,6 +1269,10 @@ window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "op-shop-guide",
+    // off the home page ring and without a star since ARLO joined, so the ring
+    // keeps eight highlights and the sky nine stars. still on the Projects page
+    orbit: false,
+    hasStar: false,
     tldr: { problem: "Christchurch op shop guides were screenshots of maps, so you still had to search every address yourself.", role: "Solo: research, design and build", did: "Researched 60 shops, then built an interactive map with search, filters, an \"Open today\" button on a free-text hours parser, a blog and a suggest-a-shop form.", result: "60 Christchurch op shops in one place, each one tap from directions, built in plain JavaScript over two days.", evidence: ["Every shop researched with a source link, and a real bug in my opening hours parser shown before and after the fix.", "The tricky bit: opening hours"] },
     short: "A searchable map of 60 Christchurch op shops, with 'Open today'.",
     result: "60 Christchurch op shops in one place, built in plain JavaScript over two days.",
