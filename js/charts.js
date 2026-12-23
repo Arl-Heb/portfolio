@@ -84,6 +84,17 @@ function flowChart(nodes, links, opts) {
   nodes.forEach(n => { pos[n.id] = { x: colX[n.col], y: top + n.row * pitch, n }; });
   const H = top + Math.max(...nodes.map(n => n.row)) * pitch + 50;
 
+  // only the columns in use are drawn. a chart with nothing down the left
+  // used to keep that third empty, so on a phone it opened on a blank space
+  // with the main path cut off at the edge
+  const xs = nodes.map(n => colX[n.col]).concat(links.flatMap(l => (l[5] || []).map(p => p[0])));
+  const edge = boxW / 2 + 38;
+  const x0 = Math.min(...xs) < colX.C - edge ? 0 : colX.C - edge;
+  const x1 = Math.max(...xs) > colX.C + edge ? W : colX.C + edge;
+  const cols = Math.round((x1 - x0) / 262);
+  // how far across the main path sits, 0 to 1. app.js scrolls to it
+  const mid = ((colX.C - x0) / (x1 - x0)).toFixed(3);
+
   // wrap text to lines that fit the shape
   const wrap = (text, max) => {
     const words = text.split(" "), lines = [];
@@ -143,7 +154,7 @@ function flowChart(nodes, links, opts) {
     return `<path d="${d}" class="fc-line" marker-end="url(#fcArrow)"/>${tag}`;
   }).join("");
 
-  return `<div class="cs-chart fc"><p class="fc-hint">Swipe sideways to see every path →</p><div class="fc-scroll" tabindex="0" role="region" aria-label="${esc(o.name)}, scrolls sideways"><svg viewBox="0 0 ${W} ${H}" class="fc-svg" role="img" aria-label="${esc(o.label)}">
+  return `<div class="cs-chart fc"><p class="fc-hint">Swipe sideways to see every path ↔</p><div class="fc-scroll" tabindex="0" role="region" aria-label="${esc(o.name)}, scrolls sideways" data-mid="${mid}"><svg viewBox="${x0} 0 ${x1 - x0} ${H}" class="fc-svg fc-cols-${cols}" role="img" aria-label="${esc(o.label)}">
     <defs><marker id="fcArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" class="fc-head"/></marker></defs>
     ${arrows}${shapes}

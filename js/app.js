@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", function () {
       : `<span class="project-soon">Case study coming soon</span>`;
 
     return `
-      <li class="project drift" data-types="${esc(project.types.join(" "))}${hasDemo(project) ? " demo" : ""}">
+      <li class="project drift" data-types="${esc(project.types.join(" "))}">
         ${project.cover
           ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 260px, 340px")}${dims(project.cover)} alt="" loading="lazy" decoding="async">`
           : `<div class="project-thumb project-thumb-empty">${esc(project.tags[0])}</div>`}
@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // "Earlier work": one line each, and the whole line opens the case study
   const earlierWork = document.getElementById("earlierWork");
   document.getElementById("earlierList").innerHTML = earlierProjects.map(project => `
-      <li class="earlier-item" data-types="${esc(project.types.join(" "))}${hasDemo(project) ? " demo" : ""}">
+      <li class="earlier-item" data-types="${esc(project.types.join(" "))}">
         <a class="earlier-link" href="#${esc(project.slug)}">
           <h3 class="earlier-name">${esc(project.title)}</h3>
           <span class="earlier-info">${esc(project.info)}</span>
@@ -431,7 +431,30 @@ document.addEventListener("DOMContentLoaded", function () {
     driftWatcher.observe(card);
   });
 
-  // filter buttons: All, the three kinds of work, and the ones with a demo
+  // a flow chart wider than the screen (they all are on a phone) opens with
+  // its main path in the middle of the view, not at its left edge, which is
+  // often a side path or nothing. data-left and data-right on the chart say
+  // which sides have more to swipe to, for the fades and the hint in the css
+  function setUpFlowChart(scroller) {
+    const chart = scroller.parentElement;
+    let moved = false;
+    function mark() {
+      chart.dataset.left = scroller.scrollLeft > 4;
+      chart.dataset.right = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4;
+    }
+    function centre() {
+      const spare = scroller.scrollWidth - scroller.clientWidth;
+      if (spare > 1) scroller.scrollLeft = Math.max(0, Math.min(spare, scroller.scrollWidth * scroller.dataset.mid - scroller.clientWidth / 2));
+      mark();
+    }
+    // once the reader has moved it themselves it stays where they put it
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(name => scroller.addEventListener(name, () => { moved = true; }, { passive: true }));
+    scroller.addEventListener("scroll", mark, { passive: true });
+    // runs when the chart first gets a size, and again if the screen turns
+    new ResizeObserver(() => (moved ? mark() : centre())).observe(scroller);
+  }
+
+  // filter buttons: All, and the four kinds of work
   const filterButtons = document.querySelectorAll(".filters button");
   const filterStatus = document.getElementById("filterStatus");
 
@@ -810,6 +833,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // chart widths and staggers, set through the style API (see charts.js)
     applyChartStyles(caseView);
+    caseView.querySelectorAll(".fc-scroll").forEach(setUpFlowChart);
 
     setUpRail();
 
