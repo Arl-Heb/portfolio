@@ -1,6 +1,6 @@
-/* ~~~ the membrane demo, js/membrane-demo.js ~~~
+/* ~~~ the mitochondrion demo, js/mitochondrion-demo.js ~~~
    loaded with it when the Peptide Lab case study's demo is near the screen */
-.membrane-demo {
+.mitochondrion-demo {
   margin: 28px 0 34px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -8,7 +8,7 @@
   background: var(--surface);
 }
 
-.membrane-demo [hidden] {
+.mitochondrion-demo [hidden] {
   display: none;
 }
 
@@ -55,8 +55,10 @@
   bottom: 22px;
   left: 18px;
   max-width: calc(100% - 230px);
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(12, 15, 21, 0.72);
   color: var(--text-soft);
-  text-shadow: 0 1px 6px #000;
 }
 
 .md-zoom {
@@ -88,8 +90,7 @@
   stroke-linejoin: round;
 }
 
-.md-tabs,
-.md-key {
+.md-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -100,7 +101,7 @@
 }
 
 .md-tabs button,
-.md-key button {
+.md-air button {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line);
@@ -118,45 +119,58 @@
   color: var(--black);
 }
 
-.md-key button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  font-size: 14px;
-}
-
-.md-key button[aria-pressed="true"] {
+.md-air button {
   border-color: var(--aqua);
   color: var(--text);
 }
 
+.md-air button[aria-pressed="true"] {
+  background: var(--aqua);
+  color: var(--black);
+}
+
 @media (hover: hover) {
   .md-tabs button:not([aria-pressed="true"]):hover,
-  .md-key button:hover,
+  .md-air button:not([aria-pressed="true"]):hover,
   .md-zoom button:hover {
     border-color: color-mix(in srgb, var(--aqua) 60%, transparent);
     color: var(--text);
   }
 }
 
+/* what the moving dots are */
+.md-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 14px;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.md-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .md-key i {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
 }
 
-.md-C { background: #ff9d35; }
-.md-N { background: #3f9bff; }
-.md-O { background: #ff4a36; }
-.md-P { background: #a77bff; }
-.md-S { background: #ffe36b; }
+.md-proton { background: #ff6a5a; }
+.md-electron { background: #ffe08a; }
+.md-oxygen { background: #bfe9ff; }
+.md-water { background: #6fc7ff; }
+.md-atp { background: #ffc04d; }
 
 .md-words {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 16px 32px;
-  min-height: 172px;
+  min-height: 190px;
   align-content: start;
   padding: 20px 20px 4px;
 }
@@ -171,7 +185,13 @@
   font-size: 16px;
 }
 
-.cs-body .md-words .md-atom {
+.cs-body .md-words .md-basis {
+  margin-top: 10px;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.cs-body .md-words .md-air-note {
   min-height: 3.2em;
   margin-top: 12px;
 }
