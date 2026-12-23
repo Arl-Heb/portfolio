@@ -61,6 +61,49 @@ test("on a 360px phone the email address sits on one line @mobile", async ({ pag
   expect(await email.evaluate(a => a.getClientRects().length)).toBe(1);
 });
 
+// flow charts are wider than a phone. they used to open at their left edge,
+// which on a chart with nothing down the left was a blank space with the main
+// path cut off at the right
+for (const [slug, nth, shape] of [["peptide-lab", 0, "two columns"], ["alley-apparel", 1, "three columns"]]) {
+  test(`a flow chart with ${shape} opens with its main path in view on a phone @mobile`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/#" + slug);
+    const chart = page.locator(".cs-chart.fc").nth(nth);
+    await chart.scrollIntoViewIfNeeded();
+    const scroller = chart.locator(".fc-scroll");
+    await expect(chart).toHaveAttribute("data-right", "true");
+    // the first box is on the main path: all of it is inside the view
+    const view = await scroller.boundingBox();
+    const start = await chart.locator("svg .fc-end").first().boundingBox();
+    expect(start.x).toBeGreaterThanOrEqual(view.x);
+    expect(start.x + start.width).toBeLessThanOrEqual(view.x + view.width);
+    await expect(chart.locator(".fc-hint")).toBeVisible();
+    if (shape === "two columns") {
+      // the unused left column isn't drawn, so there's nothing blank to open on
+      expect(await chart.locator("svg").getAttribute("viewBox")).not.toMatch(/^0 /);
+      await expect(chart).toHaveAttribute("data-left", "false");
+    } else {
+      // side paths both ways, so it opens in the middle
+      await expect(chart).toHaveAttribute("data-left", "true");
+    }
+    // swiping to the end clears the mark on that side
+    await scroller.evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
+    await expect(chart).toHaveAttribute("data-right", "false");
+  });
+}
+
+test("a flow chart that fits the screen has no swipe hint", async ({ page }) => {
+  await page.goto("/#peptide-lab");
+  const chart = page.locator(".cs-chart.fc").first();
+  await chart.scrollIntoViewIfNeeded();
+  await expect(chart).toHaveAttribute("data-right", "false");
+  await expect(chart.locator(".fc-hint")).toBeHidden();
+  // drawn at the same scale as a full chart: a box is about 212px wide
+  const box = await chart.locator("svg .fc-action").first().boundingBox();
+  expect(box.width).toBeGreaterThan(200);
+  expect(box.width).toBeLessThan(240);
+});
+
 test("400% zoom (320px wide) keeps every page readable without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 256 });
   await page.goto("/#about");
