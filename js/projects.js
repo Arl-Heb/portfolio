@@ -296,7 +296,7 @@ function live(url, name, shape, cover, tips, allow) {
   return `<figure class="cs-fig live-demo live-${shape}" data-live="${esc(url)}" data-name="${esc(name)}"${allow ? ` data-allow="${esc(allow)}"` : ""}>
     <div class="frame-${shape}">${dots}
       <div class="live-screen">
-        <img class="live-cover" src="img/sm/${esc(cover)}" alt="" loading="lazy" decoding="async">
+        <img class="live-cover" src="img/sm/${esc(cover)}"${dims(cover)} alt="" loading="lazy" decoding="async">
         <div class="live-intro">
           <b>${esc(name)}</b>
           <ul>${tips.map(tip => `<li>${esc(tip)}</li>`).join("")}</ul>

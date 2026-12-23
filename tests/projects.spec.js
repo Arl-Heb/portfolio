@@ -69,9 +69,24 @@ test.describe("project filters", () => {
     const thumb = await first.locator(".project-thumb").boundingBox();
     const title = await first.locator(".project-title").boundingBox();
     expect(title.x).toBeGreaterThan(thumb.x + thumb.width);
+    // no thumbnail is cropped: each is drawn in the picture's own shape
+    // (the real shape is in the width and height attributes. clientWidth and
+    // clientHeight are the drawn picture without its border, in whole pixels)
+    // each card is scrolled to first, as cards far off screen aren't laid out
+    const thumbs = page.locator("#projectList img.project-thumb");
+    expect(await thumbs.count()).toBeGreaterThan(5);
+    for (const thumb of await thumbs.all()) {
+      await thumb.scrollIntoViewIfNeeded();
+      const shape = await thumb.evaluate(img => ({ name: img.getAttribute("src"), real: img.getAttribute("width") / img.getAttribute("height"), drawn: img.clientWidth / img.clientHeight }));
+      expect(Math.abs(shape.drawn / shape.real - 1), shape.name).toBeLessThan(0.04);
+    }
+    // and no description is cut short with "..."
+    const cut = await cards.locator("p").evaluateAll(ps => ps.filter(p => p.scrollHeight > p.clientHeight + 1).length);
+    expect(cut).toBe(0);
     await expect(first.locator(".tags")).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     // tapping the description, not the link, still opens the case study
+    await first.scrollIntoViewIfNeeded();
     const slug = await first.locator(".project-link").getAttribute("href");
     const body = await first.locator(".project-result").boundingBox();
     await page.touchscreen.tap(body.x + body.width / 2, body.y + body.height / 2);
@@ -87,12 +102,24 @@ test.describe("project filters", () => {
     expect(covering).toBe(0);
   });
 
-  test("the filter row fades on the right while there are more filters to swipe to @mobile", async ({ page }) => {
+  // the filters used to be one row you swiped along, and the last one in view
+  // was always cut off mid-word
+  test("on a phone every filter is in view, none cut off at the edge @mobile", async ({ page }) => {
     await openRoute(page, "projects");
     const row = page.locator(".filters");
-    await expect(row).toHaveAttribute("data-more", "true");
-    await row.evaluate(el => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
-    await expect(row).toHaveAttribute("data-more", "false");
+    const view = page.viewportSize();
+    expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    const buttons = row.locator("button");
+    expect(await buttons.count()).toBeGreaterThan(4);
+    for (const box of await buttons.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()))) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(view.width);
+      expect(box.height).toBeGreaterThanOrEqual(40);
+    }
+    // and they still filter
+    await buttons.filter({ hasText: "With a demo" }).tap();
+    await expect(page.locator("#projectList .project:not([hidden])").first()).toBeVisible();
+    expect(await page.locator("#projectList .project[hidden]").count()).toBeGreaterThan(0);
   });
 
   test("Earlier work fits a phone @mobile", async ({ page }) => {
