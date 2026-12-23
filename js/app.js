@@ -431,6 +431,29 @@ document.addEventListener("DOMContentLoaded", function () {
     driftWatcher.observe(card);
   });
 
+  // a flow chart wider than the screen (they all are on a phone) opens with
+  // its main path in the middle of the view, not at its left edge, which is
+  // often a side path or nothing. data-left and data-right on the chart say
+  // which sides have more to swipe to, for the fades and the hint in the css
+  function setUpFlowChart(scroller) {
+    const chart = scroller.parentElement;
+    let moved = false;
+    function mark() {
+      chart.dataset.left = scroller.scrollLeft > 4;
+      chart.dataset.right = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4;
+    }
+    function centre() {
+      const spare = scroller.scrollWidth - scroller.clientWidth;
+      if (spare > 1) scroller.scrollLeft = Math.max(0, Math.min(spare, scroller.scrollWidth * scroller.dataset.mid - scroller.clientWidth / 2));
+      mark();
+    }
+    // once the reader has moved it themselves it stays where they put it
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(name => scroller.addEventListener(name, () => { moved = true; }, { passive: true }));
+    scroller.addEventListener("scroll", mark, { passive: true });
+    // runs when the chart first gets a size, and again if the screen turns
+    new ResizeObserver(() => (moved ? mark() : centre())).observe(scroller);
+  }
+
   // filter buttons: All, and the four kinds of work
   const filterButtons = document.querySelectorAll(".filters button");
   const filterStatus = document.getElementById("filterStatus");
@@ -810,6 +833,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // chart widths and staggers, set through the style API (see charts.js)
     applyChartStyles(caseView);
+    caseView.querySelectorAll(".fc-scroll").forEach(setUpFlowChart);
 
     setUpRail();
 
