@@ -86,11 +86,14 @@ function dims(name) {
 
 // fig() is one image with a caption, pair() is two images side by side
 // size can be "wide", or a frame: "phone" puts it in a phone, "browser" in a
-// browser window. frames make screenshots from different places look like one set
+// browser window, "app" in a solid desktop app window (for dark app screens,
+// which otherwise melt into the dark page). frames make screenshots from
+// different places look like one set
 function fig(src, caption, size) {
   const img = `<img src="img/${esc(src)}"${imgSet(src)}${dims(src)} alt="${esc(caption)}" loading="lazy" decoding="async">`;
   const framed = size === "browser"
     ? `<div class="frame-browser"><span class="frame-dots"><i></i><i></i><i></i></span>${img}</div>`
+    : size === "app" ? appFrame(img)
     : size === "phone" ? `<div class="frame-phone">${img}</div>` : img;
   return `<figure class="cs-fig ${size || ""}">
     ${framed}
@@ -231,11 +234,19 @@ function susGauge(score, label) {
 }
 
 // a short looping screen recording, muted so it can play on its own
-function clip(src, caption, poster) {
-  return `<figure class="cs-fig wide cs-clip">
-    <video src="img/${esc(src)}"${poster ? ` poster="img/${esc(poster)}"${dims(poster)}` : ""} autoplay muted loop playsinline preload="metadata"></video>
+function clip(src, caption, poster, frame) {
+  const video = `<video src="img/${esc(src)}"${poster ? ` poster="img/${esc(poster)}"${dims(poster)}` : ""} autoplay muted loop playsinline preload="metadata"></video>`;
+  return `<figure class="cs-fig wide cs-clip${frame === "app" ? " app" : ""}">
+    ${frame === "app" ? appFrame(video) : video}
     <figcaption>${esc(caption)}</figcaption>
   </figure>`;
+}
+
+// a solid window around a screenshot or recording of a desktop app: a title
+// bar, an opaque panel, a clear edge and a shadow, so a dark screen never
+// blends into the page behind it
+function appFrame(inner) {
+  return `<div class="frame-app"><span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>${inner}</div>`;
 }
 
 // two versions of the same screen on top of each other, with a line you drag
@@ -324,9 +335,9 @@ window.PROJECTS = [
       {
         title: "A tour",
         html: `
-          ${clip("arlo-tour-clip.mp4", "Moving around ARLO and switching working modes, recorded from the app", "arlo-tour-clip-poster.webp")}
+          ${clip("arlo-tour-clip.mp4", "Moving around ARLO and switching working modes, recorded from the app", "arlo-tour-clip-poster.webp", "app")}
           <p>The look is mine too. I called it Nightshift: a dark, calm workspace with one mint accent and a custom illustrated avatar, so it feels like my own tool rather than another chat window.</p>
-          ${pair("arlo-home.webp", "Home: recent conversations, projects, spend and which models are running", "arlo-modes.webp", "The eight working modes, each with its own model choice and answer style")}
+          ${pair("arlo-home.webp", "Home: recent conversations, projects, spend and which models are running", "arlo-modes.webp", "The eight working modes, each with its own model choice and answer style", "app")}
           <p>The mode changes how ARLO works, not just its tone:</p>
           <ul>
             <li><b>Chat, Think and Learning</b> for everyday questions, hard trade-offs and guided study.</li>
@@ -338,21 +349,21 @@ window.PROJECTS = [
       {
         title: "Security mode and the note library",
         html: `
-          ${clip("arlo-ask-clip.mp4", "Security mode answering a defensive question from the note library, with the notes it used listed underneath (sped up)", "arlo-ask-clip-poster.webp")}
+          ${clip("arlo-ask-clip.mp4", "Security mode answering a defensive question from the note library, with the notes it used listed underneath (sped up)", "arlo-ask-clip-poster.webp", "app")}
           <p>Security mode draws on a library of 325 notes I put together from official and well-known sources such as Microsoft, OWASP, CISA, MITRE ATT&amp;CK, NIST and NCSC NZ, covering common attacks, real incidents and how defenders catch them. Every note keeps its source link.</p>
           <p>When I ask something, ARLO searches the library two ways at once, by keywords and by meaning, and blends the results. Under each answer it lists exactly which notes it used and why each one matched, so I can check the answer against the source instead of trusting it.</p>
-          ${pair("arlo-security.webp", "A Security mode answer on detecting password spraying", "arlo-sources.webp", "The notes it pulled in, with why each one matched")}
-          ${fig("arlo-notes.webp", "The Cybersecurity Lab project and part of its note library", "wide")}
+          ${pair("arlo-security.webp", "A Security mode answer on detecting password spraying", "arlo-sources.webp", "The notes it pulled in, with why each one matched", "app")}
+          ${fig("arlo-notes.webp", "The Cybersecurity Lab project and part of its note library", "app")}
           <p>It's built for learning, labs and defence. The Security project's own rules say testing is only for my own machines, deliberately vulnerable practice targets and CTFs, and ARLO points that out when a question needs it.</p>`
       },
       {
         title: "An agent that asks first",
         html: `
-          ${clip("arlo-tests-clip.mp4", "The agent running a demo project's tests after I approve the exact command, then reporting the real result", "arlo-tests-clip-poster.webp")}
+          ${clip("arlo-tests-clip.mp4", "The agent running a demo project's tests after I approve the exact command, then reporting the real result", "arlo-tests-clip-poster.webp", "app")}
           <p>In Agent mode ARLO can do real work in a project folder: read files, run its tests and builds, run Python, start a dev server, and run security scanners (Gitleaks, Semgrep, YARA and Sigma). Nothing runs until I've seen it. Each step shows up as a card with the exact command, and I allow it once, allow that exact command again, or say no.</p>
-          ${pair("arlo-approval.webp", "The approval card, showing the exact command before anything runs", "arlo-agent.webp", "The real output, and an honest summary: 3 of 4 tests passed, 1 failed")}
+          ${pair("arlo-approval.webp", "The approval card, showing the exact command before anything runs", "arlo-agent.webp", "The real output, and an honest summary: 3 of 4 tests passed, 1 failed", "app")}
           <p>In the demo project one test is meant to fail, and ARLO reports that straight, with the failing test and the error, instead of calling it a success. Here it scans the same project and finds a fake key I planted, without printing the key itself:</p>
-          ${clip("arlo-scan-clip.mp4", "A Gitleaks scan finding the planted fake key in the demo project", "arlo-scan-clip-poster.webp")}
+          ${clip("arlo-scan-clip.mp4", "A Gitleaks scan finding the planted fake key in the demo project", "arlo-scan-clip-poster.webp", "app")}
           <ul>
             <li><b>Every decision is logged.</b> An audit log records what was asked, what I chose and what ran.</li>
             <li><b>Risky commands always ask.</b> Deleting, registry and service changes, encoded commands, or anything that reaches outside the project folder gets a warning and can never be pre-approved.</li>
@@ -362,21 +373,21 @@ window.PROJECTS = [
       {
         title: "Coding Studio",
         html: `
-          ${fig("arlo-studio.webp", "Coding Studio with a demo project open", "wide")}
+          ${fig("arlo-studio.webp", "Coding Studio with a demo project open", "app")}
           <p>Coding Studio opens a project folder with a file tree, code view, Git status and a list of changes ARLO has made. From any file I can ask about the code or start an agent task in that folder, and every edit the agent makes is recorded so I can review it.</p>`
       },
       {
         title: "Arlo Cleaner",
         html: `
-          ${clip("arlo-clean-clip.mp4", "Arlo Cleaner: the health check, a custom clean preview and the registry tab (sped up)", "arlo-clean-clip-poster.webp")}
+          ${clip("arlo-clean-clip.mp4", "Arlo Cleaner: the health check, a custom clean preview and the registry tab (sped up)", "arlo-clean-clip-poster.webp", "app")}
           <p>I wanted the PC upkeep tools I'd normally install separately, inside ARLO and under its rules. Arlo Cleaner has a health check, custom clean, disk analyser, duplicate finder, startup manager, registry cleaner, software updates, driver list, performance view, free-space wiper, options and history.</p>
-          ${pair("arlo-cleaner.webp", "The health check: a read-only look at the PC, with a link to act on each line", "arlo-registry.webp", "The registry cleaner, with backups you can restore")}
+          ${pair("arlo-cleaner.webp", "The health check: a read-only look at the PC, with a link to act on each line", "arlo-registry.webp", "The registry cleaner, with backups you can restore", "app")}
           <p>The rule for all of it is scan first, show exactly what would go, then let me choose. Nothing is removed without a tick and a confirmation, every registry fix is backed up first, and it never touches my documents, passwords, project folders or AI models. The registry tab even says plainly that cleaning the registry is tidiness, not a speed-up. While building it, every test ran on throwaway test folders and a test registry key, never on my real files.</p>`
       },
       {
         title: "Measuring, not guessing",
         html: `
-          ${fig("arlo-models.webp", "Picking a model. Auto chooses for each message based on measured results", "wide")}
+          ${fig("arlo-models.webp", "Picking a model. Auto chooses for each message based on measured results", "app")}
           <p>Which local model should answer? Instead of going on reputation, I had a benchmark built: 20 tasks across reasoning, coding, planning, honesty and answering from notes, each scored by code rather than by another AI.</p>
           ${stats([["38 of 40", "12B model over two runs, 7.3s median"], ["19 of 20", "27B model over one run, 67s median"], ["40 of 40", "search test questions, up from 36"]])}
           <p>The smaller 12B model passed as many tasks as the 27B one but answered about nine times faster, because the bigger model doesn't fit on my 12 GB graphics card, so ARLO now routes everyday work to it. I also tried a third model. It passed 34 of 40 and wasn't better at anything, so I removed it. A round of prompt and setting tweaks landed within the run-to-run noise, so I kept the settings as they were.</p>
@@ -387,7 +398,7 @@ window.PROJECTS = [
       {
         title: "Security audit",
         html: `
-          ${fig("arlo-privacy.webp", "Privacy settings: cloud off, local preferred, and what ARLO keeps", "wide")}
+          ${fig("arlo-privacy.webp", "Privacy settings: cloud off, local preferred, and what ARLO keeps", "app")}
           <p>An assistant that can run commands needs checking like any other software, so I had ARLO audited and fixed what came up, each fix with a test:</p>
           <ul>
             <li><b>A Windows filename bypass.</b> The guard that stops the agent reading files like <code>.env</code> could be dodged with old Windows short names and file streams. Now it can't.</li>
