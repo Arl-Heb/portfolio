@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return `
       <li class="project drift" data-types="${esc(project.types.join(" "))}${hasDemo(project) ? " demo" : ""}">
         ${project.cover
-          ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 260px, 340px")} alt="" loading="lazy" decoding="async">`
+          ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 260px, 340px")}${dims(project.cover)} alt="" loading="lazy" decoding="async">`
           : `<div class="project-thumb project-thumb-empty">${esc(project.tags[0])}</div>`}
         <div>
           <h2 class="project-title">${titleHTML}</h2>
@@ -434,17 +434,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // filter buttons: All, the three kinds of work, and the ones with a demo
   const filterButtons = document.querySelectorAll(".filters button");
   const filterStatus = document.getElementById("filterStatus");
-
-  // on a phone the filters are one row you swipe along. data-more says there
-  // are more off the right edge, and the stylesheet fades that edge as a hint
-  const filterRow = document.querySelector(".filters");
-  function markFilterRow() {
-    filterRow.dataset.more = filterRow.scrollLeft + filterRow.clientWidth < filterRow.scrollWidth - 8;
-  }
-  filterRow.addEventListener("scroll", markFilterRow, { passive: true });
-  window.addEventListener("resize", markFilterRow);
-  window.addEventListener("hashchange", () => requestAnimationFrame(markFilterRow));
-  requestAnimationFrame(markFilterRow);
 
   // each button says how many projects it would show, so nobody has to press
   // one to find out

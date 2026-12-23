@@ -164,6 +164,30 @@
   text-align: center;
 }
 
+/* on a phone the frame is tall and the picture is wide, so as a backdrop the
+   picture was zoomed in until only a slice of it showed. here the whole
+   picture sits at the top, undimmed, with the words and the button under it.
+   once the demo starts the frame goes back to its full height for the app */
+@media (max-width: 640px) {
+  .live-demo:not(.on) .live-screen {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .cs-fig.live-demo:not(.on) .live-cover {
+    position: static;
+    height: auto;
+    object-fit: contain;
+    filter: none;
+  }
+
+  .live-demo:not(.on) .live-intro {
+    position: static;
+    padding: 22px 20px 26px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .live-screen iframe {
     transition: none;
