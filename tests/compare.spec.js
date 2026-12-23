@@ -77,4 +77,19 @@ test.describe("before and after compare", () => {
     // up and down swipes on it still scroll the page
     expect(await box.locator(".compare-frame").evaluate(el => getComputedStyle(el).touchAction)).toBe("pan-y");
   });
+  // the NZFTC case study wipes between the payroll screen as handed in and
+  // after the overhaul. the two pictures have to be the same shape or the
+  // screens won't line up
+  test("the NZFTC before and after pictures load and are the same shape", async ({ page }) => {
+    await openRoute(page, "nzftc");
+    const box = page.locator(".cs-compare").first();
+    await box.scrollIntoViewIfNeeded();
+    await expect.poll(() => box.locator("img").evaluateAll(imgs => imgs.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+    const sizes = await box.locator("img").evaluateAll(imgs => imgs.map(img => [img.naturalWidth / img.naturalHeight, img.getAttribute("width"), img.getAttribute("height"), img.alt]));
+    expect(sizes).toHaveLength(2);
+    expect(Math.abs(sizes[0][0] - sizes[1][0])).toBeLessThan(0.01);
+    expect(sizes[0].slice(1, 3)).toEqual(sizes[1].slice(1, 3));
+    expect(sizes.map(s => s[3].split(":")[0]).sort()).toEqual(["After", "Before"]);
+    await expect(box.locator(".compare-range")).toHaveAttribute("aria-label", /Before/);
+  });
 });

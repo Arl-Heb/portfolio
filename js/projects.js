@@ -61,7 +61,10 @@ const BIG_IMAGES = {
   "eco-sketch.webp": 1195, "eco-work.webp": 1021,
   "fixit-welcome-desk.webp": 2000, "fx-before-after.webp": 1600, "fx-mainflow.webp": 2000,
   "fx-started.webp": 1248, "fx-states.webp": 2400,
-  "nz-employees.webp": 1191, "nz-erd.webp": 1287, "nz-sitemap.webp": 1507,
+  "nz-employees.webp": 1191, "nz-erd.webp": 1287, "nz-new-dashboard.webp": 2400,
+  "nz-new-notifications.webp": 2400, "nz-new-reports.webp": 2400, "nz-new-search.webp": 2400,
+  "nz-new-signin.webp": 1954, "nz-payroll-after.webp": 1920, "nz-payroll-before.webp": 1920,
+  "nz-sitemap.webp": 1507,
   "nz-styleguide.webp": 1110, "nz-trello.webp": 1480, "opshop.webp": 2000,
   "pf-hero.webp": 1600, "pf-storm.webp": 1600, "pf-taranaki.webp": 1600,
   "hs-cap.webp": 1600, "hs-cover.webp": 2000, "hs-heat.webp": 1600, "hs-inside.webp": 1600,
@@ -1718,19 +1721,20 @@ window.PROJECTS = [
     slug: "nzftc",
     // older study work: listed under "Earlier work" on the Projects page (see the note at the top)
     earlier: true,
-    tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and lead developer, in a team of two", did: "Ran four weekly sprints on Trello, spotted and fixed a tooling risk early, and led the WPF build while my teammate led the hi-fi designs.", result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets.", evidence: ["Sprint-by-sprint notes on what we planned, the risk I caught early, and the extras we had time to add.", "Running it with Scrum"] },
-    short: "An HR system for payroll, leave and training, run as Scrum Master.",
-    result: "Main requirements finished early, leaving time for extra CSV exports and dashboard widgets.",
+    tldr: { problem: "NZFTC needed one HR system for payroll, leave, grievances and training, with different access for each role.", role: "Scrum Master and lead developer in a team of two, then solo for the overhaul", did: "Ran four weekly sprints on Trello and led the WPF build. A year later I went back on my own and overhauled it: every screen redesigned, bugs fixed and new pages added.", result: "Finished early as a team. The overhaul added seven pages, a notification panel, quick search and over 130 unit tests.", evidence: ["The same payroll screen before and after the overhaul, with a slider to wipe between them.", "The overhaul, a year on"] },
+    short: "An HR system for payroll, leave and training. Run as Scrum Master, then overhauled solo a year later.",
+    result: "Finished early as a team. The overhaul added seven pages, a notification panel, quick search and over 130 unit tests.",
     types: ["dev", "ba"],
     title: "NZFTC employee management system",
     info: "Desktop app · C# and WPF · Scrum Master",
-    summary: "An HR system with separate admin, employee and trainer logins, covering payroll, leave, grievances, training and holidays. I ran the project as Scrum Master and led the development, and we finished the requirements early enough to add extras.",
-    tags: ["C#", "WPF", "Entity Framework", "Scrum", "Role-based access"],
-    cover: "nz-payroll.webp",
+    summary: "An HR system with separate admin, employee and trainer logins, covering payroll, leave, grievances, training and holidays. I ran the project as Scrum Master and led the development, and we finished the requirements early enough to add extras. A year later I went back on my own and overhauled it.",
+    tags: ["C#", "WPF", "Entity Framework", "SQLite", "Scrum", "Role-based access", "Testing"],
+    cover: "nz-new-dashboard.webp",
     facts: [
       ["My role", "Scrum Master and lead developer"],
       ["Team", "Two of us, over four weekly sprints"],
-      ["Tools", "C#, WPF, MaterialDesignXAML, Entity Framework, Trello, GitHub"],
+      ["Overhaul", "Solo, December 2026: redesign, new pages, fixes and tests"],
+      ["Tools", "C#, WPF, MaterialDesignXAML, Entity Framework, SQLite, Trello, GitHub"],
       ["Context", "Yoobee, Integrated Studio II"]
     ],
     links: [["View code on GitHub", "https://github.com/Arl-Heb/Project-1-Comprehensive-Employee-Management-System-for-NZFTC"]],
@@ -1740,6 +1744,22 @@ window.PROJECTS = [
         html: `
           <p>NZFTC needed one system for everything HR: employee records, payroll and payslips, leave requests, grievances, training records, departments and company holidays. Different people needed to see different things, so the system has three logins: admin, employee and trainer.</p>
           ${fig("nz-sitemap.webp", "Sitemap: every screen and how they connect", "wide")}`
+      },
+      {
+        title: "The overhaul, a year on",
+        html: `
+          <p>We handed it in working in 2025. In December 2026 I went back on my own and overhauled it: every screen redesigned, bugs fixed and new pages added.</p>
+          ${compare("nz-payroll-before.webp", "nz-payroll-after.webp", "Before", "After", "The payroll screen. Drag the line to compare", 1920, 989)}
+          <ul>
+            <li><b>One look.</b> I set up shared colours, a font, buttons, tables and message boxes first, then redesigned every screen with them.</li>
+            <li><b>New pages.</b> A calendar of who's away, a staff directory, news, expense claims with receipts, a year of reports in charts, an activity log of who changed what, and daily backups.</li>
+            <li><b>Getting around.</b> A notification panel that takes you straight to the request it's about, and Ctrl+K to search for a page, a person or a news post.</li>
+            <li><b>Bugs fixed.</b> Leave is now counted in working days, so weekends and public holidays don't use any up. Sign-in locks for 30 seconds after five wrong passwords. Exports escape every field, so a note starting with = can't run as a formula in Excel.</li>
+            <li><b>Tests.</b> Over 130 unit tests for pay, leave, exports, sign-in, backups and more. GitHub runs them and builds the app on every push.</li>
+          </ul>
+          ${fig("nz-new-dashboard.webp", "The new dashboard: who's away, what's waiting and the next public holiday", "wide")}
+          ${pair("nz-new-signin.webp", "Sign in", "nz-new-reports.webp", "Reports: a year of pay, leave and expenses")}
+          ${pair("nz-new-notifications.webp", "Notifications, grouped by day", "nz-new-search.webp", "Quick search with Ctrl+K")}`
       },
       {
         title: "Running it with Scrum",
@@ -1760,10 +1780,9 @@ window.PROJECTS = [
           <p>I sketched my own set of lo-fi wireframes, including the dashboard. My teammate's strength was Figma, so he led the hi-fi designs. Having one clear prototype meant we never argued about what we were building.</p>`
       },
       {
-        title: "The build",
+        title: "The first build",
         html: `
-          ${fig("nz-payroll.webp", "Payroll management: generate weekly payslips and export them", "browser")}
-          ${fig("nz-employees.webp", "Employee management: view, edit, add and export staff", "browser")}
+          ${fig("nz-employees.webp", "Employee management in the version we handed in", "browser")}
           <ul>
             <li><b>Admins</b> manage employees, departments, holidays (including recurring ones), payroll, leave approvals, grievances and training, and can export most things to CSV.</li>
             <li><b>Employees</b> see their own training, payslips, holidays and leave, and apply for leave.</li>
