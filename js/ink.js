@@ -579,7 +579,10 @@
       }
     }
     callout("Aoraki", "mount cook", summit[0] + 2, summit[1] + 4, summit[0] + 64, Math.max(summit[1] - 20, 136), "start", 2.6);
-    const plains = el("text", { x: 400, y: 690, class: "ink-label vista-sub plains-label", "text-anchor": "middle" }, p.g);
+    // sits in the open ground under the river. it used to be at the very
+    // bottom of the drawing, where the whole scene fades into the page, so it
+    // was all but invisible
+    const plains = el("text", { x: 850, y: 602, class: "ink-label vista-sub plains-label", "text-anchor": "middle" }, p.g);
     plains.style.setProperty("--at", "3.2s");
     plains.textContent = "ngā pākihi whakatekateka o waitaha";
     const range = el("text", { x: 560, y: 352, class: "ink-label vista-label", "text-anchor": "middle" }, p.g);

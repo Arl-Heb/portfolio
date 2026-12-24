@@ -4006,7 +4006,24 @@ footer {
 .vista-sub {
   font-size: 9px;
   letter-spacing: 0.4em;
-  fill-opacity: 0.45;
+  fill-opacity: 0.62;
+}
+
+/* the name of the plains, above Projects on the home page. it's low in the
+   drawing, where the scene is already fading into the page, so it's drawn a
+   little bigger and at full strength to still read */
+.plains-label {
+  font-size: 11px;
+  letter-spacing: 0.36em;
+  fill-opacity: 1;
+}
+
+/* phones and tall tablets only show the right side of the drawing, which
+   would cut this name in half */
+@media (max-width: 600px), (orientation: portrait) {
+  .plains-label {
+    display: none;
+  }
 }
 
 /* ~~~ Ink Drawings ~~~ */
