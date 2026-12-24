@@ -3,7 +3,7 @@
 const { test, expect } = require("./fixtures");
 const { openRoute } = require("./helpers");
 
-const WITH_DEMO = ["peptide-lab", "alley-apparel", "hot-sauce-3d", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker"];
+const WITH_DEMO = ["peptide-lab", "alley-apparel", "hot-sauce-3d", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker", "nexus-bioai"];
 
 test.describe("project results", () => {
   test("every project shows a result, and every number in it comes from its case study", async ({ page }) => {
