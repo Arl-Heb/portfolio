@@ -1375,8 +1375,8 @@ svg[data-vista] {
 /* "6 parts of this page start closed", with one button for all of them */
 .cs-folded {
   margin: 18px 0 0;
-  color: var(--grey);
-  font-size: 14.5px;
+  color: var(--text-soft);
+  font-size: 15px;
 }
 
 /* (the button takes the look of the section buttons above it) */
@@ -2012,7 +2012,7 @@ svg[data-vista] {
 .cs-more summary::-webkit-details-marker { display: none; }
 
 .cs-more summary b { display: block; font-family: var(--display); font-size: 17px; font-weight: 600; }
-.cs-more summary small { display: block; margin-top: 2px; color: var(--grey); font-size: 14px; }
+.cs-more summary small { display: block; margin-top: 2px; color: var(--text-soft); font-size: 14px; }
 
 .cs-more summary::after {
   content: "";
