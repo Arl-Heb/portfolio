@@ -126,3 +126,4 @@ Everything I've tested or fixed on this site, newest first. The table on the "Ho
 | 15 Dec 2026 | How I work on About | Desktop | The stages didn't light up when landing straight on About. They now update as soon as the page shows. | fixed |  |
 | 15 Dec 2026 | How I work column | Desktop | Too tall to stay put while reading. Made it smaller so the whole column stays in view. | fixed |  |
 | 15 Dec 2026 | Link preview | Live site | The preview image loads, so links shared on LinkedIn or Messenger show the hero art. | pass |  |
+| 24 Dec 2026 | NEXUS BioAI case study | Desktop, 1280px and phone, 400px | New project page with a recorded clip, a live demo and closed graph sections. No sideways scrolling, closed parts open, all 309 browser tests pass. The live demo only allows framing from the real domain, so it needs a look on the live site. | pass |  |

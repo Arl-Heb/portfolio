@@ -41,6 +41,8 @@ const esc = value => value instanceof Html ? value.markup : String(value ?? "")
 // images over 1000px wide also have an 800px copy in img/sm for phones.
 // the number is the full size image's width, so the browser can pick
 const BIG_IMAGES = {
+  "nx-cover.webp": 1600, "nx-biomarker.webp": 1600, "nx-external.webp": 1600, "nx-tour-poster.webp": 1280,
+  "nx-g-area.webp": 1530, "nx-g-field.webp": 1530, "nx-g-hazard.webp": 1530, "nx-g-importance.webp": 1530, "nx-g-km.webp": 1530, "nx-g-pcoa.webp": 1530, "nx-g-predicted.webp": 1530, "nx-g-roc.webp": 1530, "nx-g-taxa.webp": 1530, "nx-g-tree.webp": 1530, "nx-g-volcano.webp": 1530,
   "pl-lofi-desktop.webp": 2400, "pl-lofi-phone.webp": 2400, "pl-lofi-library.webp": 2160,
   "pl-final-library.webp": 2160, "pl-lofi-profile.webp": 2160, "pl-final-profile.webp": 2160,
   "pl-home.webp": 2000, "pl-library.webp": 2000, "pl-profile.webp": 2000, "pl-evidence.webp": 2000,
@@ -417,6 +419,163 @@ window.PROJECTS = [
             <li><b>Test on a real phone from day one.</b> Most of the smoothness work came after the site already felt laggy on mine. Checking early would have caught it sooner.</li>
             <li><b>Settle the art direction before the detail.</b> I built and then dropped a few directions, like a full map and travellers walking down the page, before landing on the ink scenes.</li>
             <li><b>Start the testing log at the beginning.</b> I pieced the early rows together from my commits. Logging as I go keeps it complete.</li>
+          </ul>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // NEXUS BioAI, a Python research platform for biomedical data
+  // the screenshots and the demo are the read-only copy on generated data.
+  // every real-data number here is from a run recorded in the repo's docs.
+  // research and learning only: nothing on this page is a clinical claim
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "nexus-bioai",
+    tldr: { problem: "Most machine learning examples in biology stop at a score nobody checked. I wanted to learn how it's done when the checking is the point.", role: "Concept, direction, review and testing direction, built with AI-assisted coding", did: "A Python platform where seven kinds of analysis share one path: registered data, cross-validated models, a written report and a record of how each result was made.", result: "About 1,350 tests passing, real public data runs including 177 colon cancer patients, and a check that caught one of its own results looking better than it was.", evidence: ["The 177 patient run, and the smoking model that scored 0.999 for the wrong reason.", "What real data showed"] },
+    featured: true,
+    short: "A Python research platform that runs an analysis engine over public biomedical data and reports what it found and what it can't support.",
+    result: "About 1,350 tests passing, and real public data runs including 177 colon cancer patients.",
+    types: ["dev", "data"],
+    title: "NEXUS BioAI",
+    info: "Personal project · Python research platform",
+    summary: "NEXUS BioAI is a Python research platform that takes public biomedical data (gene expression, protein structures, measured compound activity, microbiome counts, microscopy images and published literature), runs an analysis engine over it, and writes a report saying both what it found and what it cannot support. It's for research and learning only, so nothing in it is a diagnosis. The concept, direction, review and testing direction are mine, and I built it with AI-assisted coding.",
+    tags: ["Python", "FastAPI", "PostgreSQL", "scikit-learn", "Machine learning", "Testing"],
+    cover: "nx-cover.webp",
+    facts: [
+      ["My role", "Concept, direction, review and testing direction"],
+      ["Stack", "Python, FastAPI, PostgreSQL, SQLAlchemy, scikit-learn, RDKit, scikit-image, pytest"],
+      ["Built for", "Learning how biomedical machine learning is done properly"],
+      ["Status", "Working, with two live demos. Research use only"]
+    ],
+    links: [["Open the read-only demo", "https://nexus-bioai.vercel.app/dashboard"], ["Try it with a free trial", "https://nexus-bioai-try.vercel.app"], ["View code on GitHub", "https://github.com/Arl-Heb/nexus-bioai-public"]],
+    sections: [
+      {
+        title: "Why I built it",
+        html: `
+          ${clip("nx-tour.mp4", "Clicking around the workstation: opening the survival analysis and scrolling through its graphs, then an imaging run. All on generated data", "nx-tour-poster.webp")}
+          <p>I'm interested in health and biology, and I wanted a project that was more Python and data than front end. Most examples I found train a model, print a score and stop. Nobody asks whether the score would hold on other people's data.</p>
+          <p>So the checking became the project. Every analysis in NEXUS has to say what data it ran on, how it was tested, and what it can't tell you.</p>
+          <p class="cs-callout">It's a research and learning tool. Nothing it produces is a diagnosis, a treatment suggestion or a risk score for a person.</p>`
+      },
+      {
+        title: "What it does",
+        html: `
+          <p>There are seven kinds of analysis, and they all go through the same steps: register a dataset, run an engine on it, get a written report.</p>
+          <ul>
+            <li><b>Gene expression.</b> Finds genes that differ between two groups, then trains models on them.</li>
+            <li><b>Survival.</b> Time-to-event curves and hazard ratios.</li>
+            <li><b>Bacteria.</b> Which bacteria are in a sample, and whether two groups differ.</li>
+            <li><b>Protein sequences</b> and <b>protein structures.</b> How similar they are and how they group.</li>
+            <li><b>Compounds.</b> Chemical properties, and predicting measured activity.</li>
+            <li><b>Microscope images.</b> Finds the objects in an image and measures them.</li>
+          </ul>
+          <p>The gene expression engine trains logistic regression, a random forest and gradient boosting, and scores each one with cross-validation on samples it didn't train on.</p>
+          <p>The read-only demo has 50 pages across 12 main sections: 9 datasets, 11 results, 11 written reports and 7 model cards, plus search on Ctrl+K and a panel for whatever you've selected.</p>
+          ${more("The code in numbers", "counted from the public repo", `
+            ${dataTable(["What", "Count"], [
+              ["Python source files", "172"],
+              ["Lines of source", "42,152"],
+              ["Functions (defs)", "1,155"],
+              ["Classes", "340"],
+              ["Test files", "71"],
+              ["Test functions", "1,120"],
+              ["Lines of tests", "21,418"],
+              ["Written design decisions", "198"]
+            ])}
+            <p>The 1,120 test functions come to about 1,350 tests when they run, because some run once for each case in a list. All the counts are from the code in the public repo, not including the lock file or docs.</p>`)}
+          ${more("What each analysis leaves out", "the limits are on purpose", `
+            ${dataTable(["Analysis", "What it does", "Left out on purpose"], [
+              ["Gene expression", "Differential expression, three models, cross-validation, validation on a second cohort", "Calling anything a validated biomarker"],
+              ["Survival", "Kaplan-Meier curves, log-rank test, hazard ratios, a check that the ratios hold over time", "Any prediction for one person"],
+              ["Bacteria", "Diversity, how far apart communities are, which genera differ", "Cause and effect"],
+              ["Protein sequences", "Descriptors, similarity, clusters, database search", "Predicting function"],
+              ["Protein structures", "Lines up two structures and measures how far apart they sit", "Predicting a structure from a sequence"],
+              ["Compounds", "Descriptors, known problem groups, activity models split by chemical scaffold", "Trusting a prediction for chemistry the model hasn't seen"],
+              ["Microscope images", "Focus and quality checks, finding objects, comparing two groups", "A classifier, or anything from a medical scanner"]
+            ])}`)}`
+      },
+      {
+        title: "Try it",
+        html: `
+          <p>This is the real app, saved as a read-only copy. All of the data in it was generated by the platform itself, so the numbers say nothing about real biology. They're there to show how it works.</p>
+          ${live("https://nexus-bioai.vercel.app/dashboard", "NEXUS BioAI", "browser", "nx-cover.webp", ["Open a run from the Results list", "Read its written report", "Look at a dataset or a model card"])}
+          <p>There's also <a href="https://nexus-bioai-try.vercel.app" target="_blank" rel="noopener">a full version you can try</a>. It starts a trial with no account, lets you run up to 5 analyses on generated data, and deletes everything afterwards.</p>
+          ${pair("nx-biomarker.webp", "A gene expression run: three models scored on samples they never saw", "nx-external.webp", "The same random forest on a second generated cohort, with nothing refitted", "browser")}
+          <p>In the demo the random forest reaches an AUROC of 0.85, where 0.5 is guessing. On a second cohort it had never seen it got 76% right. Both cohorts are generated, so this shows the checking, not a finding.</p>`
+      },
+      {
+        title: "The graphs it draws",
+        html: `
+          <p>Every run draws its own graphs from the numbers it stored. In the app you can zoom, hover for values and save each one. These are from the demo, so the data is generated and the shapes mean nothing as biology.</p>
+          ${more("Gene expression", "ROC curve, volcano plot, what the model leaned on", `
+            ${fig("nx-g-roc.webp", "ROC curve for the random forest on samples it never saw")}
+            ${fig("nx-g-volcano.webp", "Volcano plot: how big each difference is against how sure the test is")}
+            ${fig("nx-g-importance.webp", "The 20 features the model leaned on most")}`)}
+          ${more("Survival", "Kaplan-Meier curves and hazard ratios", `
+            ${fig("nx-g-km.webp", "Kaplan-Meier curves for two groups, with 95% bands")}
+            ${fig("nx-g-hazard.webp", "Hazard ratios with their intervals. One that crosses the dashed line is consistent with no effect")}`)}
+          ${more("Bacteria", "what each sample is made of, and how the groups sit", `
+            ${fig("nx-g-taxa.webp", "What each sample is made of, one bar per sample")}
+            ${fig("nx-g-pcoa.webp", "Samples placed by how different their communities are")}`)}
+          ${more("Microscope images", "object sizes and a lighting check", `
+            ${fig("nx-g-area.webp", "The size of every object found, by group")}
+            ${fig("nx-g-field.webp", "Brightness against position in the frame, a check for uneven lighting")}`)}
+          ${more("Compounds", "predicted against measured, and a similarity tree", `
+            ${fig("nx-g-predicted.webp", "Predicted activity against measured, coloured by whether the model has seen similar chemistry")}
+            ${fig("nx-g-tree.webp", "36 compounds grouped by how alike their structures are")}`)}`
+      },
+      {
+        title: "What real data showed",
+        html: `
+          <p>The demo uses generated data, but I also ran the engines on real studies that researchers have published openly.</p>
+          <p><b>177 colon cancer patients.</b> The survival engine split a public study by cancer stage, and the four stages separated cleanly (log-rank p = 3e-17). That's a result every textbook already has, which is the point: it's a check that the engine gets a known answer right.</p>
+          ${dataTable(["Stage", "Median survival"], [
+            ["Stage 1", "Not reached"],
+            ["Stage 2", "134.9 months"],
+            ["Stage 3", "70.5 months"],
+            ["Stage 4", "17.6 months"]
+          ])}
+          <p><b>A score that was too good.</b> I trained a model to tell smokers from non-smokers using lung samples. On a second study it scored 0.999, better than on its own held-out data (0.929). It turned out 69 of that study's 74 people were also in the first one. The model had seen them before.</p>
+          <p>NEXUS now refuses to validate on a cohort that shares people with the training data unless you say so, and counts them in the report if you do. On a study that really was independent, the model still ranked people well (AUROC 0.995) but its yes or no calls were mostly wrong until the cut-off was reset for that study. On blood samples it did no better than guessing.</p>
+          ${more("The smoking check in numbers", "four studies, one model", `
+            ${dataTable(["Tested on", "Result", "What it means"], [
+              ["Its own held-out lung samples (90 samples in the study)", "AUROC 0.929", "The honest starting score"],
+              ["A second study from the same lab", "AUROC 0.999", "Too good: 69 of its 74 people were in the training study"],
+              ["An independent airway study, 73 samples", "AUROC 0.995, accuracy 0.288", "Ranks people well, but the cut-off doesn't carry over"],
+              ["The same study with the cut-off reset", "Accuracy 0.904", "Usable once it's recalibrated for the new study"],
+              ["The same study with the labels shuffled", "AUROC 0.454", "The control: no signal when there shouldn't be any"],
+              ["Blood samples", "AUROC 0.519", "A lung model doesn't work on blood"]
+            ])}
+            <p>The studies are public ones on NCBI GEO: GSE23087 for training, GSE133924 for the overlapping one and GSE7895 for the independent one.</p>`)}
+          ${more("Results that didn't hold up", "kept in, not hidden", `
+            <p><b>Stomach bacteria.</b> A real study of 120 stomach samples showed differences between groups. I ran a second, larger study to see if they'd repeat, and they mostly didn't: of 34 findings I could test, 12 went the same way, which is fewer than chance would give. So I don't present any of it as biology.</p>
+            <p><b>Compounds.</b> A model trained on 1,676 measured compounds from ChEMBL predicted activity fairly well for chemistry like what it trained on (R² 0.58), and no better than a flat guess for chemistry it hadn't seen. The report says which is which for every compound.</p>`)}`
+      },
+      {
+        title: "Decisions",
+        html: `
+          ${decision("Every result records how it was made", "A run stores its dataset version, settings, code version and random seed, so the same run gives the same numbers again.", "More to store and more to build before the first chart appears.")}
+          ${decision("Refuse before guessing", "If a dataset doesn't say what scale its values are on, or a cohort shares people with the training data, the run stops and says why.", "It's stricter to use. Some runs fail that a looser tool would let through with a wrong answer.")}
+          ${decision("Always a baseline and a shuffled control", "Each model is scored beside a model that knows nothing and one trained on shuffled labels, so a score only counts if it beats both.", "Runs take longer, because every model is fitted several times.")}
+          ${decision("Demos only hold generated data", "Anyone can open the demos, so nothing from a real person goes in them, even from public studies.", "The demo numbers mean nothing as biology, and the page has to keep saying so.")}`
+      },
+      {
+        title: "Testing and what's next",
+        html: `
+          <p>There are about 1,350 automated tests, and they all pass. Most check the science rather than the buttons: that a known answer comes out right, that shuffled data gives no signal, and that bad input is refused instead of analysed.</p>
+          <p>The API has keys with three roles, rate limits and a storage limit. The trial version caps each visitor at 5 analyses and deletes their work when they finish or after 2 hours.</p>
+          <p>Next up: adjusting the bacteria analysis for things like age, and a third stomach study to test the one finding that survived.</p>`
+      },
+      {
+        title: "Data and credits",
+        html: `
+          <p>The real-data runs use openly published studies. Thank you to the people who shared them.</p>
+          <ul>
+            <li><b>NCBI GEO</b> for the gene expression and survival studies (GSE17536, GSE23087, GSE133924, GSE7895).</li>
+            <li><b>ChEMBL</b> (release 37) for compound activity data, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</li>
+            <li><b>RCSB Protein Data Bank</b> for protein structures.</li>
+            <li><b>MGnify</b> at EMBL-EBI for the stomach bacteria study (MGYS00001188).</li>
+            <li>Built on open source: FastAPI, SQLAlchemy, scikit-learn, RDKit, scikit-image, Biopython and Vega.</li>
           </ul>`
       }
     ]
@@ -1342,6 +1501,8 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "car-insurance",
+    orbit: false,
+    hasStar: false,
     tldr: { problem: "A national used car dealer only sold car insurance in person at its yards, often after a 20 to 40 minute wait for the one finance person.", role: "Researcher and designer in a group of three, then lead on my own design and test session", did: "Researched the problem as a group, designed the online flow, ran a moderated usability session, and fixed what it found in hi-fi.", result: "In one moderated session with one participant, all 4 tasks were completed and the SUS score was 95. Two major problems found and fixed, and a UI kit for the whole design.", evidence: ["The usability session I ran: one participant, 4 of 4 tasks completed, SUS 95, and two problems rated major by me and the note taker separately.", "Testing it"] },
     short: "Selling car insurance online for a used car dealer, from research to a usability tested design and UI kit.",
     result: "All 4 tasks completed and a SUS score of 95, in one moderated session with one participant.",
