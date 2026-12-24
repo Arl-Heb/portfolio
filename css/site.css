@@ -1202,8 +1202,15 @@ svg[data-vista] {
   color: var(--aqua);
 }
 
+/* the top of a case study, in the order someone skimming needs it: what it
+   is, the buttons to try it or see the code, a picture, the quick summary,
+   then the facts row */
 .cs-head {
-  margin: 24px 0 40px;
+  margin: 24px 0 36px;
+}
+
+.cs-head .buttons {
+  margin-top: 26px;
 }
 
 .cs-badges {
@@ -1230,7 +1237,7 @@ svg[data-vista] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px 32px;
-  margin: 36px 0 0;
+  margin: 0;
   padding: 24px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -1257,6 +1264,7 @@ svg[data-vista] {
   object-position: top;
   border-radius: 16px;
   background: #0b0b14;
+  margin-bottom: 32px;
 }
 
 /* the numbered process strip under the cover */
@@ -1362,6 +1370,27 @@ svg[data-vista] {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* "6 parts of this page start closed", with one button for all of them */
+.cs-folded {
+  margin: 18px 0 0;
+  color: var(--grey);
+  font-size: 14.5px;
+}
+
+/* (the button takes the look of the section buttons above it) */
+.cs-folded button {
+  margin-top: 8px;
+}
+
+/* the way back to the list, again at the bottom of a long page */
+.cs-back-end {
+  margin-top: 56px;
+}
+
+.cs-back-end + .cs-next {
+  margin-top: 12px;
 }
 
 .cs-process button {
