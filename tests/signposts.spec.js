@@ -63,3 +63,111 @@ test.describe("signposts to the demos", () => {
     }
   });
 });
+
+// ~~~ a case study in layers ~~~
+// the top says what the project is in a few seconds, the sections tell the
+// story, and long technical detail sits in parts that start closed
+test.describe("case study layers", () => {
+  test("the top runs: what it is, the buttons, a picture, the quick summary, then the facts", async ({ page }) => {
+    await page.goto("/#hot-sauce-3d");
+    const view = page.locator("#caseView");
+    await expect(view.locator("h1")).toBeVisible();
+    const tops = {};
+    for (const [name, selector] of [["lede", ".cs-lede"], ["buttons", ".cs-head .buttons"], ["cover", ".cs-cover"], ["summary", ".cs-tldr"], ["facts", ".cs-facts"], ["sections", ".cs-process"]]) {
+      tops[name] = (await view.locator(selector).boundingBox()).y;
+    }
+    expect(Object.keys(tops).sort((a, b) => tops[a] - tops[b])).toEqual(["lede", "buttons", "cover", "summary", "facts", "sections"]);
+    // the live site and the code are both one press away, at the top
+    await expect(view.locator(".cs-head .buttons a", { hasText: "Open the live site" })).toHaveAttribute("href", /^https:/);
+    await expect(view.locator(".cs-head .buttons a", { hasText: "GitHub" })).toHaveAttribute("href", /github\.com/);
+  });
+
+  test("every case study says my role once at the top, not twice", async ({ page }) => {
+    await openRoute(page, "projects");
+    const slugs = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length).map(p => p.slug));
+    for (const slug of slugs) {
+      await page.evaluate(s => { location.hash = s; }, slug);
+      await expect(page.locator("#caseView .cs-tldr")).toBeVisible();
+      await expect(page.locator("#caseView .cs-tldr span", { hasText: "My role" }), slug).toHaveCount(1);
+      await expect(page.locator("#caseView .cs-facts dt", { hasText: "My role" }), slug).toHaveCount(0);
+    }
+  });
+
+  test("anything you can try or watch is never inside a closed part", async ({ page }) => {
+    await openRoute(page, "projects");
+    const hidden = await page.evaluate(function () {
+      const found = [];
+      window.PROJECTS.forEach(function (project) {
+        project.sections.forEach(function (section) {
+          const doc = new DOMParser().parseFromString(section.html, "text/html");
+          doc.querySelectorAll("details .live-demo, details .canopy-demo, details .tm-demo, details .sweet-demo, details .mitochondrion-demo, details .cs-clip, details video, details .cs-compare")
+            .forEach(el => found.push(project.slug + " / " + section.title + " / " + el.className));
+        });
+      });
+      return found;
+    });
+    expect(hidden).toEqual([]);
+    // and every demo the list promises is still there
+    const demos = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.some(s => /class="[^"]*\b(live-demo|tm-demo|sweet-demo|canopy-demo|mitochondrion-demo)\b/.test(s.html))).map(p => p.slug));
+    expect(demos.sort()).toEqual([...WITH_DEMO].sort());
+  });
+
+  test("closed parts open one at a time or all at once, by mouse or keyboard", async ({ page }) => {
+    await page.goto("/#alley-apparel");
+    const view = page.locator("#caseView");
+    const parts = view.locator("details.cs-more");
+    await expect(parts).toHaveCount(4);
+    await expect(view.locator("details.cs-more[open]")).toHaveCount(0);
+    // each one says what's inside before you open it
+    for (const note of await parts.locator("summary small").allTextContents()) expect(note.length).toBeGreaterThan(20);
+    // the line under the section list counts them
+    const line = view.locator(".cs-folded");
+    await expect(line).toContainText("4 parts of this page");
+    const all = line.locator("button");
+    await expect(all).toHaveText("Open them all");
+    await expect(all).toHaveAttribute("aria-pressed", "false");
+    // one by keyboard
+    const first = parts.first().locator("summary");
+    await first.focus();
+    await page.keyboard.press("Enter");
+    await expect(parts.first()).toHaveAttribute("open", "");
+    await expect(parts.first().locator(".cs-more-body")).toBeVisible();
+    await expect(all).toHaveText("Open them all");
+    // all at once, then closed again
+    await all.click();
+    await expect(view.locator("details.cs-more[open]")).toHaveCount(4);
+    await expect(all).toHaveText("Close them all");
+    await expect(all).toHaveAttribute("aria-pressed", "true");
+    await all.click();
+    await expect(view.locator("details.cs-more[open]")).toHaveCount(0);
+  });
+
+  test("a case study with nothing folded away doesn't mention it", async ({ page }) => {
+    await page.goto("/#clash-hub");
+    await expect(page.locator("#caseView h1")).toBeVisible();
+    await expect(page.locator("#caseView details.cs-more")).toHaveCount(0);
+    await expect(page.locator("#caseView .cs-folded")).toBeHidden();
+  });
+
+  test("the bottom of a case study has the way back to the list and the next project", async ({ page }) => {
+    await page.goto("/#clash-hub");
+    const back = page.locator("#caseView .cs-back-end");
+    await back.scrollIntoViewIfNeeded();
+    await expect(back).toHaveAttribute("href", "#projects");
+    const next = page.locator("#caseView .cs-next");
+    expect((await back.boundingBox()).y).toBeLessThan((await next.boundingBox()).y);
+    await back.click();
+    await expect(page.locator("#workView")).toBeVisible();
+  });
+
+  test("closed parts open and fit on a phone @mobile", async ({ page }) => {
+    await page.goto("/#alley-apparel");
+    const part = page.locator("#caseView details.cs-more").nth(3);
+    await part.scrollIntoViewIfNeeded();
+    const summary = part.locator("summary");
+    expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await summary.tap();
+    await expect(part.locator(".cs-more-body")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
+});

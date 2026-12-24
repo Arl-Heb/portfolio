@@ -150,7 +150,10 @@ test.describe("closed sections", () => {
     const parts = page.locator("#caseView .cs-more");
     expect(await parts.count()).toBeGreaterThan(5);
     await expect(page.locator("#caseView .cs-more[open]")).toHaveCount(0);
-    for (const [name, inside] of [["Site map", ".cs-chart"], ["Lo-fi wireframes", "img"], ["Lo-fi next to the finished page", ".cs-compare"]]) {
+    // the lo-fi and final sliders used to be in a closed part too. anything you
+    // can try stays in view now, so they're straight on the page
+    await expect(page.locator("#cs-planning .cs-compare").first()).toBeVisible();
+    for (const [name, inside] of [["Site map", ".cs-chart"], ["Lo-fi wireframes", "img"]]) {
       const part = parts.filter({ has: page.locator("summary b", { hasText: new RegExp("^" + name + "$") }) });
       await expect(part.locator(inside).first()).toBeHidden();
       await part.locator("summary").focus();
