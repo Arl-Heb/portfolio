@@ -27,7 +27,7 @@ const PORT = Number(arg("port", 4174));
 const BASE = `http://localhost:${PORT}`;
 const OUT = "tests/.monkey";
 
-const CASES = ["this-site", "peptide-lab", "alley-apparel", "hot-sauce-3d", "sweet-ranker", "clash-hub", "trade-me-checker", "car-insurance", "op-shop-guide", "fixit", "nzftc", "ecoliving", "diego", "sweet-ranker"];
+const CASES = ["this-site", "peptide-lab", "alley-apparel", "hot-sauce-3d", "sweet-ranker", "clash-hub", "trade-me-checker", "car-insurance", "op-shop-guide", "fixit", "nzftc", "ecoliving", "diego", "sweet-ranker", "nexus-bioai"];
 const HASHES = ["", "#home", "#projects", "#about", "#contact", "#work", "#skills", "#say-hello", ...CASES.map(c => "#" + c),
   "#nope", "#", "#%3Cimg%20src%3Dx%3E", "#" + "x".repeat(300), "#caseView", "#contactView", "#main", "#notFoundView", "#ABOUT"];
 const BAD_PATHS = ["/nope", "/work/not-a-project/"];
