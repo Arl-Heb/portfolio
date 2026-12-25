@@ -22,11 +22,14 @@ test("each tech group says in plain words what it's for", async ({ page }) => {
   await expect(page.locator("#skills .skill-groups h3")).toHaveText(["UX, BA and people", "Studied and practised", "Testing and quality", "Certifications"]);
 });
 
-test("About and the home page mention the interest in AI, with its example", async ({ page }) => {
+test("About and the home page mention the interest in AI, with its examples", async ({ page }) => {
   await openRoute(page, "about");
   const para = page.locator("#aboutView p", { hasText: "AI most of all" });
   await expect(para).toHaveCount(1);
-  await expect(para.locator("a")).toHaveAttribute("href", "#trade-me-checker");
+  // its examples are the three projects that show it best
+  expect(await para.locator("a").evaluateAll(links => links.map(a => a.getAttribute("href")))).toEqual(["#peptide-lab", "#nexus-bioai", "#arlo"]);
+  // and it says plainly which were built with AI-assisted coding
+  await expect(para).toContainText("AI-assisted coding");
   await openRoute(page, "home");
   await expect(page.locator(".teaser-text")).toContainText("years of leading teams");
   await expect(page.locator(".teaser-text")).toContainText("curious about AI");

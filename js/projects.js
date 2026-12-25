@@ -319,111 +319,6 @@ function live(url, name, shape, cover, tips, allow) {
 
 window.PROJECTS = [
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  // This site
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  {
-    slug: "this-site",
-    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "First paint on a phone cut from 5.6s to 1.5s, Lighthouse 100 for accessibility, best practices and SEO, and no image files for the art.", evidence: ["A running log of every test and fix I made, plus Lighthouse scores split out honestly, including where performance falls short.", "Testing"] },
-    short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
-    // the one line outcome on the Projects page. only numbers from the case study itself
-    result: "First paint on a phone cut from 5.6s to 1.5s, and Lighthouse 100 for accessibility, best practices and SEO.",
-    types: ["dev", "design"],
-    title: "How I built this site",
-    info: "Portfolio · SVG, Three.js",
-    summary: "I wanted my portfolio to feel like an old hand-drawn map of home, not a template. Every mountain, river and pine on this site is drawn by JavaScript as it loads, the stars are Three.js, and there are no frameworks. This is how it works and the decisions behind it.",
-    tags: ["JavaScript", "SVG", "Three.js", "Performance", "Accessibility"],
-    cover: "pf-hero.webp",
-    facts: [
-      ["My role", "Solo: design and build"],
-      ["Stack", "HTML, CSS, JavaScript, SVG, Three.js"],
-      ["Hosting", "GitHub Pages"]
-    ],
-    links: [["View code on GitHub", "https://github.com/Arl-Heb/portfolio"]],
-    sections: [
-      {
-        title: "The idea",
-        html: `
-          ${fig("pf-hero.webp", "The home page: Kā Tiritiri o te Moana, the Southern Alps, with Aoraki and the plains of Waitaha", "browser")}
-          <p>I wanted something that felt personal and local. The art is real places in Aotearoa with their te reo names: the Southern Alps behind my name, the Waimakariri, the coast, and Taranaki Maunga on the Projects page. White ink on a dark page, like an old engraved map.</p>`
-      },
-      {
-        title: "Drawing with code",
-        html: `
-          <p>None of the art is an image file. Each scene is built as SVG by <code>js/ink.js</code> when the page loads, so it stays sharp on any screen and weighs almost nothing.</p>
-          <ul>
-            <li><b>Seeded random:</b> the mountains use a small random number generator with a fixed seed. They look hand drawn, but come out exactly the same every load.</li>
-            <li><b>Noise and curves:</b> smooth noise wobbles the lines like a real pen, and points are joined with curves so ridges flow instead of looking ruled.</li>
-            <li><b>Ink in:</b> every main line has a path length of 1, so CSS can draw it from 0 to 1 with a small delay each. The fine shading fades in after.</li>
-          </ul>`
-      },
-      {
-        title: "Night to storm",
-        html: `
-          ${fig("pf-storm.webp", "The bottom of the home page, after the change to storm slate", "browser")}
-          <p>As you reach the bottom of a page the colours shift from night to a stormy slate, with clouds drifting in. The change is tied to the last drawing on the page, so it happens over art and never over text. Each frame eases a little closer to where it should be, so even a fast flick of the scroll wheel turns it smoothly.</p>`
-      },
-      {
-        title: "Stars and projects",
-        html: `
-          ${fig("pf-taranaki.webp", "The Projects page: each star above Taranaki is a case study", "browser")}
-          <p>The starfield is Three.js. It warps in, slows down, and on the Projects page the stars above Taranaki are the projects themselves. Click one and the camera flies to it. On the home page the projects spin in a ring made with CSS 3D transforms, which you can drag and flick.</p>`
-      },
-      {
-        title: "Making it smooth",
-        html: `
-          <p>The first version looked right but stuttered on my phone. I found the causes and fixed them without changing the look.</p>
-          ${decision("Still mist instead of moving mist", "The mist is blurred, and moving a blurred shape means the browser re-blurs it every frame. Keeping it still removed the biggest cause of stutter.", "The mist no longer drifts, which was barely noticeable anyway.")}
-          ${decision("Measure once, not every frame", "The spinner used to read the page width every frame, which forces the browser to redo the layout. Now it measures only when the window changes size.", "A little more code to keep the sizes in sync.")}
-          ${decision("Let slow devices drop resolution", "If a device keeps missing frames after the intro, the stars draw at a slightly lower resolution.", "Stars are a touch softer on older devices, in exchange for smooth scrolling.")}
-          <p>Animations also pause when they're off screen, and anything tied to scrolling updates at most once per frame.</p>`
-      },
-      {
-        title: "Accessibility",
-        html: `
-          <ul>
-            <li>If your device is set to reduce motion, you get a still sky and the drawings simply appear.</li>
-            <li>Screen readers get my full name straight away. The typing effect is only for looks.</li>
-            <li>A skip link lets keyboard users jump past the menu, and tabbing to a project card turns the ring to bring it to the front.</li>
-          </ul>`
-      },
-      {
-        title: "Under the hood",
-        html: `
-          <p>The parts nobody sees, but that keep it fast, safe and working.</p>
-          ${more("Nine things under the hood", "The contact form, the animation loop, WebGL recovery, the starfield, images, failing safely and the security policy", `
-            <ul>
-              <li><b>Contact form:</b> sent with <code>fetch</code> to Formspree, so the site stays fully static. A hidden honeypot field catches spam bots.</li>
-              <li><b>No stuck form:</b> an in-flight guard stops double sends, and an <code>AbortController</code> timeout means it never hangs. If it fails, what you typed stays and your email app opens instead.</li>
-              <li><b>One animation loop:</b> a <code>requestAnimationFrame</code> guard stops a second loop starting when you come back to the tab, and it pauses while the tab is hidden.</li>
-              <li><b>WebGL recovery:</b> if the graphics card drops the context, the stars pause and pick up again when it comes back.</li>
-              <li><b>Light starfield:</b> one Points <code>BufferGeometry</code> with star sprites drawn on a canvas in code, 1,800 stars on phones and 4,500 on desktop.</li>
-              <li><b>Responsive images:</b> <code>srcset</code> serves an 800px copy to phones, lazy loaded and decoded off the main thread. Scripts are deferred and fonts don't block the first paint.</li>
-              <li><b>Fails safely:</b> the renderer starts inside a <code>try/catch</code>, and content only hides itself when JavaScript is running, so the page still works without WebGL or JavaScript.</li>
-              <li><b>Locked-down loading:</b> a Content Security Policy only lets scripts, styles, fonts and connections come from known places, and three.js carries a Subresource Integrity hash, so a tampered copy from the CDN won't run.</li>
-              <li><b>No injected markup:</b> the image viewer is built with DOM calls rather than HTML strings, and captions are escaped, so text can't turn into code.</li>
-            </ul>`)}`
-      },
-      {
-        title: "Testing",
-        html: `
-          <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
-          ${stats([["5.6s → 1.5s", "first paint on a phone, after loading the scripts in the background"], ["100", "Lighthouse accessibility, phone and desktop"], ["100", "best practices, phone and desktop"], ["100", "SEO, phone and desktop"]])}
-          <p>Performance is the honest exception. It scores in the mid 90s on desktop, but lower on phones, around 50 to 70 in simulated phone tests depending on the run. The starfield and the slow intro take time to draw, and that's a trade I've chosen to keep, so the work above went into making it feel smooth rather than chasing the number.</p>
-          <div class="test-log" data-src="testing.md"><p>Loading the testing log...</p></div>
-          <p class="test-source">This table is built from <a href="${TEST_LOG_URL}">testing.md</a> in the repo, my running log of every test and fix.</p>`
-      },
-      {
-        title: "What I'd do differently",
-        html: `
-          <ul>
-            <li><b>Test on a real phone from day one.</b> Most of the smoothness work came after the site already felt laggy on mine. Checking early would have caught it sooner.</li>
-            <li><b>Settle the art direction before the detail.</b> I built and then dropped a few directions, like a full map and travellers walking down the page, before landing on the ink scenes.</li>
-            <li><b>Start the testing log at the beginning.</b> I pieced the early rows together from my commits. Logging as I go keeps it complete.</li>
-          </ul>`
-      }
-    ]
-  },
-  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // NEXUS BioAI, a Python research platform for biomedical data
   // the screenshots and the demo are the read-only copy on generated data.
   // every real-data number here is from a run recorded in the repo's docs.
@@ -1370,6 +1265,111 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
           ${stats([["136", "automated tests"], ["20", "benchmark tasks scored by code"], ["8", "working modes"]])}
           <p>The unit tests cover routing, memory, permissions, every tool, the dangerous-command checks and the Cleaner's parsing. Browser tests drive the real app end to end, including whole agent tasks and the Cleaner tabs on test data.</p>
           <p>ARLO is a personal project and still growing. Next up: a review queue so I can approve, update or reject notes in the library, showing the agent's plan as a checklist while it works, indexing whole code projects, and an isolated lab for practice targets.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // This site
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "this-site",
+    tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "First paint on a phone cut from 5.6s to 1.5s, Lighthouse 100 for accessibility, best practices and SEO, and no image files for the art.", evidence: ["A running log of every test and fix I made, plus Lighthouse scores split out honestly, including where performance falls short.", "Testing"] },
+    short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
+    // the one line outcome on the Projects page. only numbers from the case study itself
+    result: "First paint on a phone cut from 5.6s to 1.5s, and Lighthouse 100 for accessibility, best practices and SEO.",
+    types: ["dev", "design"],
+    title: "How I built this site",
+    info: "Portfolio · SVG, Three.js",
+    summary: "I wanted my portfolio to feel like an old hand-drawn map of home, not a template. Every mountain, river and pine on this site is drawn by JavaScript as it loads, the stars are Three.js, and there are no frameworks. This is how it works and the decisions behind it.",
+    tags: ["JavaScript", "SVG", "Three.js", "Performance", "Accessibility"],
+    cover: "pf-hero.webp",
+    facts: [
+      ["My role", "Solo: design and build"],
+      ["Stack", "HTML, CSS, JavaScript, SVG, Three.js"],
+      ["Hosting", "GitHub Pages"]
+    ],
+    links: [["View code on GitHub", "https://github.com/Arl-Heb/portfolio"]],
+    sections: [
+      {
+        title: "The idea",
+        html: `
+          ${fig("pf-hero.webp", "The home page: Kā Tiritiri o te Moana, the Southern Alps, with Aoraki and the plains of Waitaha", "browser")}
+          <p>I wanted something that felt personal and local. The art is real places in Aotearoa with their te reo names: the Southern Alps behind my name, the Waimakariri, the coast, and Taranaki Maunga on the Projects page. White ink on a dark page, like an old engraved map.</p>`
+      },
+      {
+        title: "Drawing with code",
+        html: `
+          <p>None of the art is an image file. Each scene is built as SVG by <code>js/ink.js</code> when the page loads, so it stays sharp on any screen and weighs almost nothing.</p>
+          <ul>
+            <li><b>Seeded random:</b> the mountains use a small random number generator with a fixed seed. They look hand drawn, but come out exactly the same every load.</li>
+            <li><b>Noise and curves:</b> smooth noise wobbles the lines like a real pen, and points are joined with curves so ridges flow instead of looking ruled.</li>
+            <li><b>Ink in:</b> every main line has a path length of 1, so CSS can draw it from 0 to 1 with a small delay each. The fine shading fades in after.</li>
+          </ul>`
+      },
+      {
+        title: "Night to storm",
+        html: `
+          ${fig("pf-storm.webp", "The bottom of the home page, after the change to storm slate", "browser")}
+          <p>As you reach the bottom of a page the colours shift from night to a stormy slate, with clouds drifting in. The change is tied to the last drawing on the page, so it happens over art and never over text. Each frame eases a little closer to where it should be, so even a fast flick of the scroll wheel turns it smoothly.</p>`
+      },
+      {
+        title: "Stars and projects",
+        html: `
+          ${fig("pf-taranaki.webp", "The Projects page: each star above Taranaki is a case study", "browser")}
+          <p>The starfield is Three.js. It warps in, slows down, and on the Projects page the stars above Taranaki are the projects themselves. Click one and the camera flies to it. On the home page the projects spin in a ring made with CSS 3D transforms, which you can drag and flick.</p>`
+      },
+      {
+        title: "Making it smooth",
+        html: `
+          <p>The first version looked right but stuttered on my phone. I found the causes and fixed them without changing the look.</p>
+          ${decision("Still mist instead of moving mist", "The mist is blurred, and moving a blurred shape means the browser re-blurs it every frame. Keeping it still removed the biggest cause of stutter.", "The mist no longer drifts, which was barely noticeable anyway.")}
+          ${decision("Measure once, not every frame", "The spinner used to read the page width every frame, which forces the browser to redo the layout. Now it measures only when the window changes size.", "A little more code to keep the sizes in sync.")}
+          ${decision("Let slow devices drop resolution", "If a device keeps missing frames after the intro, the stars draw at a slightly lower resolution.", "Stars are a touch softer on older devices, in exchange for smooth scrolling.")}
+          <p>Animations also pause when they're off screen, and anything tied to scrolling updates at most once per frame.</p>`
+      },
+      {
+        title: "Accessibility",
+        html: `
+          <ul>
+            <li>If your device is set to reduce motion, you get a still sky and the drawings simply appear.</li>
+            <li>Screen readers get my full name straight away. The typing effect is only for looks.</li>
+            <li>A skip link lets keyboard users jump past the menu, and tabbing to a project card turns the ring to bring it to the front.</li>
+          </ul>`
+      },
+      {
+        title: "Under the hood",
+        html: `
+          <p>The parts nobody sees, but that keep it fast, safe and working.</p>
+          ${more("Nine things under the hood", "The contact form, the animation loop, WebGL recovery, the starfield, images, failing safely and the security policy", `
+            <ul>
+              <li><b>Contact form:</b> sent with <code>fetch</code> to Formspree, so the site stays fully static. A hidden honeypot field catches spam bots.</li>
+              <li><b>No stuck form:</b> an in-flight guard stops double sends, and an <code>AbortController</code> timeout means it never hangs. If it fails, what you typed stays and your email app opens instead.</li>
+              <li><b>One animation loop:</b> a <code>requestAnimationFrame</code> guard stops a second loop starting when you come back to the tab, and it pauses while the tab is hidden.</li>
+              <li><b>WebGL recovery:</b> if the graphics card drops the context, the stars pause and pick up again when it comes back.</li>
+              <li><b>Light starfield:</b> one Points <code>BufferGeometry</code> with star sprites drawn on a canvas in code, 1,800 stars on phones and 4,500 on desktop.</li>
+              <li><b>Responsive images:</b> <code>srcset</code> serves an 800px copy to phones, lazy loaded and decoded off the main thread. Scripts are deferred and fonts don't block the first paint.</li>
+              <li><b>Fails safely:</b> the renderer starts inside a <code>try/catch</code>, and content only hides itself when JavaScript is running, so the page still works without WebGL or JavaScript.</li>
+              <li><b>Locked-down loading:</b> a Content Security Policy only lets scripts, styles, fonts and connections come from known places, and three.js carries a Subresource Integrity hash, so a tampered copy from the CDN won't run.</li>
+              <li><b>No injected markup:</b> the image viewer is built with DOM calls rather than HTML strings, and captions are escaped, so text can't turn into code.</li>
+            </ul>`)}`
+      },
+      {
+        title: "Testing",
+        html: `
+          <p>I tested on a phone sized screen, a laptop, a tablet and a very wide monitor, plus Lighthouse and the live site. Most of these found something to fix, and the rest confirmed things worked.</p>
+          ${stats([["5.6s → 1.5s", "first paint on a phone, after loading the scripts in the background"], ["100", "Lighthouse accessibility, phone and desktop"], ["100", "best practices, phone and desktop"], ["100", "SEO, phone and desktop"]])}
+          <p>Performance is the honest exception. It scores in the mid 90s on desktop, but lower on phones, around 50 to 70 in simulated phone tests depending on the run. The starfield and the slow intro take time to draw, and that's a trade I've chosen to keep, so the work above went into making it feel smooth rather than chasing the number.</p>
+          <div class="test-log" data-src="testing.md"><p>Loading the testing log...</p></div>
+          <p class="test-source">This table is built from <a href="${TEST_LOG_URL}">testing.md</a> in the repo, my running log of every test and fix.</p>`
+      },
+      {
+        title: "What I'd do differently",
+        html: `
+          <ul>
+            <li><b>Test on a real phone from day one.</b> Most of the smoothness work came after the site already felt laggy on mine. Checking early would have caught it sooner.</li>
+            <li><b>Settle the art direction before the detail.</b> I built and then dropped a few directions, like a full map and travellers walking down the page, before landing on the ink scenes.</li>
+            <li><b>Start the testing log at the beginning.</b> I pieced the early rows together from my commits. Logging as I go keeps it complete.</li>
+          </ul>`
       }
     ]
   },
