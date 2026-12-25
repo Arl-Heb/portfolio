@@ -70,3 +70,28 @@ for (const slug of ["clash-hub", "car-insurance", "alley-apparel", "fixit"]) {
     expect(Math.abs(await height() - before)).toBeLessThanOrEqual(8);
   });
 }
+
+// the paper grain is a layer over the whole screen. over a dark screenshot or
+// a recording it showed as white speckle, so case studies sit above it
+test("the paper grain never sits over a case study's pictures", async ({ page }) => {
+  const stack = () => page.evaluate(() => ({
+    content: Number(getComputedStyle(document.querySelector("main")).zIndex),
+    paper: Math.max(...[...document.querySelectorAll(".paper, .paper-aged")].map(el => Number(getComputedStyle(el).zIndex))),
+    navbar: Number(getComputedStyle(document.querySelector(".navbar")).zIndex),
+  }));
+  // the other pages keep the grain over everything, which is the look
+  await page.goto("/#about");
+  await expect(page.locator("#aboutView")).toBeVisible();
+  const about = await stack();
+  expect(about.content).toBeLessThan(about.paper);
+  for (const slug of ["nexus-bioai", "clash-hub", "arlo"]) {
+    await page.goto("/#" + slug);
+    await expect(page.locator("#caseView h1")).toBeVisible();
+    const order = await stack();
+    expect(order.content, slug).toBeGreaterThan(order.paper);
+    // and the navbar is still on top of the page
+    expect(order.navbar, slug).toBeGreaterThan(order.content);
+    // the page behind the pictures still has its grain
+    expect(await page.locator("#caseView").evaluate(el => getComputedStyle(el).backgroundImage), slug).toContain("feTurbulence");
+  }
+});

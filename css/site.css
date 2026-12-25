@@ -4438,6 +4438,23 @@ html:has(.frame-app) main {
   z-index: 3;
 }
 
+/* the same grain showed through the dark screenshots, graphs and recording on
+   the NEXUS BioAI page, which has no app frames. so every case study lifts
+   its content above the paper now, whatever kind of pictures it has, and a
+   new project can't bring the problem back. the other pages keep the grain
+   over their content */
+body[data-view="case"] main {
+  z-index: 3;
+}
+
+/* a case study has a dark panel behind it so the words are easy to read. now
+   that it sits above the paper it would hide the grain and go flat, so the
+   panel carries the same grain tile itself: under the pictures, not over them */
+body[data-view="case"] .case {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
 /* ~~~ Projects on a phone ~~~
    each project used to fill most of a phone screen (badges, a big picture,
    the text, the result and two rows of tags), so the page was nearly eleven
