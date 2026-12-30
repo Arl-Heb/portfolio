@@ -73,6 +73,10 @@ const BIG_IMAGES = {
   "hs-lineup.webp": 1600, "hs-peppers.webp": 1600, "hs-scroll-poster.webp": 1120, "hs-still.webp": 1600,
   "sr-before.webp": 2000, "sr-game.webp": 2000, "sr-start.webp": 2000, "sr-tiers.webp": 2000,
   "tm-after.webp": 2000, "tm-report.webp": 2000,
+  "cy-box.webp": 1600, "cy-cover.webp": 1600, "cy-inside.webp": 1600, "cy-storm.webp": 1600,
+  "cy-unwind.webp": 1600, "onz-card.webp": 1600, "onz-combs.webp": 1600, "onz-cover.webp": 1600,
+  "onz-earth.webp": 1600, "onz-library.webp": 1600, "onz-pier.webp": 1600, "onz-square.webp": 1600,
+  "onz-tour-poster.webp": 1280, "onz-wanaka.webp": 1600,
   "tm.webp": 2000
 };
 
@@ -254,6 +258,21 @@ function clip(src, caption, poster, frame) {
   const video = `<video src="img/${esc(src)}"${poster ? ` poster="img/${esc(poster)}"${dims(poster)}` : ""} autoplay muted loop playsinline preload="metadata"></video>`;
   return `<figure class="cs-fig wide cs-clip${frame === "app" ? " app" : ""}">
     ${frame === "app" ? appFrame(video) : video}
+    <figcaption>${esc(caption)}</figcaption>
+  </figure>`;
+}
+
+// a longer film with its own play button. unlike clip() it doesn't start by
+// itself: the page shows a still picture, and the film is only fetched once
+// play is pressed (app.js swaps the picture for the video then). so it can be
+// sharper than a looping clip without costing anyone their data. label is
+// what the button says, eg how long the film is
+function film(src, caption, poster, label) {
+  return `<figure class="cs-fig wide cs-clip cs-film" data-film="img/${esc(src)}">
+    <div class="film-box">
+      <img class="film-poster" src="img/${esc(poster)}"${dims(poster)} alt="" loading="lazy" decoding="async">
+      <button type="button" class="btn btn-main film-play"><span aria-hidden="true">▶</span> ${esc(label || "Play the film")}</button>
+    </div>
     <figcaption>${esc(caption)}</figcaption>
   </figure>`;
 }
@@ -706,6 +725,157 @@ window.PROJECTS = [
     ]
   },
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Open New Zealand
+  // ongoing, so it carries status: "Ongoing" (the tag beside its name). every
+  // fact here is from the repo's README, code and tests: what is measured,
+  // what is traced from photos and what is guessed is written down there for
+  // each place. the film and the pictures are recorded from the site itself
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "open-new-zealand",
+    status: "Ongoing",
+    orbit: false,
+    hasStar: false,
+    tldr: { problem: "I came across an open world map you can walk around in 3D, and New Zealand wasn't on it.", role: "Solo: research, design and build", did: "Built a globe that flies in to New Zealand and four places you can walk around, each one researched from laser scans, aerial photos and public records before any of it was modelled.", result: "Four places so far, each with a written record of what is measured, what is traced from photos and what is guessed.", evidence: ["A short film: the flight in, then all four places.", "The idea"] },
+    short: "New Zealand in 3D in the browser. Fly in from space, pick a place and walk around it. Each place is researched from real survey data first.",
+    result: "Four places so far, each with a written record of what is measured, what is traced from photos and what is guessed.",
+    types: ["dev", "design"],
+    title: "Open New Zealand",
+    info: "Personal project · Three.js, TypeScript, Python, Blender",
+    summary: "New Zealand in 3D, in the browser. It opens on the whole Earth, flies in to New Zealand and puts a dot on each place I've built. Pick a dot to drop in and walk around. Every place starts as research: laser scans, aerial photos and public records, with notes on what is measured and what is guessed. It's ongoing, and I'm adding places as I go.",
+    tags: ["Three.js", "TypeScript", "Python", "Blender", "Research", "Open data", "Performance"],
+    cover: "onz-cover.webp",
+    facts: [
+      ["My role", "Solo: research, design and build"],
+      ["Stack", "TypeScript, Vite and Three.js for the site. Python and Blender scripts for the land and the models. Deployed on Vercel"],
+      ["Places so far", "New Brighton Pier, Tuia Te Tangata, The Square in Palmerston North and That Wānaka Tree"],
+      ["Built from", "LINZ 1 m laser scans and aerial photos, OpenStreetMap and NASA pictures of the Earth"],
+      ["Status", "Ongoing. More places to come"]
+    ],
+    links: [["Open the live site", "https://open-new-zealand.vercel.app/"]],
+    sections: [
+      {
+        title: "The idea",
+        html: `
+          <p>I came across an open world map, the kind where you pick a spot on the globe and walk around it in 3D. New Zealand wasn't on it. So I started building it.</p>
+          <p>It opens on the whole Earth, turns, and flies in to New Zealand, still on the curve of the globe. Each place I've built has a dot. Pick one, press Walk here, and you drop through the cloud to stand there.</p>
+          ${film("onz-tour.mp4", "The flight in, then all four places. Recorded from the site at full quality, frame by frame. No sound", "onz-tour-poster.webp", "Play the film (35 seconds)")}
+          ${stats([["4", "places you can walk around"], ["28", "spots to jump to"], ["1 m", "laser scan under every place"]])}
+          <p class="cs-callout">This one is ongoing, and I'd love suggestions for places. If there's somewhere in New Zealand you think should be on the map, <a href="#contact">tell me</a>.</p>`
+      },
+      {
+        title: "Try it",
+        html: `
+          <p>The live site. It's a big 3D scene, so it's at its best on a computer. On a slower device it switches itself to a lighter picture and says so.</p>
+          ${live("https://open-new-zealand.vercel.app/", "Open New Zealand", "browser", "onz-cover.webp", ["Watch the flight in, or press Skip", "Pick a dot, then press Walk here", "Drag to look, click or use W A S D to walk", "Press the sky button for sunrise and night"])}`
+      },
+      {
+        title: "Research first",
+        html: `
+          <p>Most of the work on a place happens before anything is modelled. I find out what has been surveyed, what I can measure from it, and what I'll have to work out from photos. Only then do I build.</p>
+          <p>The ground under every place is a 1 m laser scan from Land Information New Zealand, with their aerial photo laid over it. So the hills, the beach and the mountains behind are the real heights, and trees stand where the scan found treetops, at the height it measured.</p>
+          <p>I write down how sure I am of everything. Each place has its own record of what is measured, what is traced from photos and what is a guess.</p>
+          ${dataTable(["Place", "Measured", "Traced from photos", "By eye or guessed"], [
+            ["New Brighton Pier", "Deck height, length and width, the columns, lamps, library and clock tower, from the laser scan and aerial photo", "The library's rooms, placed from its own virtual tour and good to about a metre", "Railing, benches and plaques are shaped by eye. The library's furniture is a close guess. Waves and tide are made up"],
+            ["Tuia Te Tangata", "Where the two combs stand, their lean and their height of about 4.7 m, matched to the laser scan and good to roughly 10 cm", "The outline, zigzags, ring and teeth. Each of about 14,000 plants stands on a dot seen in the aerial photo", "The depth of the cuts, and which kind each plant is"],
+            ["The Square", "The ground, trees, clock tower, monuments and building heights. Paths, beds, ponds and paving are traced from the aerial photo", "Building fronts, signs and monuments, from street pictures, videos and visitors' photos", "Lamp and bollard spacing, statue faces, the words on plaques and what's inside the shops"],
+            ["That Wānaka Tree", "Its height of 7.5 m above the lake and its 36 cm trunk, from the New Zealand Tree Register. The beach, trees and mountains are from laser scans", "Every limb, traced over a photo of the bare tree, with its depth from a second photo taken from another side", "The lake bed, as no scan reaches it, the tilt of the driftwood log and the size of the waves"]
+          ])}
+          ${pair("onz-wanaka.webp", "That Wānaka Tree: every limb traced, on the real shoreline", "onz-combs.webp", "Tuia Te Tangata: placed to roughly 10 cm from the laser scan", "browser")}
+          <p>The combs and the willow were traced over free-to-use photos. Street pictures and visitors' photos were only looked at, and none of them are in the site.</p>
+          ${more("The rules I keep to", "Photos, artworks, signs and people", `
+            <ul>
+              <li><b>Photos.</b> The shapes of the combs and the willow were worked out from free-to-use photos on Wikimedia Commons. Street pictures were only looked at. None of them are shown on the site.</li>
+              <li><b>Artworks.</b> Tuia Te Tangata is by Warren Warbrick (Rangitāne), and the site says so. The monuments and artworks in The Square belong to their makers and to the city, so they're simple likenesses shaped by eye.</li>
+              <li><b>Words.</b> The information boards carry my own words and a plain picture, not a copy of the real ones.</li>
+              <li><b>People.</b> There are no people and no cars in any place.</li>
+              <li><b>Dates.</b> Each place is tied to a date. The Square and the New Brighton town side are as they were in December 2026.</li>
+            </ul>`)}
+          ${more("Where the data comes from", "Every source and its licence", `
+            <ul>
+              <li><b>Heights, aerial photos and satellite pictures.</b> Toitū Te Whenua Land Information New Zealand and its data partners, CC BY 4.0, changed for this site.</li>
+              <li><b>The Earth, city lights, clouds and stars.</b> NASA Earth Observatory, NASA GIBS and the NASA Scientific Visualization Studio's star maps, with Gaia data from the European Space Agency.</li>
+              <li><b>Roads, building outlines and jetties.</b> OpenStreetMap contributors, ODbL.</li>
+              <li><b>Ground, bark and leaf textures, and the skies.</b> Poly Haven and ambientCG, CC0.</li>
+              <li><b>The willow's size.</b> The New Zealand Tree Register.</li>
+              <li><b>Ideas.</b> EarthImagined and Lisboa. The pier follows the way Lisboa is made, in code written for this site. No code or pictures were copied from either.</li>
+            </ul>
+            <p>The site has its own credits page, and every place links to it.</p>`)}`
+      },
+      {
+        title: "From a scan to a place you can walk",
+        html: `
+          <p>Each place goes through the same steps, and each step is a script, so a place can be built again from scratch.</p>
+          <ol>
+            <li><b>Fetch.</b> A Python script downloads the laser scan and aerial photo for a square around the place, and the roads and building outlines from OpenStreetMap.</li>
+            <li><b>Plan.</b> I trace the paths, garden beds, paving and kerbs by hand from the aerial photo into a plan file, in metres.</li>
+            <li><b>Build.</b> Blender scripts turn the plan into models: the pier, the library and its clock tower, the combs, The Square's buildings and monuments.</li>
+            <li><b>Bake.</b> More Python turns the land, the shade and the skies into files small enough for a browser.</li>
+            <li><b>Walk.</b> The place goes in one list with its latitude, longitude and a few spots to jump to, and its dot appears on the globe.</li>
+          </ol>
+          ${pair("onz-pier.webp", "New Brighton Pier: a 300 metre walk out over the surf", "onz-library.webp", "Inside the library at the foot of the pier", "browser")}
+          ${fig("onz-square.webp", "The Square, Te Marae o Hine, in Palmerston North", "browser")}
+          <p>You can walk into the library from the street, up the steel stair and out of the upper door on to the pier. No floor plan is public, so its rooms are placed from measurements taken off the library's own virtual tour.</p>
+          ${more("What's real and what's filled in", "Ground, trees, grass, far buildings and the sky", `
+            <ul>
+              <li><b>Ground and mountains.</b> Real heights from the scans, finest near by and coarser towards the horizon.</li>
+              <li><b>Trees.</b> Each one stands where the scan found a treetop, at the height it measured.</li>
+              <li><b>Grass.</b> Scattered by rule.</li>
+              <li><b>Buildings in the distance.</b> Real outlines and heights, with made-up walls and windows.</li>
+              <li><b>The sky.</b> Each place has three: day, sunrise or sunset, and night.</li>
+              <li><b>The edge.</b> Each place has a line you can't walk past, drawn where the carefully built part ends.</li>
+            </ul>`)}`
+      },
+      {
+        title: "The globe",
+        html: `
+          <p>The Earth isn't a picture on a ball. For every pixel, the code follows the line of sight through the air and the clouds down to the ground.</p>
+          ${pair("onz-earth.webp", "It opens on the whole Earth, then turns towards the Pacific", "onz-card.webp", "Pick a dot and the camera drops in over it", "browser")}
+          ${more("Four details in it", "The clouds, the stars, the mountains and the sharp pieces", `
+            <ul>
+              <li><b>The clouds.</b> One real day: 10 February 2020.</li>
+              <li><b>The stars.</b> They're in their real places.</li>
+              <li><b>The mountains.</b> New Zealand's are drawn 3.4 times taller than life, and the air and clouds thicker, so they show from space.</li>
+              <li><b>Sharp pieces.</b> The country is cut into tiles that load as you zoom in, down to 14 m detail around each place, with the roads drawn on.</li>
+            </ul>`)}`
+      },
+      {
+        title: "Running on what you've got",
+        html: `
+          <p>A scene this size won't run the same on every device, so the site watches how it's really going. It never guesses from the make of a phone.</p>
+          <p>It times each frame. If a view runs slowly, the picture is drawn a little softer first. If it's still under 22 frames a second at its softest, twice in a row, the view opens again in Eco at the same spot and says so.</p>
+          ${more("The rest of how it copes", "Eco mode, phones that save battery, and loading", `
+            <ul>
+              <li><b>Eco by hand.</b> There's an Eco button, and the choice is remembered. Someone who turns Eco off is left alone, unless the full picture can't run at all.</li>
+              <li><b>Phones saving battery.</b> A phone that holds itself at 30 frames a second isn't struggling, so it gets its sharp picture back.</li>
+              <li><b>Trying again.</b> After two weeks the full picture is tried again, in case the device was only hot or busy that day.</li>
+              <li><b>Loading early.</b> Opening a place's card starts fetching its files, so they're waiting when you press Walk here. Only the first sky is waited for.</li>
+              <li><b>Keeping files.</b> Every file carries a code for its folder's contents, so a browser keeps it until that folder changes.</li>
+            </ul>`)}`
+      },
+      {
+        title: "Testing",
+        html: `
+          <p>One test walks around like a visitor, on a computer and on a phone-sized screen, and checks nothing breaks.</p>
+          ${more("What the walk checks", "The globe, walking, the pier, the library and phones", `
+            <ul>
+              <li><b>The globe.</b> It opens on the whole Earth and flies in by itself. Drag turns it, the wheel zooms, and there's one dot for each place with names that can all be pressed and don't overlap.</li>
+              <li><b>Walking.</b> The keys walk and run, drag turns the view, and click to walk works at every spot. Wandering at random stays on land.</li>
+              <li><b>The pier.</b> You start up on the deck, the railing holds, you can walk on the sand underneath and you stop in the shallows. The deck, stairs and beach join up with no falls.</li>
+              <li><b>The library.</b> There's a way in from the street, up the stair and out to the pier, and every room can be reached.</li>
+              <li><b>Phones.</b> Every place opens by tap, the picture is solid under all three skies, the thumb pad walks and the page doesn't spill sideways.</li>
+            </ul>`)}
+          <p>What isn't covered yet: the walk runs in one browser engine, Chromium. It isn't set up for Firefox and Safari's engine yet, the way my other 3D sites are.</p>`
+      },
+      {
+        title: "What's next",
+        html: `
+          <p>More places. Each one starts the same way, by checking what has been scanned and what free-to-use photos exist, so some places will be quicker than others.</p>
+          <p>If you know a place that deserves a dot, <a href="#contact">I'd love to hear it</a>.</p>`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   // Hot Sauce 3D
   // an unofficial concept, so the disclaimer stays in the summary, the facts
   // and the first section. facts come from the repo's code and its README.
@@ -818,6 +988,122 @@ window.PROJECTS = [
               <li><b>Things going wrong.</b> No 3D support, a missing texture, a download that never finishes, and the graphics card dropping out.</li>
               <li><b>Every screen.</b> Seven sizes, from a 320 by 568 phone to a 2560 by 1080 ultrawide. No sideways scrolling, every scene's text fits, and everything you can tap is at least 44 pixels tall.</li>
               <li><b>The quality control.</b> The unit tests check it drops one step at a time, skips a step when it's really struggling, climbs back when things improve, and ignores the gap after switching tabs.</li>
+            </ul>`)}`
+      }
+    ]
+  },
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // Cyclone 3D
+  // sits under "3D websites" on the Projects page (shelf: "3d"), off the ring
+  // and without a star. an unofficial concept, so the disclaimer stays in the
+  // summary, the facts and the first section. facts come from the repo's code,
+  // its tests and its README. the pictures and the recording are of the site
+  // built from that repo
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  {
+    slug: "cyclone-3d",
+    shelf: "3d",
+    orbit: false,
+    hasStar: false,
+    tldr: { problem: "A second scroll-through 3D site, this time for an ice block that comes apart as you scroll.", role: "Solo: design and build", did: "Built a four-scene site around a Cyclone ice block. It unwinds into two ropes of ice, stands in a storm of fruit and drops into its box, with every shape made in code.", result: "Four scenes on one scroll with no 3D model files, and a single-file copy that opens with a double click and no internet.", evidence: ["A recording of the whole scroll, from the headline to the box.", "The idea"] },
+    short: "A scroll-through 3D site for a Cyclone ice block. It unwinds, stands in a storm of fruit and drops into its box.",
+    result: "Four scenes on one scroll with no 3D model files, and a single-file copy that opens with a double click and no internet.",
+    types: ["dev", "design"],
+    title: "Cyclone 3D",
+    info: "Concept site · Three.js, TypeScript",
+    summary: "A one page 3D site for the Streets Cyclone ice block. Scroll and it comes undone into two ropes of ice round a peach middle, a storm of fruit blows round it, and it ends in an open box of six. It's an unofficial design concept, not connected to Streets or Unilever, and nothing is for sale.",
+    tags: ["Three.js", "TypeScript", "3D", "Shaders", "Animation", "Accessibility", "Testing"],
+    cover: "cy-cover.webp",
+    facts: [
+      ["My role", "Solo: design and build"],
+      ["Stack", "TypeScript, Vite, Three.js and Lenis, deployed on Vercel"],
+      ["3D model files", "None. The ice, the fruit, the box and the lighting are made in code"],
+      ["Status", "Unofficial design concept, not connected to Streets or Unilever"]
+    ],
+    links: [["Open the live site", "https://cyclone-3d.vercel.app/"]],
+    sections: [
+      {
+        title: "The idea",
+        html: `
+          <p>After Hot Sauce 3D I built another site that plays as you scroll, this time around a Streets Cyclone ice block. A Cyclone isn't a solid block. It's one red rope and one green rope of ice wound round a pale peach middle, and that's what the site is about.</p>
+          <p>It starts wound up tight with the headline wrapped round it. Scroll and it comes undone, a storm of peach, pineapple and blueberry blows round it, and it drops through the open lid of a box of six. The sky goes through one summer day on the way: morning, noon, a storm, then dusk.</p>
+          ${clip("cy-scroll.mp4", "The whole scroll, recorded from the full quality version", "cy-scroll-poster.webp")}
+          ${stats([["4", "scenes on one scroll"], ["0", "3D model files"], ["3", "strengths of wind"]])}
+          <p class="cs-callout">This is an unofficial design concept. It isn't made by, endorsed by or connected to Streets or Unilever, and nothing is for sale. The names, logos and box design belong to their owner.</p>`
+      },
+      {
+        title: "Try it",
+        html: `
+          <p>The live site. This frame is short, so the site lays itself out the way it does on a small screen. Open it in its own tab on a computer for the wide layout.</p>
+          ${live("https://cyclone-3d.vercel.app/", "Cyclone 3D", "browser", "cy-cover.webp", ["Scroll to play it, and scroll back up to rewind", "Drag the ice block to turn it, or tap it for a shake", "Wind it back up, then pick how hard the wind blows", "Tap the box to shut the lid"])}`
+      },
+      {
+        title: "Made in code",
+        html: `
+          <p>There are no 3D model files to download. The only pictures in the 3D are the printed sides of the box.</p>
+          ${pair("cy-unwind.webp", "Scene two: the ropes come undone", "cy-storm.webp", "Scene three: the fruit storm", "browser")}
+          ${more("How each part is made", "The ice block, the unwinding, the fruit, the storm, the headline, the box, the lighting and the sky", `
+            <ul>
+              <li><b>The ice block.</b> Its sizes were measured off a photo of the real thing. One sum says how far each rope sticks out at any height and angle, and the same sum picks its colours.</li>
+              <li><b>The frost.</b> A thin, patchy layer like it's straight out of the freezer, dark down in the grooves, with light glowing back out round the edges.</li>
+              <li><b>Coming undone.</b> The graphics card does the unwinding. As each rope gets wider it goes round fewer times, the same as a real spring, and it lets go at the top first.</li>
+              <li><b>The fruit.</b> Peach slices, pineapple rings, blueberries with their little crowns and chips of ice, each built from a few patches of surface. They land in the same spots on every visit.</li>
+              <li><b>The storm.</b> Everything goes round the ice block in one funnel, narrow at the bottom and wide at the top. The streaky ribbons of wind are moved by the graphics card, so they cost next to nothing.</li>
+              <li><b>Fruit up close.</b> The blurry pieces right in front of the camera are a picture of each fruit, blurred once. That's far cheaper than working out real depth of field on every frame.</li>
+              <li><b>The headline.</b> It's printed on a long ribbon that winds down round the ice block and flies off as you start to scroll. The real heading is still in the page for screen readers and search.</li>
+              <li><b>The box.</b> Built like a real cardboard one: five thin panels, a lid hinged along the back and two little flaps.</li>
+              <li><b>The lighting.</b> A pretend photo studio made of glowing panels, which is what you see reflected in the ice. That saves downloading a big lighting file.</li>
+              <li><b>The sky.</b> One flat shape covering the screen, with the colours and clouds worked out by the graphics card. Each new sky spirals in from the middle.</li>
+            </ul>`)}`
+      },
+      {
+        title: "Things you can play with",
+        html: `
+          <ul>
+            <li><b>Turn it.</b> Drag the ice block, or use the arrow keys. Up and down still belong to the page, so it never blocks scrolling.</li>
+            <li><b>Shake it.</b> A tap gives it a shake.</li>
+            <li><b>Wind it back up.</b> A button winds the ropes back on, or lets them go again.</li>
+            <li><b>Pick the wind.</b> Breeze, Gust or Cyclone.</li>
+            <li><b>Shut the lid.</b> At the end, tap the box to open and shut it.</li>
+          </ul>
+          ${fig("cy-box.webp", "Scene four: an open box of six, at dusk", "browser")}
+          <p>The headings join in. Each one is cut into letters so it can do what its scene is doing: one hangs loose, one gets blown about and one gets squashed by the lid. Screen readers still get each heading in one go.</p>
+          <p>Every frame is worked out from the scroll position alone, so scrolling back up plays the whole thing in reverse.</p>`
+      },
+      {
+        title: "After the 3D",
+        html: `
+          <p>The last screen has two buttons, Ingredients and Where to buy. Each opens its own page with its own address, and the 3D takes a rest while one is open.</p>
+          ${fig("cy-inside.webp", "The ingredients page: bands of colour slide past the unwound ice block", "browser")}
+          <p>The ingredients are off the label on the Streets New Zealand site, as it was in December 2026, with a note to check the pack for allergies because recipes change.</p>`
+      },
+      {
+        title: "When things go wrong",
+        html: `
+          <p>The 3D is the fun part, but nothing depends on it. Without it you get a still picture and every word.</p>
+          ${more("What it does about each one", "No 3D, a missing file, a slow connection, a slow device and motion turned off", `
+            <ul>
+              <li><b>No 3D support.</b> The still picture shows, with all the words.</li>
+              <li><b>A missing texture.</b> It falls back to the picture.</li>
+              <li><b>A download that never finishes.</b> It gives up after 20 seconds and shows the picture.</li>
+              <li><b>No scripts at all.</b> The loading screen still clears.</li>
+              <li><b>The graphics card dropping out.</b> The 3D comes back.</li>
+              <li><b>A device that struggles.</b> The resolution steps down. It's quick to drop, slow to climb back, and stops trying after it's been wrong twice, so it can't flick between two sizes forever.</li>
+              <li><b>Motion turned off.</b> No gliding and no fading.</li>
+            </ul>`)}
+          <p>There's also a single-file copy of the whole site. Double click it and it opens, with no internet needed.</p>`
+      },
+      {
+        title: "Testing",
+        html: `
+          <p>The browser tests are set up for Chromium, Firefox, WebKit and a phone-sized screen, with unit tests for the part that picks the resolution.</p>
+          ${more("What the tests cover", "Scrolling, playing with it, getting around, things going wrong and screen sizes", `
+            <ul>
+              <li><b>Scrolling.</b> It loads cleanly all the way down, the text holds still while its scene plays, and scrolling back up gives the same picture.</li>
+              <li><b>Playing with it.</b> The ice block turns with the keyboard and by dragging, the ropes, wind and box all respond, and the headings act out what the ice block is doing.</li>
+              <li><b>Getting around.</b> Links land where they say, the phone menu works by tap and keyboard, the skip link is the first stop and jumps to the end, and a link straight to a page opens it.</li>
+              <li><b>Things going wrong.</b> Everything in the list above has its own test.</li>
+              <li><b>Every screen.</b> Seven sizes, from a 320 by 568 phone to a 2560 by 1080 ultrawide. No sideways scrolling, every scene's text fits on the screen and everything is big enough to tap.</li>
             </ul>`)}`
       }
     ]
