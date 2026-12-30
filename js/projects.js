@@ -75,7 +75,7 @@ const BIG_IMAGES = {
   "tm-after.webp": 2000, "tm-report.webp": 2000,
   "cy-box.webp": 1600, "cy-cover.webp": 1600, "cy-inside.webp": 1600, "cy-storm.webp": 1600,
   "cy-unwind.webp": 1600, "onz-card.webp": 1600, "onz-combs.webp": 1600, "onz-cover.webp": 1600,
-  "onz-earth.webp": 1600, "onz-library.webp": 1600, "onz-pier.webp": 1600, "onz-square.webp": 1600,
+  "onz-earth.webp": 1600, "onz-hall.webp": 1600, "onz-station.webp": 1600, "onz-library.webp": 1600, "onz-pier.webp": 1600, "onz-square.webp": 1600,
   "onz-tour-poster.webp": 1280, "onz-wanaka.webp": 1600,
   "tm.webp": 2000
 };
@@ -729,26 +729,27 @@ window.PROJECTS = [
   // ongoing, so it carries status: "Ongoing" (the tag beside its name). every
   // fact here is from the repo's README, code and tests: what is measured,
   // what is traced from photos and what is guessed is written down there for
-  // each place. the film and the pictures are recorded from the site itself
+  // each place. the film and the pictures are recorded from the site itself.
+  // the page is kept short on purpose: the detail sits in closed parts
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "open-new-zealand",
     status: "Ongoing",
     orbit: false,
     hasStar: false,
-    tldr: { problem: "I came across an open world map you can walk around in 3D, and New Zealand wasn't on it.", role: "Solo: research, design and build", did: "Built a globe that flies in to New Zealand and four places you can walk around, each one researched from laser scans, aerial photos and public records before any of it was modelled.", result: "Four places so far, each with a written record of what is measured, what is traced from photos and what is guessed.", evidence: ["An 18 second film: the flight in, then all four places.", "The idea"] },
+    tldr: { problem: "I came across an open world map you can walk around in 3D, and New Zealand wasn't on it.", role: "Solo: research, design and build", did: "Built a globe that flies in to New Zealand and five places you can walk around, each one researched from laser scans, aerial photos and public records before any of it was modelled.", result: "Five places so far, each with a written record of what is measured, what is traced from photos and what is guessed.", evidence: ["A short film: the flight in, then all five places.", "The idea"] },
     short: "New Zealand in 3D in the browser. Fly in from space, pick a place and walk around it. Each place is researched from real survey data first.",
-    result: "Four places so far, each with a written record of what is measured, what is traced from photos and what is guessed.",
+    result: "Five places so far, each with a written record of what is measured, what is traced from photos and what is guessed.",
     types: ["dev", "design"],
     title: "Open New Zealand",
     info: "Personal project · Three.js, TypeScript, Python, Blender",
-    summary: "New Zealand in 3D, in the browser. It opens on the whole Earth, flies in to New Zealand and puts a dot on each place I've built. Pick a dot to drop in and walk around. Every place starts as research: laser scans, aerial photos and public records, with notes on what is measured and what is guessed. It's ongoing, and I'm adding places as I go.",
+    summary: "New Zealand in 3D, in the browser. It opens on the whole Earth, flies in to New Zealand and puts a dot on each place I've built. Pick a dot to drop in and walk around. Every place starts as research, with notes on what is measured and what is guessed. It's ongoing, and I'm adding places as I go.",
     tags: ["Three.js", "TypeScript", "Python", "Blender", "Research", "Open data", "Performance"],
     cover: "onz-cover.webp",
     facts: [
       ["My role", "Solo: research, design and build"],
       ["Stack", "TypeScript, Vite and Three.js for the site. Python and Blender scripts for the land and the models. Deployed on Vercel"],
-      ["Places so far", "New Brighton Pier, Tuia Te Tangata, The Square in Palmerston North and That Wānaka Tree"],
+      ["Places so far", "New Brighton Pier, Tuia Te Tangata, The Square in Palmerston North, That Wānaka Tree and Dunedin Railway Station"],
       ["Built from", "LINZ 1 m laser scans and aerial photos, OpenStreetMap and NASA pictures of the Earth"],
       ["Status", "Ongoing. More places to come"]
     ],
@@ -758,9 +759,9 @@ window.PROJECTS = [
         title: "The idea",
         html: `
           <p>I came across an open world map, the kind where you pick a spot on the globe and walk around it in 3D. New Zealand wasn't on it. So I started building it.</p>
-          <p>It opens on the whole Earth, turns, and flies in to New Zealand, still on the curve of the globe. Each place I've built has a dot. Pick one, press Walk here, and you drop through the cloud to stand there.</p>
-          ${film("onz-tour.mp4", "The flight in, then all four places. Recorded from the site at full quality, frame by frame. No sound", "onz-tour-poster.webp", "Play the film (18 seconds)")}
-          ${stats([["4", "places you can walk around"], ["28", "spots to jump to"], ["1 m", "laser scan under every place"]])}
+          <p>It opens on the whole Earth and flies in to New Zealand. Each place I've built has a dot. Pick one, press Walk here, and you drop through the cloud to stand there.</p>
+          ${film("onz-tour.mp4", "The flight in, then all five places. Recorded from the site at full quality, frame by frame. No sound", "onz-tour-poster.webp", "Play the film (19 seconds)")}
+          ${stats([["5", "places you can walk around"], ["36", "spots to jump to"], ["1 m", "laser scan under every place"]])}
           <p class="cs-callout">This one is ongoing, and I'd love suggestions for places. If there's somewhere in New Zealand you think should be on the map, <a href="#contact">tell me</a>.</p>`
       },
       {
@@ -772,24 +773,26 @@ window.PROJECTS = [
       {
         title: "Research first",
         html: `
-          <p>Most of the work on a place happens before anything is modelled. I find out what has been surveyed, what I can measure from it, and what I'll have to work out from photos. Only then do I build.</p>
-          <p>The ground under every place is a 1 m laser scan from Land Information New Zealand, with their aerial photo laid over it. So the hills, the beach and the mountains behind are the real heights, and trees stand where the scan found treetops, at the height it measured.</p>
-          <p>I write down how sure I am of everything. Each place has its own record of what is measured, what is traced from photos and what is a guess.</p>
-          ${dataTable(["Place", "Measured", "Traced from photos", "By eye or guessed"], [
-            ["New Brighton Pier", "Deck height, length and width, the columns, lamps, library and clock tower, from the laser scan and aerial photo", "The library's rooms, placed from its own virtual tour and good to about a metre", "Railing, benches and plaques are shaped by eye. The library's furniture is a close guess. Waves and tide are made up"],
-            ["Tuia Te Tangata", "Where the two combs stand, their lean and their height of about 4.7 m, matched to the laser scan and good to roughly 10 cm", "The outline, zigzags, ring and teeth. Each of about 14,000 plants stands on a dot seen in the aerial photo", "The depth of the cuts, and which kind each plant is"],
-            ["The Square", "The ground, trees, clock tower, monuments and building heights. Paths, beds, ponds and paving are traced from the aerial photo", "Building fronts, signs and monuments, from street pictures, videos and visitors' photos", "Lamp and bollard spacing, statue faces, the words on plaques and what's inside the shops"],
-            ["That Wānaka Tree", "Its height of 7.5 m above the lake and its 36 cm trunk, from the New Zealand Tree Register. The beach, trees and mountains are from laser scans", "Every limb, traced over a photo of the bare tree, with its depth from a second photo taken from another side", "The lake bed, as no scan reaches it, the tilt of the driftwood log and the size of the waves"]
-          ])}
+          <p>Most of the work on a place happens before anything is modelled. I find out what has been surveyed, what I can measure from it, and what I'll have to work out from photos. Then I write down how sure I am of each part.</p>
+          <p>The ground under every place is a 1 m laser scan from Land Information New Zealand, so the hills, the beach and the mountains are the real heights.</p>
+          <p class="cs-callout">I don't live near most of these places, so I'm relying on my sources, not my own eyes. If you know one of them and something looks wrong, please <a href="#contact">tell me</a>.</p>
           ${pair("onz-wanaka.webp", "That Wānaka Tree: every limb traced, on the real shoreline", "onz-combs.webp", "Tuia Te Tangata: placed to roughly 10 cm from the laser scan", "browser")}
-          <p>The combs and the willow were traced over free-to-use photos. Street pictures and visitors' photos were only looked at, and none of them are in the site.</p>
-          ${more("The rules I keep to", "Photos, artworks, signs and people", `
+          ${more("What's measured and what's guessed", "A table for each of the five places", `
+            ${dataTable(["Place", "Measured", "Traced from photos", "By eye or guessed"], [
+              ["New Brighton Pier", "Deck height, length and width, the columns, lamps, library and clock tower, from the laser scan and aerial photo", "The library's rooms, placed from its own virtual tour and good to about a metre", "Railing, benches and plaques are shaped by eye. The library's furniture is a close guess. Waves and tide are made up"],
+              ["Tuia Te Tangata", "Where the two combs stand, their lean and their height of about 4.7 m, matched to the laser scan and good to roughly 10 cm", "The outline, zigzags, ring and teeth. Each of about 14,000 plants stands on a dot seen in the aerial photo", "The depth of the cuts, and which kind each plant is"],
+              ["The Square", "The ground, trees, clock tower, monuments and building heights. Paths, beds, ponds and paving are traced from the aerial photo", "Building fronts, signs and monuments, from street pictures, videos and visitors' photos", "Lamp and bollard spacing, statue faces, the words on plaques and what's inside the shops"],
+              ["That Wānaka Tree", "Its height of 7.5 m above the lake and its 36 cm trunk, from the New Zealand Tree Register. The beach, trees and mountains are from laser scans", "Every limb, traced over a photo of the bare tree, with its depth from a second photo taken from another side", "The lake bed, as no scan reaches it, the tilt of the driftwood log and the size of the waves"],
+              ["Dunedin Railway Station", "The outside, from the laser scan and 10 cm aerial photos", "The inside, measured from a virtual tour and about fifty visitors' photos. The mosaic floor, the frieze, the stained glass and the stonework are drawn from scratch", "The stairwell, as no floor plan could be found, the planting in the beds and the backs of rooms seen through windows"]
+            ])}`)}
+          ${more("The rules I keep to", "Photos, artworks, names and people", `
             <ul>
-              <li><b>Photos.</b> The shapes of the combs and the willow were worked out from free-to-use photos on Wikimedia Commons. Street pictures were only looked at. None of them are shown on the site.</li>
+              <li><b>Photos.</b> The combs and the willow were traced over free-to-use photos. Street pictures and visitors' photos were only looked at. None of them are in the site.</li>
               <li><b>Artworks.</b> Tuia Te Tangata is by Warren Warbrick (Rangitāne), and the site says so. The monuments and artworks in The Square belong to their makers and to the city, so they're simple likenesses shaped by eye.</li>
+              <li><b>Names.</b> The roll of honour in the station shows its title and lines only, not the names.</li>
               <li><b>Words.</b> The information boards carry my own words and a plain picture, not a copy of the real ones.</li>
               <li><b>People.</b> There are no people and no cars in any place.</li>
-              <li><b>Dates.</b> Each place is tied to a date. The Square and the New Brighton town side are as they were in December 2026.</li>
+              <li><b>Dates.</b> Each place is tied to a date. The Square and the New Brighton town side are as they were in December 2026, and the station is as it was after its restoration finished in 2024.</li>
             </ul>`)}
           ${more("Where the data comes from", "Every source and its licence", `
             <ul>
@@ -803,19 +806,20 @@ window.PROJECTS = [
             <p>The site has its own credits page, and every place links to it.</p>`)}`
       },
       {
-        title: "From a scan to a place you can walk",
+        title: "How it's built",
         html: `
-          <p>Each place goes through the same steps, and each step is a script, so a place can be built again from scratch.</p>
-          <ol>
-            <li><b>Fetch.</b> A Python script downloads the laser scan and aerial photo for a square around the place, and the roads and building outlines from OpenStreetMap.</li>
-            <li><b>Plan.</b> I trace the paths, garden beds, paving and kerbs by hand from the aerial photo into a plan file, in metres.</li>
-            <li><b>Build.</b> Blender scripts turn the plan into models: the pier, the library and its clock tower, the combs, The Square's buildings and monuments.</li>
-            <li><b>Bake.</b> More Python turns the land, the shade and the skies into files small enough for a browser.</li>
-            <li><b>Walk.</b> The place goes in one list with its latitude, longitude and a few spots to jump to, and its dot appears on the globe.</li>
-          </ol>
+          <p>Each place goes through the same five steps, and each step is a script, so a place can be built again from scratch. Python fetches and prepares the survey data, and Blender scripts build the models.</p>
+          ${pair("onz-station.webp", "Dunedin Railway Station, from its gardens", "onz-hall.webp", "Inside: the booking hall and its mosaic floor", "browser")}
           ${pair("onz-pier.webp", "New Brighton Pier: a 300 metre walk out over the surf", "onz-library.webp", "Inside the library at the foot of the pier", "browser")}
           ${fig("onz-square.webp", "The Square, Te Marae o Hine, in Palmerston North", "browser")}
-          <p>You can walk into the library from the street, up the steel stair and out of the upper door on to the pier. No floor plan is public, so its rooms are placed from measurements taken off the library's own virtual tour.</p>
+          ${more("The five steps", "Fetch, plan, build, bake and walk", `
+            <ol>
+              <li><b>Fetch.</b> A Python script downloads the laser scan and aerial photo for a square around the place, and the roads and building outlines from OpenStreetMap.</li>
+              <li><b>Plan.</b> I trace the paths, garden beds, paving and kerbs by hand from the aerial photo into a plan file, in metres.</li>
+              <li><b>Build.</b> Blender scripts turn the plan into models: the pier, the library and its clock tower, the combs, The Square's buildings and monuments, the station and its hall.</li>
+              <li><b>Bake.</b> More Python turns the land, the shade and the skies into files small enough for a browser.</li>
+              <li><b>Walk.</b> The place goes in one list with its latitude, longitude and a few spots to jump to, and its dot appears on the globe.</li>
+            </ol>`)}
           ${more("What's real and what's filled in", "Ground, trees, grass, far buildings and the sky", `
             <ul>
               <li><b>Ground and mountains.</b> Real heights from the scans, finest near by and coarser towards the horizon.</li>
@@ -824,54 +828,40 @@ window.PROJECTS = [
               <li><b>Buildings in the distance.</b> Real outlines and heights, with made-up walls and windows.</li>
               <li><b>The sky.</b> Each place has three: day, sunrise or sunset, and night.</li>
               <li><b>The edge.</b> Each place has a line you can't walk past, drawn where the carefully built part ends.</li>
-            </ul>`)}`
-      },
-      {
-        title: "The globe",
-        html: `
-          <p>The Earth isn't a picture on a ball. For every pixel, the code follows the line of sight through the air and the clouds down to the ground.</p>
-          ${pair("onz-earth.webp", "It opens on the whole Earth, then turns towards the Pacific", "onz-card.webp", "Pick a dot and the camera drops in over it", "browser")}
-          ${more("Four details in it", "The clouds, the stars, the mountains and the sharp pieces", `
+            </ul>`)}
+          ${more("How the globe is drawn", "The air, the clouds, the stars and the sharp pieces", `
+            <p>The Earth isn't a picture on a ball. For every pixel, the code follows the line of sight through the air and the clouds down to the ground.</p>
+            ${pair("onz-earth.webp", "It opens on the whole Earth, then turns towards the Pacific", "onz-card.webp", "Pick a dot and the camera drops in over it", "browser")}
             <ul>
               <li><b>The clouds.</b> One real day: 10 February 2020.</li>
               <li><b>The stars.</b> They're in their real places.</li>
               <li><b>The mountains.</b> New Zealand's are drawn 3.4 times taller than life, and the air and clouds thicker, so they show from space.</li>
               <li><b>Sharp pieces.</b> The country is cut into tiles that load as you zoom in, down to 14 m detail around each place, with the roads drawn on.</li>
-            </ul>`)}`
-      },
-      {
-        title: "Running on what you've got",
-        html: `
-          <p>A scene this size won't run the same on every device, so the site watches how it's really going. It never guesses from the make of a phone.</p>
-          <p>It times each frame. If a view runs slowly, the picture is drawn a little softer first. If it's still under 22 frames a second at its softest, twice in a row, the view opens again in Eco at the same spot and says so.</p>
-          ${more("The rest of how it copes", "Eco mode, phones that save battery, and loading", `
+            </ul>`)}
+          ${more("Running on what you've got", "A softer picture, Eco mode and loading early", `
+            <p>The site times each frame and never guesses from the make of a phone. If a view runs slowly, the picture is drawn a little softer first. If it's still under 22 frames a second at its softest, twice in a row, the view opens again in Eco at the same spot and says so.</p>
             <ul>
               <li><b>Eco by hand.</b> There's an Eco button, and the choice is remembered. Someone who turns Eco off is left alone, unless the full picture can't run at all.</li>
               <li><b>Phones saving battery.</b> A phone that holds itself at 30 frames a second isn't struggling, so it gets its sharp picture back.</li>
               <li><b>Trying again.</b> After two weeks the full picture is tried again, in case the device was only hot or busy that day.</li>
-              <li><b>Loading early.</b> Opening a place's card starts fetching its files, so they're waiting when you press Walk here. Only the first sky is waited for.</li>
-              <li><b>Keeping files.</b> Every file carries a code for its folder's contents, so a browser keeps it until that folder changes.</li>
-            </ul>`)}`
-      },
-      {
-        title: "Testing",
-        html: `
-          <p>One test walks around like a visitor, on a computer and on a phone-sized screen, and checks nothing breaks.</p>
-          ${more("What the walk checks", "The globe, walking, the pier, the library and phones", `
+              <li><b>Loading early.</b> Opening a place's card starts fetching its files, so they're waiting when you press Walk here.</li>
+            </ul>`)}
+          ${more("How it's tested", "A test that walks around like a visitor", `
+            <p>One test walks around like a visitor, on a computer and on a phone-sized screen, and checks nothing breaks.</p>
             <ul>
               <li><b>The globe.</b> It opens on the whole Earth and flies in by itself. Drag turns it, the wheel zooms, and there's one dot for each place with names that can all be pressed and don't overlap.</li>
               <li><b>Walking.</b> The keys walk and run, drag turns the view, and click to walk works at every spot. Wandering at random stays on land.</li>
-              <li><b>The pier.</b> You start up on the deck, the railing holds, you can walk on the sand underneath and you stop in the shallows. The deck, stairs and beach join up with no falls.</li>
-              <li><b>The library.</b> There's a way in from the street, up the stair and out to the pier, and every room can be reached.</li>
-              <li><b>Phones.</b> Every place opens by tap, the picture is solid under all three skies, the thumb pad walks and the page doesn't spill sideways.</li>
-            </ul>`)}
-          <p>What isn't covered yet: the walk runs in one browser engine, Chromium. It isn't set up for Firefox and Safari's engine yet, the way my other 3D sites are.</p>`
+              <li><b>The pier and its library.</b> You start up on the deck, the railing holds, and the deck, stairs and beach join up with no falls. There's a way in from the street and every room can be reached.</li>
+              <li><b>The station.</b> Every spot, then a walk from the gardens through the hall to the balcony and out to the platform, where the edge stops you.</li>
+              <li><b>Phones.</b> Every place opens by tap, the thumb pad walks and the page doesn't spill sideways.</li>
+            </ul>
+            <p>What isn't covered yet: the walk runs in one browser engine, Chromium. It isn't set up for Firefox and Safari's engine yet, the way my other 3D sites are.</p>`)}`
       },
       {
         title: "What's next",
         html: `
-          <p>More places. Each one starts the same way, by checking what has been scanned and what free-to-use photos exist, so some places will be quicker than others.</p>
-          <p>If you know a place that deserves a dot, <a href="#contact">I'd love to hear it</a>.</p>`
+          <p>More places. Each one starts the same way, by checking what has been scanned and what free-to-use photos exist.</p>
+          <p>I'm keen to hear which places to add. I'm also open to working with local businesses and organisations, and possibly featuring some of them on the map. If that sounds like you, <a href="#contact">get in touch</a>.</p>`
       }
     ]
   },
