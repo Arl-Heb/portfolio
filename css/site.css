@@ -612,9 +612,34 @@ svg[data-vista] {
   border-top: 1px solid var(--line);
 }
 
-/* "Earlier work": older study projects as one line each, under the main list */
+/* "3D websites" and "Earlier work": one line each, under the main list */
 .earlier {
   margin-top: 72px;
+}
+
+/* a small tag beside a project's name, eg "Ongoing" for one still being built */
+.project-status,
+.badge-status {
+  border: 1px solid color-mix(in srgb, var(--aqua) 55%, transparent);
+  border-radius: 99px;
+  color: var(--aqua);
+}
+
+.project-status {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 9px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.badge-status::before {
+  background: var(--aqua);
 }
 
 .earlier[hidden],
@@ -3759,6 +3784,50 @@ footer {
   border: 1px solid color-mix(in srgb, var(--ink-line) 22%, transparent);
   border-radius: 10px;
   background: #0d0d0c;
+}
+
+/* a film is the main picture of its page, so it gets more room than a clip.
+   it shows a still picture with a play button until that's pressed */
+.film-box {
+  position: relative;
+  max-width: 980px;
+}
+
+.cs-film video,
+.film-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 980px;
+  border: 1px solid color-mix(in srgb, var(--ink-line) 22%, transparent);
+  border-radius: 10px;
+  background: #0d0d0c;
+}
+
+.film-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  gap: 10px;
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* it's centred with a transform, so the hover lift other buttons have would
+   throw it off centre. it gets a brighter edge and no arrow */
+.film-play:hover,
+.film-play:active {
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 0 0 3px color-mix(in srgb, var(--aqua) 45%, transparent);
+}
+
+.film-play::after {
+  content: none;
 }
 
 .badge.test-pass::before { background: var(--aqua); }

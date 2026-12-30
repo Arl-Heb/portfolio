@@ -3,7 +3,7 @@
 const { test, expect } = require("./fixtures");
 const { openRoute } = require("./helpers");
 
-const WITH_DEMO = ["peptide-lab", "alley-apparel", "hot-sauce-3d", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker", "nexus-bioai"];
+const WITH_DEMO = ["peptide-lab", "alley-apparel", "hot-sauce-3d", "clash-hub", "trade-me-checker", "op-shop-guide", "fixit", "diego", "sweet-ranker", "nexus-bioai", "open-new-zealand", "cyclone-3d"];
 
 test.describe("project results", () => {
   test("every project shows a result, and every number in it comes from its case study", async ({ page }) => {
@@ -18,8 +18,8 @@ test.describe("project results", () => {
       expect(project.result, project.slug + " has no result").not.toBe("");
       expect(project.missing, project.slug + " result has a number its case study doesn't").toEqual([]);
     }
-    // and they're on the page, one per project in the main list ("Earlier work" is one line each, with no result)
-    const main = await page.evaluate(() => window.PROJECTS.filter(p => !p.earlier).length);
+    // and they're on the page, one per project in the main list ("3D websites" and "Earlier work" are one line each, with no result)
+    const main = await page.evaluate(() => window.PROJECTS.filter(p => !p.earlier && !p.shelf).length);
     await expect(page.locator(".project .project-result")).toHaveCount(main);
     // found by name, not by place in the list, so adding or moving a project doesn't break it
     await expect(page.locator(".project", { hasText: "Clash Hub" }).locator(".project-result")).toContainText("15 of 24 screen votes");
@@ -36,8 +36,8 @@ test.describe("signposts to the demos", () => {
   test("only the projects with something to try are marked in the list", async ({ page }) => {
     await openRoute(page, "projects");
     const marked = await page.locator(".project").evaluateAll(rows => rows.filter(row => row.querySelector(".project-demo")).map(row => row.querySelector(".project-title a").getAttribute("href").slice(1)));
-    // "Earlier work" is one line each, so a demo there isn't marked
-    const earlier = await page.evaluate(() => window.PROJECTS.filter(p => p.earlier).map(p => p.slug));
+    // "3D websites" and "Earlier work" are one line each, so a demo there isn't marked
+    const earlier = await page.evaluate(() => window.PROJECTS.filter(p => p.earlier || p.shelf).map(p => p.slug));
     expect(marked.sort()).toEqual(WITH_DEMO.filter(slug => !earlier.includes(slug)).sort());
   });
 
@@ -168,6 +168,45 @@ test.describe("case study layers", () => {
     expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await summary.tap();
     await expect(part.locator(".cs-more-body")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
+});
+
+test.describe("films", () => {
+  test("the Open New Zealand film shows a still picture and downloads nothing until play is pressed", async ({ page }) => {
+    const asked = [];
+    page.on("request", req => { if (/\.mp4/.test(req.url())) asked.push(req.url().split("/").pop()); });
+    await openRoute(page, "open-new-zealand");
+    const box = page.locator("#caseView .cs-film");
+    await expect(box).toHaveCount(1);
+    await box.scrollIntoViewIfNeeded();
+    // a picture and a button big enough to press, and no video on the page yet
+    await expect(box.locator(".film-poster")).toBeVisible();
+    await expect(box.locator("video")).toHaveCount(0);
+    const play = box.locator(".film-play");
+    await expect(play).toContainText("Play the film");
+    expect((await play.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.waitForTimeout(600);
+    expect(asked.filter(name => name.startsWith("onz-tour"))).toEqual([]);
+    // pressing play, by keyboard, is what fetches it
+    await play.focus();
+    await page.keyboard.press("Enter");
+    const film = box.locator("video");
+    await expect(film).toHaveCount(1);
+    await expect(play).toHaveCount(0);
+    expect(await film.evaluate(v => ({ controls: v.controls, muted: v.muted, loop: v.loop, src: v.getAttribute("src") }))).toEqual({ controls: true, muted: true, loop: false, src: "img/onz-tour.mp4" });
+    await expect.poll(() => asked.filter(name => name.startsWith("onz-tour")).length).toBeGreaterThan(0);
+  });
+
+  test("the play button sits inside the picture on a phone @mobile", async ({ page }) => {
+    await openRoute(page, "open-new-zealand");
+    const box = page.locator("#caseView .cs-film .film-box");
+    await box.scrollIntoViewIfNeeded();
+    const [frame, button] = [await box.boundingBox(), await box.locator(".film-play").boundingBox()];
+    expect(button.x).toBeGreaterThanOrEqual(frame.x);
+    expect(button.x + button.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+    expect(button.y).toBeGreaterThanOrEqual(frame.y);
+    expect(button.y + button.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
 });

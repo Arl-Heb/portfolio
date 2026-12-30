@@ -29,6 +29,10 @@ document.addEventListener("DOMContentLoaded", function () {
     return project.types.map(type => `<span class="badge badge-${esc(type)}">${esc(badgeNames[type])}</span>`).join("");
   }
 
+  // a small tag beside a project's name for one that's still being built,
+  // eg status: "Ongoing" in projects.js
+  const statusFor = project => project.status ? ` <span class="project-status">${esc(project.status)}</span>` : "";
+
   // the part of a case study you can use yourself, if it has one: a live
   // demo, the Trade Me rules, the Sweet Ranker game, the Canopy screens or
   // the Peptide Lab mitochondrion
@@ -41,9 +45,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // every field from the project data is plain text, so it goes in through
   // esc(). only a section's html is markup, and that's written in projects.js
-  // older study work has its own short list further down
-  const mainProjects = projects.filter(p => !p.earlier);
+  // older study work has its own short list further down, and so do the
+  // extra 3D sites (shelf: "3d"), so the main list stays the strongest work
   const earlierProjects = projects.filter(p => p.earlier);
+  const shelfProjects = projects.filter(p => p.shelf === "3d" && !p.earlier);
+  const mainProjects = projects.filter(p => !p.earlier && !shelfProjects.includes(p));
 
   projectList.innerHTML = mainProjects.map(function (project) {
     const tagsHTML = project.tags.map(tag => `<li>${esc(tag)}</li>`).join("");
@@ -63,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function () {
           ? `<img class="project-thumb" src="img/${esc(project.cover)}"${imgSet(project.cover, "(max-width: 760px) 260px, 340px")}${dims(project.cover)} alt="" loading="lazy" decoding="async">`
           : `<div class="project-thumb project-thumb-empty">${esc(project.tags[0])}</div>`}
         <div>
-          <h2 class="project-title">${titleHTML}</h2>
+          <h2 class="project-title">${titleHTML}${statusFor(project)}</h2>
           <div class="project-info">${esc(project.info)}</div>
           ${linkHTML}
           ${hasDemo(project) ? `<span class="project-demo">Try it inside</span>` : ""}
@@ -77,18 +83,22 @@ document.addEventListener("DOMContentLoaded", function () {
       </li>`;
   }).join("");
 
-  // "Earlier work": one line each, and the whole line opens the case study
-  const earlierWork = document.getElementById("earlierWork");
-  document.getElementById("earlierList").innerHTML = earlierProjects.map(project => `
+  // the short lists under the main one, "3D websites" then "Earlier work":
+  // one line each, and the whole line opens the case study
+  const shortLists = [["threeDWork", "threeDList", shelfProjects], ["earlierWork", "earlierList", earlierProjects]].map(function ([sectionId, listId, list]) {
+    const section = document.getElementById(sectionId);
+    document.getElementById(listId).innerHTML = list.map(project => `
       <li class="earlier-item" data-types="${esc(project.types.join(" "))}">
         <a class="earlier-link" href="#${esc(project.slug)}">
-          <h3 class="earlier-name">${esc(project.title)}</h3>
+          <h3 class="earlier-name">${esc(project.title)}${statusFor(project)}</h3>
           <span class="earlier-info">${esc(project.info)}</span>
           <span class="earlier-short">${esc(project.short)}</span>
           <span class="earlier-go" aria-hidden="true">Open the case study →</span>
         </a>
       </li>`).join("");
-  earlierWork.hidden = !earlierProjects.length;
+    section.hidden = !list.length;
+    return section;
+  });
 
   // ~~~ Project Orbit ~~~
   // cards on an ellipse. works out each card's angle then its x and z,
@@ -485,8 +495,8 @@ document.addEventListener("DOMContentLoaded", function () {
         item.hidden = !(filter === "all" || types.includes(filter));
         if (!item.hidden) showing++;
       });
-      // no point in an "Earlier work" heading with nothing under it
-      earlierWork.hidden = !document.querySelector(".earlier-item:not([hidden])");
+      // no point in a "3D websites" or "Earlier work" heading with nothing under it
+      shortLists.forEach(section => { section.hidden = !section.querySelector(".earlier-item:not([hidden])"); });
       // screen readers hear what changed, the list is below the buttons
       filterStatus.textContent = "Showing " + showing + (showing === 1 ? " project" : " projects");
     });
@@ -580,7 +590,8 @@ document.addEventListener("DOMContentLoaded", function () {
     frame.addEventListener("dragstart", event => event.preventDefault());
   }
 
-  const zoomable = ".cs-fig:not(.phone):not(.live-demo):not(.cs-compare) img";
+  // (a film's still picture isn't one of these: pressing it plays the film)
+  const zoomable = ".cs-fig:not(.phone):not(.live-demo):not(.cs-compare):not(.cs-film) img";
   let lightboxOpen = null;
   let closeLightbox = null;
 
@@ -818,15 +829,16 @@ document.addEventListener("DOMContentLoaded", function () {
       </div>` : "";
 
     // next project at the bottom, skipping any without a page
-    // "Next project" runs through the main projects first, then the earlier ones
-    const withPages = mainProjects.concat(earlierProjects).filter(p => p.sections.length);
+    // "Next project" runs through the main projects first, then the other 3D
+    // sites, then the earlier ones
+    const withPages = mainProjects.concat(shelfProjects, earlierProjects).filter(p => p.sections.length);
     const next = withPages[(withPages.indexOf(project) + 1) % withPages.length];
 
     caseView.innerHTML = `
       <div class="container">
         <a class="cs-back" href="#projects">← All projects</a>
         <header class="cs-head">
-          <div class="badges cs-badges">${badgesFor(project)}</div>
+          <div class="badges cs-badges">${badgesFor(project)}${project.status ? `<span class="badge badge-status">${esc(project.status)}</span>` : ""}</div>
           <h1>${esc(project.title)}</h1>
           <p class="cs-lede">${esc(project.summary)}</p>
           <div class="buttons">${linksHTML}</div>
@@ -892,7 +904,27 @@ document.addEventListener("DOMContentLoaded", function () {
     // clips play on their own (muted has to be set in code for browsers to
     // allow that), unless motion is turned down, then they wait with controls
     const stillPlease = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    caseView.querySelectorAll(".cs-clip video").forEach(function (video) {
+    // a film waits for its play button. the video is only made, and so only
+    // fetched, when that's pressed. it takes the still picture's place
+    caseView.querySelectorAll(".cs-film").forEach(function (box) {
+      const frame = box.querySelector(".film-box");
+      const still = frame.querySelector(".film-poster");
+      frame.querySelector(".film-play").addEventListener("click", function () {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.muted = true;
+        video.playsInline = true;
+        video.poster = still.currentSrc || still.src;
+        if (still.width && still.height) { video.width = still.width; video.height = still.height; }
+        video.src = box.dataset.film;
+        frame.replaceChildren(video);
+        video.play().catch(() => {});
+        // keyboard users land on the film's own controls
+        video.focus();
+      });
+    });
+
+    caseView.querySelectorAll(".cs-clip:not(.cs-film) video").forEach(function (video) {
       video.muted = true;
       if (stillPlease) {
         video.removeAttribute("autoplay");

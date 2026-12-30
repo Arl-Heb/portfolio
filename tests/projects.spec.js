@@ -16,8 +16,8 @@ test.describe("project filters", () => {
       await expect(page.locator(`.filters button[data-filter="${filter}"] .filter-count`)).toHaveText(String(expected));
       await expect(page.locator("#filterStatus")).toHaveText(`Showing ${expected} ${expected === 1 ? "project" : "projects"}`);
       await expect(page.locator(`.filters button[data-filter="${filter}"]`)).toHaveAttribute("aria-pressed", "true");
-      // counted across the main list and "Earlier work" together
-      await expect(page.locator("#projectList .project:not([hidden]), #earlierList .earlier-item:not([hidden])")).toHaveCount(expected);
+      // counted across the main list, "3D websites" and "Earlier work" together
+      await expect(page.locator("#projectList .project:not([hidden]), .earlier-item:not([hidden])")).toHaveCount(expected);
     }
   });
 
@@ -52,6 +52,54 @@ test.describe("project filters", () => {
     await expect(page.locator("#earlierList .earlier-item:not([hidden])")).toHaveCount(3);
     await page.locator('.filters button[data-filter="all"]').click();
     await expect(page.locator("#earlierWork")).toBeVisible();
+  });
+
+  test("the other 3D sites sit under 3D websites as one line each, and each opens its case study", async ({ page }) => {
+    await openRoute(page, "projects");
+    const shelf = await page.evaluate(() => window.PROJECTS.filter(p => p.shelf === "3d").map(p => [p.slug, p.title]));
+    expect(shelf.map(s => s[0])).toEqual(["cyclone-3d"]);
+    await expect(page.locator("#threeDWork h2")).toHaveText("3D websites");
+    await expect(page.locator("#threeDList .earlier-item")).toHaveCount(shelf.length);
+    // it comes before "Earlier work", and these aren't in the main list as well
+    expect(await page.evaluate(() => Boolean(document.getElementById("threeDWork").compareDocumentPosition(document.getElementById("earlierWork")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    for (const [slug] of shelf) await expect(page.locator(`#projectList a[href="#${slug}"]`)).toHaveCount(0);
+    for (const [slug, title] of shelf) {
+      await openRoute(page, "projects");
+      await page.locator(`#threeDList a[href="#${slug}"]`).click();
+      await expect(page.locator("#caseView h1")).toHaveText(title);
+    }
+  });
+
+  test("the 3D websites heading goes when a filter leaves nothing under it", async ({ page }) => {
+    await openRoute(page, "projects");
+    await expect(page.locator("#threeDWork")).toBeVisible();
+    // none of them are business analysis
+    await page.locator('.filters button[data-filter="ba"]').click();
+    await expect(page.locator("#threeDList .earlier-item:not([hidden])")).toHaveCount(0);
+    await expect(page.locator("#threeDWork")).toBeHidden();
+    await page.locator('.filters button[data-filter="dev"]').click();
+    await expect(page.locator("#threeDWork")).toBeVisible();
+  });
+
+  test("a project that's still being built says so beside its name", async ({ page }) => {
+    await openRoute(page, "projects");
+    const ongoing = await page.evaluate(() => window.PROJECTS.filter(p => p.status).map(p => [p.title, p.status]));
+    expect(ongoing).toEqual([["Open New Zealand", "Ongoing"]]);
+    // only those projects carry the tag, and it sits in the heading with the name
+    await expect(page.locator(".project-status")).toHaveCount(ongoing.length);
+    const row = page.locator(".project", { hasText: "Open New Zealand" });
+    await expect(row.locator(".project-title .project-status")).toHaveText("Ongoing");
+    await row.locator(".project-title a").click();
+    await expect(page.locator("#caseView h1")).toHaveText("Open New Zealand");
+    await expect(page.locator("#caseView .cs-badges .badge-status")).toHaveText("Ongoing");
+  });
+
+  test("the Ongoing tag shows on a phone too, and doesn't push the page sideways @mobile", async ({ page }) => {
+    await openRoute(page, "projects");
+    const tag = page.locator(".project", { hasText: "Open New Zealand" }).locator(".project-status");
+    await tag.scrollIntoViewIfNeeded();
+    await expect(tag).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
 
   // on a phone each project is a small card, so the page isn't screen after
@@ -253,8 +301,8 @@ test.describe("project stars", () => {
     for (const slug of onRing) expect(withStar).toContain(slug);
     // the ones without are still in the lists below the sky
     const without = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && (p.earlier || p.hasStar === false)).map(p => p.slug));
-    expect(without.sort()).toEqual(["car-insurance", "diego", "ecoliving", "fixit", "nzftc", "op-shop-guide"]);
-    for (const slug of without) await expect(page.locator(`#projectList a.project-link[href="#${slug}"], #earlierList a[href="#${slug}"]`)).toHaveCount(1);
+    expect(without.sort()).toEqual(["car-insurance", "cyclone-3d", "diego", "ecoliving", "fixit", "nzftc", "op-shop-guide", "open-new-zealand"]);
+    for (const slug of without) await expect(page.locator(`#projectList a.project-link[href="#${slug}"], #threeDList a[href="#${slug}"], #earlierList a[href="#${slug}"]`)).toHaveCount(1);
   });
 
   // the stars are drawn by WebGL, so the test sweeps the sky for the hover tag
