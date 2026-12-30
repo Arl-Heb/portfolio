@@ -735,8 +735,6 @@ window.PROJECTS = [
   {
     slug: "open-new-zealand",
     status: "Ongoing",
-    orbit: false,
-    hasStar: false,
     tldr: { problem: "I came across an open world map you can walk around in 3D, and New Zealand wasn't on it.", role: "Solo: research, design and build", did: "Built a globe that flies in to New Zealand and five places you can walk around, each one researched from laser scans, aerial photos and public records before any of it was modelled.", result: "Five places so far, each with a written record of what is measured, what is traced from photos and what is guessed.", evidence: ["A short film: the flight in, then all five places.", "The idea"] },
     short: "New Zealand in 3D in the browser. Fly in from space, pick a place and walk around it. Each place is researched from real survey data first.",
     result: "Five places so far, each with a written record of what is measured, what is traced from photos and what is guessed.",
@@ -1549,6 +1547,11 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "this-site",
+    // off the home page ring and without a star: Open New Zealand took its
+    // place on both, as anyone looking at the ring is already on this site.
+    // it's still in the Projects list
+    orbit: false,
+    hasStar: false,
     tldr: { problem: "Portfolio templates all look the same and say nothing about how I work.", role: "Solo: design and build", did: "Drew every mountain in code as SVG, added a Three.js starfield, and tuned it until it ran smoothly on phones.", result: "First paint on a phone cut from 5.6s to 1.5s, Lighthouse 100 for accessibility, best practices and SEO, and no image files for the art.", evidence: ["A running log of every test and fix I made, plus Lighthouse scores split out honestly, including where performance falls short.", "Testing"] },
     short: "This portfolio. Hand-drawn Aotearoa scenery, all generated in code.",
     // the one line outcome on the Projects page. only numbers from the case study itself
@@ -2304,8 +2307,10 @@ return [Math.max(10, Math.round(around * share)), Math.max(7, Math.round(down * 
   // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   {
     slug: "diego",
-    // left off the home page ring, which shows eight highlights. Hot Sauce 3D
-    // is the bigger 3D piece, and Diego is still on the Projects page
+    // sits under "3D websites" on the Projects page with the other extra 3D
+    // sites, so the main list doesn't get too long. off the home page ring too,
+    // which shows eight highlights
+    shelf: "3d",
     orbit: false,
     // and no star on the Projects page: there are nine, kept for the strongest work
     hasStar: false,

@@ -57,7 +57,7 @@ test.describe("project filters", () => {
   test("the other 3D sites sit under 3D websites as one line each, and each opens its case study", async ({ page }) => {
     await openRoute(page, "projects");
     const shelf = await page.evaluate(() => window.PROJECTS.filter(p => p.shelf === "3d").map(p => [p.slug, p.title]));
-    expect(shelf.map(s => s[0])).toEqual(["cyclone-3d"]);
+    expect(shelf.map(s => s[0])).toEqual(["cyclone-3d", "diego"]);
     await expect(page.locator("#threeDWork h2")).toHaveText("3D websites");
     await expect(page.locator("#threeDList .earlier-item")).toHaveCount(shelf.length);
     // it comes before "Earlier work", and these aren't in the main list as well
@@ -301,7 +301,7 @@ test.describe("project stars", () => {
     for (const slug of onRing) expect(withStar).toContain(slug);
     // the ones without are still in the lists below the sky
     const without = await page.evaluate(() => window.PROJECTS.filter(p => p.sections.length && (p.earlier || p.hasStar === false)).map(p => p.slug));
-    expect(without.sort()).toEqual(["car-insurance", "cyclone-3d", "diego", "ecoliving", "fixit", "nzftc", "op-shop-guide", "open-new-zealand"]);
+    expect(without.sort()).toEqual(["car-insurance", "cyclone-3d", "diego", "ecoliving", "fixit", "nzftc", "op-shop-guide", "this-site"]);
     for (const slug of without) await expect(page.locator(`#projectList a.project-link[href="#${slug}"], #threeDList a[href="#${slug}"], #earlierList a[href="#${slug}"]`)).toHaveCount(1);
   });
 
