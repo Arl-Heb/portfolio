@@ -736,7 +736,7 @@ window.PROJECTS = [
     status: "Ongoing",
     orbit: false,
     hasStar: false,
-    tldr: { problem: "I came across an open world map you can walk around in 3D, and New Zealand wasn't on it.", role: "Solo: research, design and build", did: "Built a globe that flies in to New Zealand and four places you can walk around, each one researched from laser scans, aerial photos and public records before any of it was modelled.", result: "Four places so far, each with a written record of what is measured, what is traced from photos and what is guessed.", evidence: ["A short film: the flight in, then all four places.", "The idea"] },
+    tldr: { problem: "I came across an open world map you can walk around in 3D, and New Zealand wasn't on it.", role: "Solo: research, design and build", did: "Built a globe that flies in to New Zealand and four places you can walk around, each one researched from laser scans, aerial photos and public records before any of it was modelled.", result: "Four places so far, each with a written record of what is measured, what is traced from photos and what is guessed.", evidence: ["An 18 second film: the flight in, then all four places.", "The idea"] },
     short: "New Zealand in 3D in the browser. Fly in from space, pick a place and walk around it. Each place is researched from real survey data first.",
     result: "Four places so far, each with a written record of what is measured, what is traced from photos and what is guessed.",
     types: ["dev", "design"],
@@ -759,7 +759,7 @@ window.PROJECTS = [
         html: `
           <p>I came across an open world map, the kind where you pick a spot on the globe and walk around it in 3D. New Zealand wasn't on it. So I started building it.</p>
           <p>It opens on the whole Earth, turns, and flies in to New Zealand, still on the curve of the globe. Each place I've built has a dot. Pick one, press Walk here, and you drop through the cloud to stand there.</p>
-          ${film("onz-tour.mp4", "The flight in, then all four places. Recorded from the site at full quality, frame by frame. No sound", "onz-tour-poster.webp", "Play the film (35 seconds)")}
+          ${film("onz-tour.mp4", "The flight in, then all four places. Recorded from the site at full quality, frame by frame. No sound", "onz-tour-poster.webp", "Play the film (18 seconds)")}
           ${stats([["4", "places you can walk around"], ["28", "spots to jump to"], ["1 m", "laser scan under every place"]])}
           <p class="cs-callout">This one is ongoing, and I'd love suggestions for places. If there's somewhere in New Zealand you think should be on the map, <a href="#contact">tell me</a>.</p>`
       },
